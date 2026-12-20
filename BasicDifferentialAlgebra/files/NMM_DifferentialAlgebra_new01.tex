@@ -1,0 +1,263 @@
+\documentclass[12pt]{article}
+
+% STYLE
+\usepackage[T2A,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,bulgarian]{babel}
+%\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{indentfirst}
+
+%%% ДА СЕ БЛОКИРА ЗА A4-формат:
+\geometry{paperwidth=120mm,paperheight=251.75mm,left=8pt,right=8pt,top=8pt,bottom=8pt,heightrounded}\setstretch{1.2}
+
+%%% Включи за препратки:
+\usepackage[unicode=true,pdfencoding=auto,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\usepackage{amsmath, amssymb, amsfonts, amsthm, mathtools}
+\numberwithin{equation}{section}
+
+\usepackage{textcomp}
+
+\usepackage{mathrsfs}
+
+\usepackage{tikz}
+\usetikzlibrary{
+arrows.meta,
+calc,
+decorations.pathreplacing,
+matrix,
+positioning
+}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Забележка}[section]
+
+%%% ------------------------------------------------------------------
+%%% ДОБАВКИ КЪМ ШАПКАТА (за този документ)
+%%% ------------------------------------------------------------------
+\usepackage{xcolor}
+\usepackage{soulutf8}          % жълт маркер: \hl{...}
+\sethlcolor{yellow}
+\usepackage{enumitem}
+\usetikzlibrary{cd,babel}
+
+% Маркиране на корекции/допълнения (жълт маркер върху черния текст)
+\newcommand{\corr}[1]{\hl{#1}}                                              % текст (може да съдържа $...$)
+\newcommand{\hlm}[1]{{\setlength{\fboxsep}{1pt}\colorbox{yellow}{$#1$}}}     % кратка формула в реда
+\newcommand{\hlt}[1]{{\setlength{\fboxsep}{1pt}\colorbox{yellow}{#1}}}       % кратък текст в изнесена формула
+\newcommand{\hld}[1]{{\setlength{\fboxsep}{2pt}\colorbox{yellow}{$\displaystyle #1$}}} % формула в изнесен ред
+% по-дълъг допълнителен блок (жълт фон, черен текст; пренася се между страници)
+\usepackage[breakable]{tcolorbox}
+\newtcolorbox{yblock}{breakable,colback=yellow,colframe=yellow,boxrule=0pt,arc=0pt,left=2pt,right=2pt,top=2pt,bottom=2pt,before skip=4pt,after skip=4pt}
+
+% Цветове от ръкописа
+\definecolor{msred}{RGB}{220,50,40}
+\definecolor{msbrown}{RGB}{150,105,20}
+\definecolor{msgreen}{RGB}{25,110,45}
+\definecolor{msblue}{RGB}{80,120,230}
+\definecolor{mspink}{RGB}{240,110,130}
+% цветна черта през член (съкращаващи се членове в ръкописа: синя и розова)
+\newcommand{\strikec}[2]{\tikz[baseline=(X.base)]{\node[inner sep=0pt,outer sep=0pt](X){$\displaystyle #2$};%
+\draw[#1,line width=2.6pt,opacity=.45]($(X.south west)+(0,0.55ex)$)--($(X.south east)+(0,0.95ex)$);}}
+
+% Означения
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\A}{\mathscr{A}}
+\newcommand{\g}{\mathfrak{g}}
+\newcommand{\h}{\mathfrak{h}}
+\newcommand{\sq}{\mathbin{\square}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Der}{Der}
+\DeclareMathOperator{\GrLie}{GrLie}
+\newcommand{\gr}{\mathrm{gr}}
+\newcommand{\pt}[1]{\par\medskip\noindent\textbf{#1}\ }
+\newcommand{\und}[1]{\underline{#1}}
+\newcommand{\hr}{\par\noindent\rule{0.18\linewidth}{0.4pt}\par\medskip}
+\setlength{\emergencystretch}{3em}
+\begin{document}
+
+\begin{center}
+\corr{[Ръкопис NMM\_DifferentialAlgebra, 3 стр., 18.12.2026]}
+\end{center}
+
+%================================ стр. 1
+Нека $V$ и $W$ са $\Gamma$-градуирани линейни пространства (RAG?? или ALA??)
+\corr{[$\Gamma$ -- адитивна абелева група; ,,градуирано`` -- по 1) от NMN-Algebras: $V=\bigoplus_{\gamma\in\Gamma}V_\gamma$.
+В nikipedia тази част е в главния раздел RAG -- Rings, Algebras, Gradings.]}
+
+\emph{Градуиран морфизъм от степен} $\gamma\in\Gamma$ наричаме \corr{линейно изображение}
+\[
+X\colon V\to W\ \text{такъв, че}\ X(V_{\gamma'})\subseteq W_{\gamma+\gamma'}\quad\hlt{за всяко $\gamma'\in\Gamma$.}
+\]
+Пишем $X\in\Hom^\gamma(V,W)$ и
+\[
+\Hom^\bullet(V,W)=\bigoplus_{\gamma\in\Gamma}\Hom^\gamma(V,W)
+\]
+е $\Gamma$-градуирано линейно пространство.
+\begin{yblock}
+$\Hom^\gamma(V,W)$ са подпространства на $\Hom(V,W)$ и сумата им е пряка: ако $\sum_\gamma X_\gamma=0$ (крайна сума,
+$X_\gamma\in\Hom^\gamma(V,W)$), то $X_\gamma=0$ за всяко $\gamma$ (защото за $v\in V_{\gamma'}$ членовете $X_\gamma v\in W_{\gamma+\gamma'}$ са в
+различни компоненти на $W$). Затова $\Hom^\bullet(V,W)$ е подпространството на $\Hom(V,W)$, съставено от крайните суми на градуирани
+морфизми, с градуировка $\Hom^\bullet(V,W)_\gamma=\Hom^\gamma(V,W)$; външната пряка сума $\bigoplus_\gamma\Hom^\gamma(V,W)$ се изобразява
+изоморфно върху него.
+\end{yblock}
+Тогава
+\[
+\End^\bullet(V):=\Hom^\bullet(V,V)\ \text{е $\Gamma$-градуирана асоциативна алгебра}
+\]
+\begin{yblock}
+с умножение композицията $X\circ Y$: $\End^\gamma(V)\circ\End^{\gamma'}(V)\subseteq\End^{\gamma+\gamma'}(V)$;
+единица $\mathrm{id}_V\in\End^0(V)$.
+\end{yblock}
+
+\hr
+Нека $\A$ е $\Gamma$-градуирана асоциативна алгебра. Ако $a\in\A_\gamma$ и $a'\in\A_{\gamma'}$, то полагаме:
+\[
+[a,a']_{\gr}:=aa'-(-1)^{[\gamma]_2[\gamma']_2}a'a\quad\text{-- градуиран комутатор}
+\]
+\hspace*{3.2em}{\small$\uparrow$ ще го изпускаме} \quad{\small (индекса ,,gr``)}
+
+\begin{yblock}
+$[\gamma]_2$ -- четността от 3) на NMN-Algebras: морфизъм $\Gamma\to\Z_2$. За произволни $a,a'\in\A$ скобата се
+продължава билинейно: $[a,a']:=\sum_{\gamma,\gamma'}[a_\gamma,a'_{\gamma'}]$. Тя е градуирана:
+$[\A_\gamma,\A_{\gamma'}]\subseteq\A_{\gamma+\gamma'}$.
+\end{yblock}
+
+Тогава $[\cdot\,;\cdot]_{\gr}$ изпълнява градуираното тъждество на Якоби (да се изпише)
+\begin{yblock}
+\textbf{Градуирано тъждество на Якоби:} за $a\in\A_\alpha$, $b\in\A_\beta$, $c\in\A_\gamma$
+\begin{align*}
+&(-1)^{[\alpha]_2[\gamma]_2}\,[a,[b,c]]+(-1)^{[\beta]_2[\alpha]_2}\,[b,[c,a]]\\
+&\quad+(-1)^{[\gamma]_2[\beta]_2}\,[c,[a,b]]=0;
+\end{align*}
+равносилно (,,Лайбниц``): $[a,[b,c]]=[[a,b],c]+(-1)^{[\alpha]_2[\beta]_2}[b,[a,c]]$.
+Освен това \textbf{градуирана антисиметричност:} $[a,b]=-(-1)^{[\alpha]_2[\beta]_2}[b,a]$.
+\end{yblock}
+и означаваме с $\GrLie(\A)$ -- индуцираната $\Gamma$-градуирана алгебра на Ли
+(да се дефинира ,,$\Gamma$-градуирана алгебра на Ли``).
+\begin{yblock}
+\textbf{Определение.} Нека е дадена четност $[\cdot]_2\colon\Gamma\to\Z_2$. \emph{$\Gamma$-градуирана алгебра на Ли} е
+$\Gamma$-градуирана алгебра $(\g,[\cdot,\cdot])$ (по 2) от NMN-Algebras: $\g=\bigoplus_\gamma\g_\gamma$,
+$[\g_\alpha,\g_\beta]\subseteq\g_{\alpha+\beta}$), в която за всички $a\in\g_\alpha$, $b\in\g_\beta$, $c\in\g_\gamma$ са в сила
+градуираната антисиметричност и градуираното тъждество на Якоби (горните формули).
+\emph{$\Gamma$-градуирана подалгебра на Ли} на $\g$ е подпространство $\h\subseteq\g$, което е градуирано --
+$\h=\bigoplus_\gamma(\h\cap\g_\gamma)$ -- и е затворено относно $[\cdot,\cdot]$; тогава $\h$ с градуировката $\h_\gamma=\h\cap\g_\gamma$
+е $\Gamma$-градуирана алгебра на Ли.
+
+Така $\GrLie(\A)$ е $\A$ със скобата $[\cdot,\cdot]_{\gr}$ и същата градуировка. (При тривиална четност и $\Gamma=0$ условията са
+антикомутативността (в) от NMN-Algebras и тъждеството на Якоби, а $[\cdot,\cdot]_{\gr}$ е обикновеният комутатор $aa'-a'a$.)
+\end{yblock}
+
+Нека $\A$ е $\Gamma$-градуирана алгебра \corr{[незавършено изречение в ръкописа; продължава в следващия блок]}
+
+\hr
+Нека $(\A,\sq)$ е $\Gamma$-градуирана алгебра. Тогава $\Gamma$-градуирано диференциране от степен $\gamma\in\Gamma$ е
+$X\in\End^\gamma(\A)$, такова че
+\[
+X(a\sq a')=X(a)\sq a'+(-1)^{[\gamma]_2[\gamma']_2}\,a\sq X(a')
+\]
+за $\hlm{a\in\A_{\gamma'}}$ и $\hlm{a'\in\A}$
+\corr{(в ръкописа: ,,$a\in\A_\gamma$ и $a'\in\A_\gamma$``; знакът зависи от степента $\gamma$ на $X$ и от степента $\gamma'$ на $a$,
+а $a'$ е произволно, защото двете страни са линейни по $a'$).}
+
+Пишем: $X\in\Der^\gamma(\A)$ и $\displaystyle\Der^\bullet(\A):=\bigoplus_{\gamma\in\Gamma}\Der^\gamma(\A)$
+\corr{$\subseteq\End^\bullet(\A)$ (сумата е пряка, защото $\Der^\gamma(\A)\subseteq\End^\gamma(\A)$).}
+
+\pt{\und{Теорема}} $\Der^\bullet(\A)$ е $\Gamma$-градуирана подалгебра на Ли на $\GrLie(\End^\bullet(\A))$.
+\begin{yblock}
+За произволна $\Gamma$-градуирана алгебра $\A$ -- без асоциативност и без градуирана комутативност на $\A$
+($\End^\bullet(\A)$ е асоциативна по горното). Доказателството е ,,Теорема А.`` по-долу, пренесена за $\Gamma$-градуирани алгебри:
+ако $X\in\Der^\gamma(\A)$, $Y\in\Der^\delta(\A)$, то $[X,Y]_{\gr}=XY-(-1)^{[\gamma]_2[\delta]_2}YX\in\Der^{\gamma+\delta}(\A)$.
+\end{yblock}
+
+%================================ стр. 2
+\newpage
+\noindent Доказателството да се извлече от\ \ $\rotatebox[origin=c]{-90}{$\Rsh$}$
+
+\bigskip
+\noindent Извадка от лекционни записки:
+
+\medskip
+\noindent$\blacktriangleleft$\ \textbf{Един линеен оператор} $T\colon\Omega^r(M)\to\Omega^{r+t}(M)$ \textbf{определен при всяко}
+$r\in\{0,1,\dots,n=\dim M\}$ \textbf{при някакво} $t\in\Z$ \textbf{се нарича диференциране от степен} $t=:|T|$, \textbf{ако}
+\[
+\boxed{\,T(\alpha\wedge\beta)=(T\alpha)\wedge\beta+(-1)^{|T||\alpha|}\,\alpha\wedge T\beta\,}
+\]
+\corr{(за $\alpha\in\Omega^{|\alpha|}(M)$, $\beta\in\Omega(M)$; $\Omega^k(M):=0$ при $k\notin\{0,\dots,n\}$).}
+
+\noindent\textcolor{msred}{\textbf{\und{Внимание}:} да не се бърка горната ,,степен`` с ,,ред на диференциален оператор``
+(последното означава например: $\partial_{x^\mu}$ -- първи ред, $\partial_{x^\mu}\partial_{x^\nu}$ -- втори ред.
+Диференциранията са винаги диференциални оператори от първи ред}\corr{\ (т.е. от ред $\le1$: напр. вътрешното умножение
+$\iota_\xi$ по векторно поле $\xi$ е от ред 0)}\textcolor{msred}{.}
+
+\medskip
+\noindent$\Lsh$\ Да се пренесе това определение за произволна $\Gamma$-градуирана алгебра. Да се изследва нужна ли е
+градуирана комутативност за да е в сила долната ,,Теорема А.``
+\begin{yblock}
+\textbf{Пренасяне.} Това е определението на стр.~1 ($\Gamma$-градуирано диференциране) при $\Gamma=\Z$ и $[t]_2=t\bmod2$:
+$(-1)^{[t]_2[r]_2}=(-1)^{tr}$. (За $\Omega(M)=\bigoplus_r\Omega^r(M)$ с $\wedge$ -- $\Z$-градуирана алгебра.)
+
+\textbf{Отговор.} Градуирана комутативност \emph{не е нужна}: ,,Теорема А.`` е в сила за всяка $\Gamma$-градуирана алгебра
+(обща -- без асоциативност и без градуирана комутативност). Решението на стр.~3 ползва само правилото на Лайбниц за $T$ и $S$,
+линейността им, билинейността на умножението и $|T\alpha|=|\alpha|+t$, $|S\alpha|=|\alpha|+s$; никъде не се разменят множители.
+\end{yblock}
+
+\pt{\und{Теорема А.}} Ако $T$ и $S$ са диференцирания от степени $t$ и $s$, съответно и определим
+\[
+R:=[T,S]^{\gr}:=TS-(-1)^{ts}ST\quad\text{-- градуиран комутатор}
+\]
+то $R$ е диференциране от степен $r=t+s$.
+
+\pt{\und{Доказателство}.} $R(\alpha\wedge\beta)=(R\alpha)\wedge\beta+(-1)^{r|\alpha|}\alpha\wedge R\beta$\ \ ?\\
+\hspace*{9em}-- упражнение
+
+%================================ стр. 3
+\newpage
+\noindent\und{Решение}:
+{\small
+\begin{align*}
+R(\alpha\wedge\beta)&=T(S(\alpha\wedge\beta))-(-1)^{ts}S(T(\alpha\wedge\beta))\\
+&=T\big(S(\alpha)\wedge\beta+(-1)^{s|\alpha|}\alpha\wedge S(\beta)\big)\\
+&\quad-(-1)^{ts}S\big(T(\alpha)\wedge\beta+(-1)^{t|\alpha|}\alpha\wedge T(\beta)\big)\\
+&=T(S(\alpha)\wedge\beta)+(-1)^{s|\alpha|}T(\alpha\wedge S(\beta))\\
+&\quad-(-1)^{ts}S(T(\alpha)\wedge\beta)-(-1)^{ts+t|\alpha|}S(\alpha\wedge T(\beta))\\
+&=T(S(\alpha))\wedge\beta+(-1)^{t|S(\alpha)|}S(\alpha)\wedge T(\beta)\\
+&\quad+(-1)^{s|\alpha|}\big(T(\alpha)\wedge S(\beta)+(-1)^{t|\alpha|}\alpha\wedge T(S(\beta))\big)\\
+&\quad-(-1)^{ts}\big(S(T(\alpha))\wedge\beta+(-1)^{s|T(\alpha)|}T(\alpha)\wedge S(\beta)\big)\\
+&\quad-(-1)^{t(s+|\alpha|)}\big(S(\alpha)\wedge T(\beta)+(-1)^{s|\alpha|}\alpha\wedge S(T(\beta))\big)\\
+&=T(S(\alpha))\wedge\beta+(-1)^{t|S(\alpha)|}S(\alpha)\wedge T(\beta)\\
+&\quad+(-1)^{s|\alpha|}T(\alpha)\wedge S(\beta)+(-1)^{s|\alpha|+t|\alpha|}\alpha\wedge T(S(\beta))\\
+&\quad-(-1)^{ts}S(T(\alpha))\wedge\beta-(-1)^{ts+s|T(\alpha)|}T(\alpha)\wedge S(\beta)\\
+&\quad-(-1)^{t(s+|\alpha|)}S(\alpha)\wedge T(\beta)-(-1)^{t(s+|\alpha|)+s|\alpha|}\alpha\wedge S(T(\beta))
+\end{align*}
+\begin{alignat*}{2}
+&=\textcolor{msbrown}{T(S(\alpha))\wedge\beta}\\
+&\quad+\strikec{msblue}{\textcolor{black}{(-1)^{t(|\alpha|+s)}S(\alpha)\wedge T(\beta)}}&\qquad&|T(\alpha)|=|\alpha|+t\\
+&\quad+\strikec{mspink}{\textcolor{black}{(-1)^{s|\alpha|}T(\alpha)\wedge S(\beta)}}&&|T(\beta)|=|\beta|+t\\
+&\quad+\textcolor{msgreen}{(-1)^{s|\alpha|+t|\alpha|}\alpha\wedge T(S(\beta))}&&|S(\alpha)|=|\alpha|+s\\
+&\quad-\textcolor{msbrown}{(-1)^{ts}S(T(\alpha))\wedge\beta}&&|S(\beta)|=|\beta|+s\\
+&\quad-\strikec{mspink}{\textcolor{black}{(-1)^{ts+s(|\alpha|+t)}T(\alpha)\wedge S(\beta)}}\\
+&\quad-\strikec{msblue}{\textcolor{black}{(-1)^{t(s+|\alpha|)}S(\alpha)\wedge T(\beta)}}\\
+&\quad-\textcolor{msgreen}{(-1)^{t(s+|\alpha|)+s|\alpha|}\alpha\wedge S(T(\beta))}
+\end{alignat*}
+\begin{align*}
+&=\textcolor{msbrown}{\big(T(S(\alpha))-(-1)^{ts}S(T(\alpha))\big)\wedge\beta}\\
+&\quad\hld{+(-1)^{(t+s)|\alpha|}\,\alpha\wedge\big(T(S(\beta))-(-1)^{ts}S(T(\beta))\big)}\\
+&=(R\alpha)\wedge\beta+(-1)^{r|\alpha|}\alpha\wedge R\beta\qquad\qquad\qquad\square
+\end{align*}
+}
+\begin{yblock}
+В ръкописа предпоследният ред е
+\[
+-(-1)^{(t+s)|\alpha|}\alpha\wedge\big(T(S(\alpha))-(-1)^{ts}S(T(\alpha))\big)\wedge\beta:
+\]
+сборът на зелените членове е със знак ,,$+$``, вътре е $\beta$, а не $\alpha$, и няма ,,$\wedge\beta$``.
+Синият и розовият чифт членове се съкращават: $t(|\alpha|+s)=t(s+|\alpha|)$, $ts+s(|\alpha|+t)\equiv s|\alpha|\pmod2$.
+\end{yblock}
+
+\end{document}

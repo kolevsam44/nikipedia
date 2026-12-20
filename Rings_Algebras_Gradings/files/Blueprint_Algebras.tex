@@ -1,0 +1,871 @@
+\documentclass[12pt]{article}
+
+% STYLE
+\usepackage[T2A,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,bulgarian]{babel}
+%\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{indentfirst}
+
+%%% ДА СЕ БЛОКИРА ЗА A4-формат:
+\geometry{paperwidth=120mm,paperheight=251.75mm,left=8pt,right=8pt,top=8pt,bottom=8pt,heightrounded}\setstretch{1.2}
+
+%%% Включи за препратки:
+\usepackage[unicode=true,pdfencoding=auto,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\usepackage{amsmath, amssymb, amsfonts, amsthm, mathtools}
+\numberwithin{equation}{section}
+
+\usepackage{textcomp}
+
+\usepackage{mathrsfs}
+
+\usepackage{tikz}
+\usetikzlibrary{
+arrows.meta,
+calc,
+decorations.pathreplacing,
+matrix,
+positioning
+}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Забележка}[section]
+%%% ------------------------------------------------------------------
+%%% ДОБАВКИ КЪМ ШАПКАТА (за този документ)
+%%% ------------------------------------------------------------------
+\usepackage{xcolor}
+\usepackage{enumitem}
+\newcommand{\bg}[1]{\foreignlanguage{bulgarian}{#1}}
+
+% Означения (както в конспекта)
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\A}{\mathscr{A}}
+\newcommand{\B}{\mathscr{B}}
+\newcommand{\RR}{\mathscr{R}}
+\newcommand{\sq}{\mathbin{\square}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Mat}{Mat}
+\DeclareMathOperator{\charop}{char}
+\usepackage{longtable,booktabs,array}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Com}{Com}
+\DeclareMathOperator{\Fock}{Fock}
+\newcommand{\Sym}{\mathscr{S}}            % симетрична група
+
+% Редове „Source / Lean / Status“
+\definecolor{leangreen}{RGB}{0,110,50}
+\definecolor{srcblue}{RGB}{0,60,140}
+\newcommand{\src}[1]{\par\noindent{\raggedright\small\color{srcblue}\textbf{Source:} #1\par}}
+\newcommand{\lean}[1]{\par\noindent{\raggedright\small\color{leangreen}\textbf{Lean:} \texttt{#1}\par}}
+\newcommand{\status}[1]{\par\noindent{\raggedright\small\textbf{Status:} #1\par}}
+
+% тесен формат: позволява по-разредени редове вместо препълване
+\setlength{\emergencystretch}{3em}
+
+% Теоремни среди на английски (средата remark от шапката е „Забележка“)
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{convention}[definition]{Convention}
+\newtheorem{bpremark}[definition]{Remark}
+\theoremstyle{plain}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{exercise}[definition]{Exercise}
+
+
+
+\usepackage{longtable,booktabs,array}
+%%% ------------------------------------------------------------------
+%%% Concept identifiers (BlueprintRules B-ids): \cid in item headings (the first occurrence of an
+%%% identifier is the target of its links), \cidref / \cidx in Uses lines (\cidx: identifier of the
+%%% other blueprint), \uses, and the rows of the register of concepts.
+\makeatletter
+\newcommand{\cid}[1]{\@ifundefined{cid@#1}{\global\@namedef{cid@#1}{}\hypertarget{cid:#1}{#1}}{#1}}
+\makeatother
+\newcommand{\cidref}[1]{\hyperlink{cid:#1}{#1}}
+\newcommand{\cidx}[1]{#1}
+\newcommand{\citem}[1]{#1}
+\newcommand{\headbreak}{\leavevmode\par}
+\newcommand{\uses}[1]{\par\noindent{\raggedright\small\textbf{Uses:} #1\par}}
+\newcommand{\conceptgroup}[2]{\multicolumn{6}{@{}p{\linewidth}@{}}{\rule{0pt}{2.6ex}\textbf{\S#1\ #2}}\\[1pt]}
+\newcommand{\conceptrow}[6]{\cidref{#1} & #2 & #3 & #4 & #5 & #6\\}
+
+\title{Blueprint ALG of the formalization:\\[2pt]
+\emph{general notion of algebra and general graded commutativity}\\[2pt]
+\large --- definitions and statements only}
+\author{PersonalBasicMath / Algebras}
+\date{18 December 2026}
+
+\begin{document}
+\selectlanguage{english}
+\maketitle
+
+\noindent This document lists every definition and statement of the author's notes \cite{NMN} as formalized in
+Lean~4 \cite{Lean4} with Mathlib \cite{Mathlib}, in mathematical English and without proofs, together with the developments
+of the typeset text (items 4)--6) and the consistency study) and the integration with the synopsis
+\cite{NN}. Each item has four lines: \textbf{Source} (the place in \cite{NMN}, cited as \cite[\emph{place}]{NMN}), \textbf{Uses} (the concepts on which the item depends), \textbf{Lean} (the names of the Lean
+declarations, namespace \texttt{PersonalBasicMath.Algebras}, files \texttt{N01}--\texttt{N10}) and \textbf{Status}. An identifier in parentheses after the number of an item, such as (ALG.01), names the concept of the notes that the item defines or states; Appendix~D is the register of these concepts (identifiers ALA.$n$ refer to the blueprint of \cite{NN}).
+
+\tableofcontents
+
+\section*{Conventions}
+\addcontentsline{toc}{section}{Conventions}
+
+\begin{itemize}[leftmargin=1.2em]
+\item The author takes $\K=\R$ or $\K=\CC$. The formalization works over an \emph{arbitrary field} $\K$; for $\K=\R,\CC$
+this is literally the author's definition. Where a statement needs it, the hypothesis $2\ne0$ in $\K$ (or $\charop\K=0$)
+is stated explicitly.
+\item ``Proved'' means that Lean has checked the proof completely: no \texttt{sorry}, and only the three standard axioms
+of Lean (propositional extensionality, choice, quotient soundness).
+\item The author's definitions are the definitions in Lean. They are \emph{not} identified with Mathlib notions. Where a Mathlib object is shown to satisfy the author's definition, the status says so; a Lean name marked
+``(tool)'' is a Mathlib structure used only inside proofs.
+\item Standard linear algebra (fields, vector spaces, linear maps, direct sums, tensor products, quotients, matrices) is
+taken from Mathlib by the author's permission; Appendix~A lists these notions with textbook references.
+\item ``Ring'' (in items 2)--3) of the notes) is taken in the most general sense: an abelian group with a biadditive
+product, not necessarily associative or unital (\texttt{NonUnitalNonAssocRing}), parallel to ``algebra (general)''.
+Modules (item 4)) need an associative ring with $1$.
+\item Terms given by the author in conversation are used verbatim: \emph{tensor product of graded algebras}
+and \emph{graded tensor product} (also \emph{Koszul tensor product}, Bulgarian \bg{Кошулево-тензорно произведение}).
+\item \emph{Scope} (author's instruction): at this stage tensor products are taken only over the base field
+$\K$ (\S6, (i) for vector spaces and (ii)). The tensor products over $\Z$ and over a graded ring (\S6, (iii)) are kept as a
+supplement outside the current scope; new ones are added when needed.
+\item Every Lean declaration of the namespace appears in some \textbf{Lean} line (checked by a script), except the
+lemmas \texttt{*.congr\_simp} generated automatically by Lean's simplifier.
+\item Appendix~B is the register of notions that exist both in the notes and in Mathlib; Appendix~C reports the
+independent back-translation of the Lean code.
+\item Appendix~D is the register of the concepts of the notes with their identifiers ALG.$n$.
+\end{itemize}
+
+%======================================================================
+\section{The general notion of algebra (p.~1--2)}
+
+\begin{definition}[\cid{ALG.01}; algebra]\label{def:alg}
+Let $\K$ be a field and $\A$ a vector space over $\K$. An \emph{algebra structure} on $\A$ is a map
+$\A\times\A\to\A$, $(A,B)\mapsto A\sq B$ (``multiplication''), satisfying the axiom of \emph{bilinearity}
+(``separate linearity''): for all $a_1,a_2,b_1,b_2\in\K$ and $A_1,A_2,B_1,B_2\in\A$
+\begin{align*}&(a_1A_1+a_2A_2)\sq(b_1B_1+b_2B_2)\\&\quad=a_1b_1(A_1\sq B_1)+a_1b_2(A_1\sq B_2)\\&\qquad+a_2b_1(A_2\sq B_1)+a_2b_2(A_2\sq B_2).\end{align*}
+\src{\cite[p.~1, \bg{,,Определение на алгебра``}]{NMN}.}
+\uses{\cidx{ALA.01}, \cidx{ALA.08}}
+\lean{Alg, Alg.\allowbreak{}mk, Alg.\allowbreak{}mul, Alg.\allowbreak{}bilin, Alg.\allowbreak{}ext, Alg.\allowbreak{}ext\_\allowbreak{}iff}
+\status{definition.}
+\end{definition}
+
+\begin{proposition}[\cid{ALG.01}; consequences of the axiom]\label{prop:algbasic}
+In an algebra, $\sq$ is additive and homogeneous in each argument: $(A_1+A_2)\sq B=A_1\sq B+A_2\sq B$,
+$A\sq(B_1+B_2)=A\sq B_1+A\sq B_2$, $(aA)\sq B=a(A\sq B)=A\sq(aB)$; hence $0\sq B=0=A\sq0$, $(-A)\sq B=-(A\sq B)=A\sq(-B)$,
+and the same for differences.
+\src{\cite[p.~1, the axiom of bilinearity]{NMN}.}
+\uses{\cidx{ALA.01}, \cidx{ALA.08}}
+\lean{Alg.\allowbreak{}add\_\allowbreak{}mul, Alg.\allowbreak{}mul\_\allowbreak{}add, Alg.\allowbreak{}smul\_\allowbreak{}mul, Alg.\allowbreak{}mul\_\allowbreak{}smul, Alg.\allowbreak{}zero\_\allowbreak{}mul, Alg.\allowbreak{}mul\_\allowbreak{}zero, Alg.\allowbreak{}neg\_\allowbreak{}mul, Alg.\allowbreak{}mul\_\allowbreak{}neg,
+Alg.\allowbreak{}sub\_\allowbreak{}mul, Alg.\allowbreak{}mul\_\allowbreak{}sub}
+\status{proved.}
+\end{proposition}
+
+\begin{proposition}[\cid{ALG.01}; three equivalent forms of bilinearity]\label{prop:bilinforms}
+(i) For a map $\mu\colon\A\times\A\to\A$ the author's axiom holds if and only if $\mu$ is bilinear in the sense of
+\S2~\bg{д)} of the synopsis \cite{NN} (linear in each argument with the other fixed).
+(ii) Algebra structures on $\A$ correspond bijectively to bilinear maps $\A\to\Hom(\A,\A)$:
+$\sq\mapsto(A\mapsto(B\mapsto A\sq B))$.
+\src{\cite[p.~1, \bg{,,билинейност`` (още $\equiv$ ,,разделна линейност``)}]{NMN}.}
+\uses{\cidx{ALA.01}, \cidx{ALA.08}}
+\lean{Alg.\allowbreak{}axiom\_\allowbreak{}iff\_\allowbreak{}isBilinear, Alg.\allowbreak{}toBilin, Alg.\allowbreak{}toBilin\_\allowbreak{}apply, Alg.\allowbreak{}ofBilin, Alg.\allowbreak{}ofBilin\_\allowbreak{}mul, Alg.\allowbreak{}equivBilin}
+\status{proved; $\Hom$ and bilinear maps are standard linear algebra (Appendix~A).}
+\end{proposition}
+
+\begin{proposition}[\cid{ALG.01}; Mathlib products are algebras]\label{prop:ofmul}
+If $R$ is a (not necessarily associative or unital) ring that is a $\K$-vector space with
+$(aX)Y=a(XY)=X(aY)$, then $X\sq Y:=XY$ is an algebra structure on $R$.
+\src{\cite[p.~1]{NMN} (direction ``Mathlib $\Rightarrow$ author'').}
+\uses{\cidx{ALA.01}, \cidx{ALA.08}}
+\lean{Alg.\allowbreak{}ofMul, Alg.\allowbreak{}ofMul\_\allowbreak{}mul}
+\status{proved.}
+\end{proposition}
+
+\begin{definition}[\cid{ALG.02}; Examples 1), 2), 4), 5)]\label{def:examples}
+1)~$A\sq B=0$ for all $A,B$ (\emph{zero multiplication}) on any vector space.
+2)~$\A=\K$ with the multiplication of $\K$.
+4)~$\Mat_n(\K)$, the $n\times n$ matrices over $\K$, with the matrix product $A\sq B:=AB$.
+5)~$\Mat_n(\K)$ with the \emph{Jordan product} $A\sq B:=\frac12(AB+BA)$.
+Further (p.~3): $\Mat_n(\K)$ with the commutator $A\sq B:=AB-BA$ (a Lie algebra).
+\src{\cite[p.~1--2, \bg{,,Примери`` 1), 2), 4), 5)}; p.~3 (\bg{,,Алгебрите на Ли``})]{NMN}.}
+\uses{\cidref{ALG.01}}
+\lean{zeroAlg, zeroAlg\_\allowbreak{}mul, fieldAlg, fieldAlg\_\allowbreak{}mul, matAlg, matAlg\_\allowbreak{}mul, jordanAlg, jordanAlg\_\allowbreak{}mul, commutatorAlg,
+commutatorAlg\_\allowbreak{}mul}
+\status{definition (the matrices themselves are taken from Mathlib). In Lean $\frac12$ is $2^{-1}$; in characteristic $2$
+the Jordan product is therefore the zero product (irrelevant for $\K=\R,\CC$).}
+\end{definition}
+
+\begin{definition}[\cid{ALG.02}; Example 3): quaternions]\label{def:quat}
+$\HH=\{t+xi+yj+zk\mid(t,x,y,z)\in\R^4\}$; an element is given by the quadruple $(t,x,y,z)$, with componentwise
+addition and real scalar multiplication, and
+\begin{align*}&(t+xi+yj+zk)(t'+x'i+y'j+z'k)\\&\quad:=tt'-xx'-yy'-zz'+(tx'+xt'+yz'-zy')i\\&\qquad+(ty'+yt'+zx'-xz')j+(tz'+zt'+xy'-yx')k.\end{align*}
+$1,i,j,k$ are the quadruples $(1,0,0,0),\dots,(0,0,0,1)$, and $q=t\cdot1+x\,i+y\,j+z\,k$. This is a real algebra.
+The multiplication table is $i^2=j^2=k^2=-1$, $ij=k=-ji$, $jk=i=-kj$, $ki=j=-ik$.
+\src{\cite[p.~1, \bg{,,Примери`` 3)}]{NMN}.}
+\uses{\cidref{ALG.01}}
+\lean{Quat, Quat.\allowbreak{}mk, Quat.\allowbreak{}t, Quat.\allowbreak{}x, Quat.\allowbreak{}y, Quat.\allowbreak{}z, Quat.\allowbreak{}ext, Quat.\allowbreak{}ext\_\allowbreak{}iff, Quat.\allowbreak{}equivTuple, Quat.\allowbreak{}qmul, Quat.\allowbreak{}qmul\_\allowbreak{}mk, Quat.\allowbreak{}one,
+Quat.\allowbreak{}i, Quat.\allowbreak{}j, Quat.\allowbreak{}k, Quat.\allowbreak{}eq\_\allowbreak{}lincomb, quatAlg, quatAlg\_\allowbreak{}mul, quat\_\allowbreak{}table}
+\status{definition; the formula and the table are proved. Mathlib's \texttt{Quaternion} is not used (Appendix~B).}
+\end{definition}
+
+\begin{bpremark}[auxiliary declarations of \S1]
+Componentwise linear structure of $\HH$ and its evaluation lemmas:
+\lean{Quat.\allowbreak{}instZero, Quat.\allowbreak{}instAdd, Quat.\allowbreak{}instNeg, Quat.\allowbreak{}instSub, Quat.\allowbreak{}instSMulNat, Quat.\allowbreak{}instSMulInt, Quat.\allowbreak{}instSMulReal,
+Quat.\allowbreak{}instAddCommGroup, Quat.\allowbreak{}instModuleReal, Quat.\allowbreak{}equivTuple\_\allowbreak{}injective, Quat.\allowbreak{}tup\_\allowbreak{}ext, Quat.\allowbreak{}add\_\allowbreak{}t, Quat.\allowbreak{}add\_\allowbreak{}x, Quat.\allowbreak{}add\_\allowbreak{}y,
+Quat.\allowbreak{}add\_\allowbreak{}z, Quat.\allowbreak{}smul\_\allowbreak{}t, Quat.\allowbreak{}smul\_\allowbreak{}x, Quat.\allowbreak{}smul\_\allowbreak{}y, Quat.\allowbreak{}smul\_\allowbreak{}z, Quat.\allowbreak{}zero\_\allowbreak{}t, Quat.\allowbreak{}zero\_\allowbreak{}x, Quat.\allowbreak{}zero\_\allowbreak{}y, Quat.\allowbreak{}zero\_\allowbreak{}z,
+Quat.\allowbreak{}neg\_\allowbreak{}t, Quat.\allowbreak{}neg\_\allowbreak{}x, Quat.\allowbreak{}neg\_\allowbreak{}y, Quat.\allowbreak{}neg\_\allowbreak{}z}
+\end{bpremark}
+
+%======================================================================
+\section{Classes of algebras (a)--(f) (p.~2--3)}
+
+\begin{definition}[\cid{ALG.03}; (a) real and complex algebras]\label{def:restrict}
+Algebras over $\K=\R$ are \emph{real}, over $\K=\CC$ \emph{complex}. ``Every $\CC$-algebra is also an $\R$-algebra'':
+more generally, if $\K\subseteq\mathbb L$ is a field extension and $\A$ is an $\mathbb L$-algebra, the same multiplication
+is a $\K$-algebra structure (\emph{restriction of scalars}).
+\src{\cite[p.~2, (\bg{а})]{NMN}.}
+\uses{\cidref{ALG.01}}
+\lean{Alg.\allowbreak{}restrictScalars, Alg.\allowbreak{}restrictScalars\_\allowbreak{}mul, Alg.\allowbreak{}complexToReal}
+\status{definition; the axiom for $\K$ is proved.}
+\end{definition}
+
+\begin{definition}[\cid{ALG.04}; (b)--(f)]\label{def:types}
+An algebra $(\A,\sq)$ is
+(b)~\emph{commutative (abelian)} if $A\sq B=B\sq A$;
+(c)~\emph{anticommutative} if $A\sq B=-B\sq A$;
+(d)~\emph{unital}: $e\in\A$ is a \emph{unit} if $e\sq A=A=A\sq e$ for all $A$; the algebra has a unit if such $e$ exists;
+(e)~a \emph{division algebra} if it has a unit $e$ and for every $A\ne0$ there is $B$ with $A\sq B=e=B\sq A$;
+(f)~\emph{associative} if $(A\sq B)\sq C=A\sq(B\sq C)$.
+It is \emph{noncommutative} (p.~2) if it is neither commutative nor anticommutative.
+\src{\cite[p.~2--3, \bg{,,Определение - класове/видове/типове алгебри`` (б)--(е)}]{NMN}.}
+\uses{\cidref{ALG.01}}
+\lean{Alg.\allowbreak{}IsComm, Alg.\allowbreak{}IsAnticomm, Alg.\allowbreak{}IsUnitElem, Alg.\allowbreak{}HasUnit, Alg.\allowbreak{}IsDivision, Alg.\allowbreak{}IsAssoc, Alg.\allowbreak{}IsNoncomm}
+\status{definition.}
+\end{definition}
+
+\begin{proposition}[\cid{ALG.05}; (d) remarks i), ii)]\label{prop:unit}
+ii)~A unit is unique: if $e,e'$ are units, $e=e'$.
+i)~If $2\ne0$ in $\K$, an anticommutative algebra with a unit is zero: every $A$ equals $0$.
+Without $2\ne0$ this is false: over $\Z/2\Z$ the algebra $\K$ is anticommutative and has the unit $1\ne0$.
+In a nonzero algebra a unit is $\ne0$.
+\src{\cite[p.~2, (\bg{г}), \bg{Забележете} i), ii)]{NMN}.}
+\uses{\cidref{ALG.04}}
+\lean{Alg.\allowbreak{}unit\_\allowbreak{}unique, Alg.\allowbreak{}anticomm\_\allowbreak{}unit\_\allowbreak{}eq\_\allowbreak{}zero, Alg.\allowbreak{}anticomm\_\allowbreak{}unit\_\allowbreak{}counterexample, Alg.\allowbreak{}unit\_\allowbreak{}ne\_\allowbreak{}zero}
+\status{proved.}
+\end{proposition}
+
+\begin{proposition}[\cid{ALG.04}; (e) remark]\label{prop:divzero}
+With the definition (e), the zero algebra ($\A=0$) is a division algebra.
+\src{\cite[p.~3, (\bg{д})]{NMN}.}
+\uses{\cidref{ALG.01}}
+\lean{Alg.\allowbreak{}isDivision\_\allowbreak{}of\_\allowbreak{}subsingleton}
+\status{proved.}
+\end{proposition}
+
+\begin{theorem}[\cid{ALG.06}; types of the examples]\label{thm:extypes}
+\begin{enumerate}[label=(\roman*),leftmargin=1.6em]
+\item Example 1) is commutative, anticommutative and associative; it has a unit iff $\A=0$.
+\item $\K$ is commutative, associative, with unit $1$, and a division algebra.
+\item $\HH$ is associative with unit $1$; it is a division algebra, the inverse of $q\ne0$ being $\bar q/|q|^2$,
+$\bar q=t-xi-yj-zk$, $|q|^2=t^2+x^2+y^2+z^2$, $q\bar q=\bar qq=|q|^2$; it is neither commutative ($ij\ne ji$) nor
+anticommutative ($1\cdot1\ne-1\cdot1$): ``noncommutative''.
+\item $\Mat_n(\K)$ is associative with unit $I$; for $n>1$ it is neither commutative nor anticommutative and not a
+division algebra --- answer to ``why?'': $E_{11}\ne0$ has no inverse, since the second row of $E_{11}B$ is zero.
+\item The Jordan algebra is commutative; for $2\ne0$ it has the unit $I$ and for $n\ge2$ it is not associative.
+\item The commutator algebra is anticommutative and for $n\ge2$ not associative (over every field).
+\end{enumerate}
+\src{\cite[p.~2--3: (\bg{б}), (\bg{в}), (\bg{д}) ,,\bg{Например:} \dots{} \bg{защо?}``, (\bg{е}) ,,\bg{Например:} \dots``]{NMN}.}
+\uses{\cidref{ALG.02}, \cidref{ALG.04}}
+\lean{zeroAlg\_\allowbreak{}isComm, zeroAlg\_\allowbreak{}isAnticomm, zeroAlg\_\allowbreak{}isAssoc, zeroAlg\_\allowbreak{}hasUnit\_\allowbreak{}iff, fieldAlg\_\allowbreak{}isComm, fieldAlg\_\allowbreak{}isAssoc,
+fieldAlg\_\allowbreak{}isUnitElem, fieldAlg\_\allowbreak{}isDivision, quatAlg\_\allowbreak{}isAssoc, quatAlg\_\allowbreak{}isUnitElem, Quat.\allowbreak{}conj, Quat.\allowbreak{}normSq,
+Quat.\allowbreak{}normSq\_\allowbreak{}ne\_\allowbreak{}zero, Quat.\allowbreak{}mul\_\allowbreak{}conj, quatAlg\_\allowbreak{}isDivision, quatAlg\_\allowbreak{}not\_\allowbreak{}isComm, quatAlg\_\allowbreak{}not\_\allowbreak{}isAnticomm, quatAlg\_\allowbreak{}isNoncomm,
+matAlg\_\allowbreak{}isAssoc, matAlg\_\allowbreak{}isUnitElem, matAlg\_\allowbreak{}not\_\allowbreak{}isComm, matAlg\_\allowbreak{}not\_\allowbreak{}isAnticomm, matAlg\_\allowbreak{}isNoncomm, matAlg\_\allowbreak{}not\_\allowbreak{}isDivision,
+jordanAlg\_\allowbreak{}isComm, jordanAlg\_\allowbreak{}isUnitElem, jordanAlg\_\allowbreak{}not\_\allowbreak{}isAssoc, commutatorAlg\_\allowbreak{}isAnticomm, commutatorAlg\_\allowbreak{}not\_\allowbreak{}isAssoc}
+\status{proved.}
+\end{theorem}
+
+\begin{bpremark}[auxiliary declarations of \S2]
+Matrix units $E_{ij}$ and their products: \lean{E, E\_\allowbreak{}mul\_\allowbreak{}E\_\allowbreak{}same, E\_\allowbreak{}mul\_\allowbreak{}E\_\allowbreak{}ne, E\_\allowbreak{}apply, fin\_\allowbreak{}zero\_\allowbreak{}ne\_\allowbreak{}one}
+\end{bpremark}
+
+%======================================================================
+\section{Exercise, morphisms, terminology, the example \texorpdfstring{$q\mapsto\hat q$}{q -> q hat} (p.~3--4)}
+
+\begin{exercise}[\cid{ALG.07}]\label{ex:inv}
+In an associative algebra with unit $e$, if $A\sq B=e=B\sq A$ and $A\sq B'=e=B'\sq A$, then $B=B'$.
+\src{\cite[p.~3, \bg{,,Упражнение``}]{NMN}.}
+\uses{\cidref{ALG.04}}
+\lean{Alg.\allowbreak{}inverse\_\allowbreak{}unique}
+\status{proved (by the author's chain of equalities).}
+\end{exercise}
+
+\begin{definition}[\cid{ALG.08}; morphism]\label{def:hom}
+A \emph{morphism} of algebras $\pi\colon\A_1\to\A_2$ (over the same $\K$) is a linear map with
+$\pi(A\sq B)=\pi(A)\sq\pi(B)$. Identity and composition of morphisms are morphisms.
+A morphism of \emph{unital} algebras also satisfies
+$\pi(1)=1$.
+\src{\cite[p.~3, \bg{,,Определение Морфизми/morphisms на алгебри``}]{NMN}.}
+\uses{\cidref{ALG.01}}
+\lean{Alg.\allowbreak{}Hom, Alg.\allowbreak{}Hom.\allowbreak{}toLin, Alg.\allowbreak{}Hom.\allowbreak{}map\_\allowbreak{}mul, Alg.\allowbreak{}Hom.\allowbreak{}mk, Alg.\allowbreak{}Hom.\allowbreak{}instCoeFunForall, Alg.\allowbreak{}Hom.\allowbreak{}ext, Alg.\allowbreak{}Hom.\allowbreak{}ext\_\allowbreak{}iff, Alg.\allowbreak{}Hom.\allowbreak{}id, Alg.\allowbreak{}Hom.\allowbreak{}comp,
+Alg.\allowbreak{}Hom.\allowbreak{}comp\_\allowbreak{}apply, Alg.\allowbreak{}Hom.\allowbreak{}IsUnital}
+\status{definition.}
+\end{definition}
+
+\begin{definition}[\cid{ALG.09}; terminology, prefixes]\label{def:prefix}
+A morphism is \emph{iso} if it is bijective, \emph{mono} if $A\ne B\Rightarrow\pi(A)\ne\pi(B)$, \emph{epi} if
+$\pi(\A_1)=\A_2$; \emph{endo} if $\A_1=\A_2$; \emph{auto} if endo and iso. A \emph{subalgebra} is a subspace closed
+under $\sq$; it carries the restricted multiplication, and the \emph{inclusion} is a morphism.
+\src{\cite[p.~4, \bg{,,Терминология``, ,,представки``}]{NMN}.}
+\uses{\cidref{ALG.08}}
+\lean{Alg.\allowbreak{}Hom.\allowbreak{}IsIso, Alg.\allowbreak{}Hom.\allowbreak{}IsMono, Alg.\allowbreak{}Hom.\allowbreak{}IsEpi, Alg.\allowbreak{}Hom.\allowbreak{}Endo, Alg.\allowbreak{}Hom.\allowbreak{}IsAuto, Alg.\allowbreak{}IsSubalg, Alg.\allowbreak{}restrict, Alg.\allowbreak{}inclusion}
+\status{definition.}
+\end{definition}
+
+\begin{theorem}[\cid{ALG.09}; ``iso'' = ``mono'' and ``epi'']\label{thm:isomonoepi}
+(i) mono $\Leftrightarrow$ injective, epi $\Leftrightarrow$ surjective; iso $\Leftrightarrow$ mono and epi.
+(ii) The inverse map of an isomorphism is a morphism, and an isomorphism again.
+(iii) An epimorphism maps a unit to a unit; hence between unital algebras an epimorphism (in particular an iso- or
+automorphism) preserves the unit.
+(iv) The image of a morphism is a subalgebra; the inclusion of a subalgebra is a monomorphism; a monomorphism is an
+isomorphism onto its image.
+\src{\cite[p.~4, \bg{,,Теорема ,,изо`` = ,,моно`` и ,,епи``}; ,,\bg{влагане/inclusion}``]{NMN}.}
+\uses{\cidref{ALG.08}}
+\lean{Alg.\allowbreak{}Hom.\allowbreak{}isMono\_\allowbreak{}iff\_\allowbreak{}injective, Alg.\allowbreak{}Hom.\allowbreak{}isEpi\_\allowbreak{}iff\_\allowbreak{}surjective, Alg.\allowbreak{}Hom.\allowbreak{}isIso\_\allowbreak{}iff, Alg.\allowbreak{}Hom.\allowbreak{}inv,
+Alg.\allowbreak{}Hom.\allowbreak{}inv\_\allowbreak{}apply\_\allowbreak{}apply, Alg.\allowbreak{}Hom.\allowbreak{}apply\_\allowbreak{}inv\_\allowbreak{}apply, Alg.\allowbreak{}Hom.\allowbreak{}inv\_\allowbreak{}isIso, Alg.\allowbreak{}Hom.\allowbreak{}isUnitElem\_\allowbreak{}of\_\allowbreak{}isEpi,
+Alg.\allowbreak{}Hom.\allowbreak{}isUnital\_\allowbreak{}of\_\allowbreak{}isEpi, Alg.\allowbreak{}range\_\allowbreak{}isSubalg, Alg.\allowbreak{}inclusion\_\allowbreak{}isMono, Alg.\allowbreak{}Hom.\allowbreak{}isIso\_\allowbreak{}onto\_\allowbreak{}range}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{ALG.10}; example: $q\mapsto\hat q$]\label{thm:qhat}
+Let $\Mat_2(\CC)$ be regarded as a real algebra (by (a)). The map (standard choice, confirmed by the author)
+\[\hat q:=\begin{pmatrix}t+ix&y+iz\\-y+iz&t-ix\end{pmatrix}\qquad(q=t+xi+yj+zk)\]
+is $\R$-linear, a morphism of real algebras $\HH\to\Mat_2(\CC)$, a monomorphism, and unital ($\hat1=I$).
+``Why real?'': its image is not a complex subspace, since $i\cdot\hat1=\operatorname{diag}(i,i)$ is not in the image.
+\src{\cite[p.~4, \bg{,,Пример: Съответствието $(q-\hat q)$ от стр.~2 \dots{} е мономорфизъм на реални алгебри --- защо? защо?``}]{NMN}.}
+\uses{\cidref{ALG.02}, \cidref{ALG.09}}
+\lean{mat2C\_\allowbreak{}real, mat2C\_\allowbreak{}real\_\allowbreak{}isUnitElem, qhatFun, qhatLin, qhat, qhat\_\allowbreak{}apply, qhat\_\allowbreak{}isMono, qhat\_\allowbreak{}isUnital,
+qhat\_\allowbreak{}range\_\allowbreak{}not\_\allowbreak{}complex}
+\status{proved.}
+\end{theorem}
+
+%======================================================================
+\section{Generalizations 1)--3): graded spaces, algebras, rings; graded commutativity (p.~5)}
+
+Throughout, $\Gamma$ is an additive abelian group (with decidable equality, a technical requirement of Lean's direct sums).
+
+\begin{definition}[\cid{ALG.11}; 1) graded vector spaces and abelian groups]\label{def:graded}
+A family of subspaces $(V_\gamma)_{\gamma\in\Gamma}$ of $V$ is a \emph{$\Gamma$-grading} ($V=\bigoplus_\gamma V_\gamma$)
+if the canonical map $\bigoplus_\gamma V_\gamma\to V$, $(v_\gamma)\mapsto\sum v_\gamma$, from the direct sum of \S7 of
+\cite{NN} is bijective. The same definition for a family of subgroups $(S_\gamma)$ of an abelian group $S$.
+Equivalently: every $v$ is in a unique way a finite sum of elements $v_\gamma\in V_\gamma$.
+\src{\cite[p.~5, \bg{,,Обобщения`` 1)}]{NMN}.}
+\uses{\cidx{ALA.22}, \cidx{ALA.23}}
+\lean{IsGraded, IsGradedSpace, IsGradedGroup, isGraded\_\allowbreak{}iff\_\allowbreak{}existsUnique, isGraded\_\allowbreak{}iff\_\allowbreak{}isInternal}
+\status{definition; the second form proved; literally Mathlib's \texttt{DirectSum.IsInternal} (Appendix~A, B).}
+\end{definition}
+
+\begin{definition}[\cid{ALG.12}; 2) graded algebras and rings]\label{def:gradedalg}
+An algebra $(\A,\sq)$ with a grading $\A=\bigoplus\A_\gamma$ is a \emph{$\Gamma$-graded algebra (general)} if
+$\A_\gamma\sq\A_{\gamma'}\subseteq\A_{\gamma+\gamma'}$. A ring $\RR$ with a grading $\RR=\bigoplus\RR_\gamma$ by subgroups
+is a \emph{$\Gamma$-graded ring} if $\RR_\gamma\RR_{\gamma'}\subseteq\RR_{\gamma+\gamma'}$.
+\src{\cite[p.~5, \bg{,,Обобщения`` 2)}]{NMN}.}
+\uses{\cidref{ALG.01}, \cidref{ALG.11}}
+\lean{IsGradedAlg, IsGradedAlg.\allowbreak{}isGraded, IsGradedAlg.\allowbreak{}mul\_\allowbreak{}mem, IsGradedAlg.\allowbreak{}mk, IsGradedRing, IsGradedRing.\allowbreak{}isGraded,
+IsGradedRing.\allowbreak{}mul\_\allowbreak{}mem, IsGradedRing.\allowbreak{}mk}
+\status{definition.}
+\end{definition}
+
+\begin{definition}[\cid{ALG.13}; 3) graded commutativity]\label{def:gradedcomm}
+A \emph{parity} is a morphism of abelian groups $\Gamma\to\Z_2=\Z/2\Z=\{0,1\}$, $\gamma\mapsto[\gamma]_2$; the sign is
+$\sgn(\gamma,\gamma')=(-1)^{[\gamma]_2[\gamma']_2}$. A graded algebra (ring) is \emph{$\Gamma$-graded commutative} for
+the parity if, in addition,
+$a\sq a'=(-1)^{[\gamma]_2[\gamma']_2}a'\sq a$ for $a\in\A_\gamma$, $a'\in\A_{\gamma'}$ (resp.
+$rr'=(-1)^{[\gamma]_2[\gamma']_2}r'r$). For $\Gamma=\Z$: $[n]_2=n\bmod2$.
+\src{\cite[p.~5, \bg{,,Обобщения`` 3)}]{NMN}.}
+\uses{\cidref{ALG.12}}
+\lean{sgn, IsGradedCommAlg, IsGradedCommAlg.\allowbreak{}comm, IsGradedCommAlg.\allowbreak{}toIsGradedAlg, IsGradedCommAlg.\allowbreak{}mk, IsGradedCommRing,
+IsGradedCommRing.\allowbreak{}comm, IsGradedCommRing.\allowbreak{}toIsGradedRing, IsGradedCommRing.\allowbreak{}mk, parZ, parZ\_\allowbreak{}val}
+\status{definition; $[n]_2=n\bmod2$ proved.}
+\end{definition}
+
+\begin{proposition}[\cid{ALG.13}; sign rules]\label{prop:sign}
+$\sgn$ is symmetric, $\sgn^2=1$, $\sgn(\gamma,\gamma')=1$ if $[\gamma]_2=0$ or $[\gamma']_2=0$, $=-1$ if both are $1$;
+it depends only on $[\gamma]_2[\gamma']_2\in\Z_2$ and is multiplicative in each argument:
+$\sgn(\gamma,\gamma'+\gamma'')=\sgn(\gamma,\gamma')\sgn(\gamma,\gamma'')$.
+\src{\cite[p.~5, 3) (the factor $(-1)^{\lbrack{}\gamma\rbrack{}_2\lbrack{}\gamma'\rbrack{}_2}$)]{NMN}.}
+\uses{\cidref{ALG.12}}
+\lean{sgn\_\allowbreak{}comm, sgn\_\allowbreak{}mul\_\allowbreak{}self, sgn\_\allowbreak{}eq\_\allowbreak{}one\_\allowbreak{}of\_\allowbreak{}left, sgn\_\allowbreak{}eq\_\allowbreak{}one\_\allowbreak{}of\_\allowbreak{}right, sgn\_\allowbreak{}odd, sgn\_\allowbreak{}eq\_\allowbreak{}pow\_\allowbreak{}val\_\allowbreak{}mul,
+sgn\_\allowbreak{}add\_\allowbreak{}right, sgn\_\allowbreak{}add\_\allowbreak{}left, sgn\_\allowbreak{}cast\_\allowbreak{}mul\_\allowbreak{}self}
+\status{proved.}
+\end{proposition}
+
+\begin{bpremark}[auxiliary declarations of \S4: tools]
+For a grading: the isomorphism $\bigoplus_\gamma V_\gamma\cong V$, the projections $v\mapsto v_\gamma$ (identity on
+$V_\gamma$, zero on $V_\delta$, $\delta\ne\gamma$), induction over homogeneous elements, equality of linear maps
+on homogeneous elements; the criterion ``a family with $\sum_\gamma T_\gamma=W$ and projections that are the identity on
+$T_\gamma$ and zero on $T_\delta$ is a grading''; the projection onto the odd part $P_1$ ($a\mapsto a$ if $[\gamma]_2=1$,
+$a\mapsto0$ if $[\gamma]_2=0$):
+\lean{IsGraded.\allowbreak{}equiv, IsGraded.\allowbreak{}equiv\_\allowbreak{}of, IsGraded.\allowbreak{}proj, IsGraded.\allowbreak{}proj\_\allowbreak{}mem, IsGraded.\allowbreak{}equiv\_\allowbreak{}symm\_\allowbreak{}of\_\allowbreak{}mem,
+IsGraded.\allowbreak{}proj\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}same, IsGraded.\allowbreak{}proj\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}ne, IsGraded.\allowbreak{}induction, IsGraded.\allowbreak{}linearMap\_\allowbreak{}ext,
+isGraded\_\allowbreak{}of\_\allowbreak{}projections, oddProj, oddProj\_\allowbreak{}of\_\allowbreak{}mem, oddProj\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}even, oddProj\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}odd, zmod2\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}ne\_\allowbreak{}one,
+zmod2\_\allowbreak{}cases}
+\end{bpremark}
+
+%======================================================================
+\section{Generalizations 4)--5): graded modules and graded \texorpdfstring{$\A$}{A}-algebras (p.~6)}
+
+\begin{definition}[\cid{ALG.14}; 4) graded modules]\label{def:gradedmod}
+Let $\RR$ be a $\Gamma$-graded ring, associative with $1$. A \emph{$\Gamma$-graded (left) $\RR$-module} is an
+$\RR$-module $M$ with a grading $M=\bigoplus M_\delta$ by subgroups such that $\RR_\gamma M_\delta\subseteq M_{\gamma+\delta}$.
+For an algebra $\A$ with unit $e$: an \emph{$\A$-module} is a vector space $M$ with a bilinear action
+$\A\times M\to M$ such that $(A\sq A')x=A(A'x)$ and $ex=x$; a \emph{$\Gamma$-graded $\A$-module} has, in addition,
+$\A$ graded, associative with unit $e$, $M=\bigoplus M_\delta$ and $\A_\gamma M_\delta\subseteq M_{\gamma+\delta}$.
+Examples: $\RR$ and $\A$ are graded modules over themselves.
+\src{\cite[p.~6, \bg{,,Обобщения`` 4)} (,,\bg{да се развие експлицитно това}``)]{NMN}.}
+\uses{\cidref{ALG.12}}
+\lean{IsGradedModule, IsGradedModule.\allowbreak{}ring, IsGradedModule.\allowbreak{}isGraded, IsGradedModule.\allowbreak{}smul\_\allowbreak{}mem, IsGradedModule.\allowbreak{}mk,
+AlgModule, AlgModule.\allowbreak{}act, AlgModule.\allowbreak{}mul\_\allowbreak{}act, AlgModule.\allowbreak{}one\_\allowbreak{}act, AlgModule.\allowbreak{}mk, IsGradedAlgModule, IsGradedAlgModule.\allowbreak{}alg,
+IsGradedAlgModule.\allowbreak{}assoc, IsGradedAlgModule.\allowbreak{}unit, IsGradedAlgModule.\allowbreak{}isGraded, IsGradedAlgModule.\allowbreak{}act\_\allowbreak{}mem,
+IsGradedAlgModule.\allowbreak{}mk, AlgModule.\allowbreak{}self, AlgModule.\allowbreak{}self\_\allowbreak{}act, IsGradedRing.\allowbreak{}isGradedModule\_\allowbreak{}self, isGradedAlgModule\_\allowbreak{}self}
+\status{definition; the examples are proved.}
+\end{definition}
+
+\begin{definition}[\cid{ALG.15}; 5) graded $\A$- and $\RR$-algebras]\label{def:gradedAalg}
+Let $\A$ be $\Gamma$-graded commutative, associative, with unit $e$. A \emph{$\Gamma$-graded $\A$-algebra} is a
+graded algebra $\B$ that is a graded $\A$-module and satisfies, for $a\in\A_\alpha$, $b\in\B_\beta$, $b'\in\B$,
+\[a\cdot(b\sq b')=(a\cdot b)\sq b'=(-1)^{[\alpha]_2[\beta]_2}\,b\sq(a\cdot b').\]
+The same for a $\Gamma$-graded commutative ring $\RR$ (associative, with $1$) and an $\RR$-module $\mathscr S$ with a
+biadditive product: $r(ss')=(rs)s'=(-1)^{[\rho]_2[\sigma]_2}s(rs')$. Examples: $\A$ over itself, $\RR$ over itself.
+\src{\cite[p.~6, \bg{,,Обобщения`` 5)}]{NMN}.}
+\uses{\cidref{ALG.13}, \cidref{ALG.14}}
+\lean{IsGradedAlgAlgebra, IsGradedAlgAlgebra.\allowbreak{}base, IsGradedAlgAlgebra.\allowbreak{}alg, IsGradedAlgAlgebra.\allowbreak{}module,
+IsGradedAlgAlgebra.\allowbreak{}act\_\allowbreak{}mul\_\allowbreak{}left, IsGradedAlgAlgebra.\allowbreak{}act\_\allowbreak{}mul\_\allowbreak{}right, IsGradedAlgAlgebra.\allowbreak{}mk, isGradedAlgAlgebra\_\allowbreak{}self,
+IsGradedRingAlgebra, IsGradedRingAlgebra.\allowbreak{}base, IsGradedRingAlgebra.\allowbreak{}ring, IsGradedRingAlgebra.\allowbreak{}module,
+IsGradedRingAlgebra.\allowbreak{}smul\_\allowbreak{}mul\_\allowbreak{}left, IsGradedRingAlgebra.\allowbreak{}smul\_\allowbreak{}mul\_\allowbreak{}right, IsGradedRingAlgebra.\allowbreak{}mk, isGradedRingAlgebra\_\allowbreak{}self}
+\status{definition; the examples are proved.}
+\end{definition}
+
+%======================================================================
+\section{Generalization 6): tensor products of graded objects (p.~6)}
+
+\begin{definition}[\cid{ALG.16}; 6)(i) spaces and abelian groups]\label{def:tensgr}
+For graded $V=\bigoplus V_\alpha$, $W=\bigoplus W_\beta$ over a commutative ring $R$ (a field $\K$; $R=\Z$ for abelian
+groups): $(V\otimes W)_\gamma:=\operatorname{span}\{v\otimes w\mid v\in V_\alpha,\ w\in W_\beta,\ \alpha+\beta=\gamma\}$.
+\src{\cite[p.~6, 6)(i)]{NMN}.}
+\uses{\cidx{ALA.33}, \cidref{ALG.11}}
+\lean{tensorGrading, tmul\_\allowbreak{}mem\_\allowbreak{}tensorGrading, tmul\_\allowbreak{}mem\_\allowbreak{}tensorGrading'}
+\status{definition.}
+\end{definition}
+
+\begin{theorem}[\cid{ALG.16}; 6)(i)]\label{thm:tensgr}
+$V\otimes W=\bigoplus_\gamma(V\otimes W)_\gamma$ is a grading. The projection onto $(V\otimes W)_\gamma$ maps
+$v\otimes w$ ($v\in V_\alpha$, $w\in W_\beta$) to $v\otimes w$ if $\alpha+\beta=\gamma$ and to $0$ otherwise.
+\src{\cite[p.~6, 6)(i), ,,\bg{това е разбиване в пряка сума}``]{NMN}.}
+\uses{\cidx{ALA.33}, \cidref{ALG.11}}
+\lean{isGraded\_\allowbreak{}tensorGrading, iSup\_\allowbreak{}tensorGrading, tensorProj, tensorProj\_\allowbreak{}tmul, tensorProj\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}same,
+tensorProj\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}ne, tensor\_\allowbreak{}induction}
+\status{proved.}
+\end{theorem}
+
+\begin{definition}[\cid{ALG.17}, \cid{ALG.18}; 6)(ii) the two tensor products of graded algebras]\label{def:tensalg}
+For graded algebras $\A$, $\B$ the space $\A\otimes\B$ (graded by Definition~\ref{def:tensgr}) carries:
+\begin{itemize}[leftmargin=1.2em]
+\item the \emph{tensor product of graded algebras} $\A\otimes\B$: $(a\otimes b)\sq(a'\otimes b'):=(a\sq a')\otimes(b\sq b')$;
+\item for a given parity, the \emph{graded tensor product of graded algebras}, also \emph{Koszul tensor product}
+(\bg{градуирано-тензорно, още Кошулево-тензорно произведение}), $\A\mathbin{\hat\otimes}\B$:
+$(a\otimes b)\sq(a'\otimes b'):=(-1)^{[\beta]_2[\alpha']_2}(a\sq a')\otimes(b\sq b')$ for $b\in\B_\beta$, $a'\in\A_{\alpha'}$.
+\end{itemize}
+Both are extended bilinearly; for $\A\mathbin{\hat\otimes}\B$ this is
+$x\sq y=xy-2\,\bigl((\mathrm{id}\otimes P_1)x\bigr)\bigl((P_1\otimes\mathrm{id})y\bigr)$, $P_1$ the odd projection.
+\src{\cite[p.~6, 6) (,,\bg{тензорен фактор}``), 6)(ii)]{NMN}; names by the author.}
+\uses{\cidref{ALG.12}, \cidref{ALG.16}, \cidref{ALG.13}}
+\lean{tensorMul, tensorAlg, tensorAlg\_\allowbreak{}tmul, gradedTensorAlg, gradedTensorAlg\_\allowbreak{}mul\_\allowbreak{}tmul, gradedTensorAlg\_\allowbreak{}tmul,
+gradedTensorAlg\_\allowbreak{}eq\_\allowbreak{}plain\_\allowbreak{}left, gradedTensorAlg\_\allowbreak{}eq\_\allowbreak{}plain\_\allowbreak{}right, gradedTensorAlg\_\allowbreak{}eq\_\allowbreak{}plain\_\allowbreak{}of\_\allowbreak{}even}
+\status{definition; the sign formula on homogeneous tensors is proved; if the odd projection vanishes on the relevant
+factor, the two products agree.}
+\end{definition}
+
+\begin{theorem}[\cid{ALG.17}, \cid{ALG.18}; 6)(ii)]\label{thm:tensalg}
+Let $\A$, $\B$ be $\Gamma$-graded algebras.
+(i) Both $\A\otimes\B$ and $\A\mathbin{\hat\otimes}\B$ are $\Gamma$-graded algebras.
+(ii) If $\A$, $\B$ are associative, so are both (for $\A\otimes\B$ no grading is needed).
+(iii) If $e_1$, $e_2$ are units, $e_1\otimes e_2$ is a unit of both (for $\A\otimes\B$ no grading is needed; for
+$\A\mathbin{\hat\otimes}\B$ the units lie in degree $0$ by (K1)).
+(iv) If $\A$, $\B$ are graded commutative for the same parity, so is $\A\mathbin{\hat\otimes}\B$.
+(v) $\A\otimes\B$ is in general not graded commutative: for $2\ne0$ and $\Lambda(\K)=\K\oplus\K\theta$
+($\theta^2=0$, $\Z_2$-graded by $\Lambda^0=\K\times0$, $\Lambda^1=0\times\K$, parity $\mathrm{id}$), which is graded
+commutative, $\Lambda(\K)\otimes\Lambda(\K)$ is not: $\theta\otimes1$ and $1\otimes\theta$ commute and
+$\theta\otimes\theta\ne0$.
+\src{\cite[p.~6, 6)(ii), ,,\bg{И двете са} \dots``]{NMN}.}
+\uses{\cidref{ALG.12}, \cidref{ALG.16}, \cidref{ALG.13}}
+\lean{isGradedAlg\_\allowbreak{}tensorAlg, isGradedAlg\_\allowbreak{}gradedTensorAlg, tensor\_\allowbreak{}induction$_3$, isAssoc\_\allowbreak{}tensorAlg,
+isAssoc\_\allowbreak{}gradedTensorAlg, isUnitElem\_\allowbreak{}tensorAlg, isUnitElem\_\allowbreak{}gradedTensorAlg, isGradedCommAlg\_\allowbreak{}gradedTensorAlg, lamAlg,
+lamAlg\_\allowbreak{}mul, lamGr, mem\_\allowbreak{}lamGr\_\allowbreak{}zero, mem\_\allowbreak{}lamGr\_\allowbreak{}one, lamP, lamP\_\allowbreak{}zero, lamP\_\allowbreak{}one, lamGr\_\allowbreak{}isGraded,
+lamAlg\_\allowbreak{}isGradedCommAlg, theta\_\allowbreak{}tmul\_\allowbreak{}theta\_\allowbreak{}ne\_\allowbreak{}zero, tensorAlg\_\allowbreak{}not\_\allowbreak{}gradedComm}
+\status{proved.}
+\end{theorem}
+
+\begin{definition}[\cid{ALG.19}; 6)(iii) modules over a graded commutative ring --- supplement outside the current scope]\label{def:tensover}
+Let $\RR$ be $\Gamma$-graded commutative (associative, with $1$) and $M$, $N$ graded $\RR$-modules. The right action
+$m\cdot r:=(-1)^{[\mu]_2[\rho]_2}r\,m$ ($m\in M_\mu$, $r\in\RR_\rho$), extended additively. The tensor product
+$M\otimes_\RR N:=(M\otimes_\Z N)/\langle m\cdot r\otimes n-m\otimes rn\rangle$ with $r(m\otimes n):=(rm)\otimes n$ and
+$(M\otimes_\RR N)_\gamma$ the image of $(M\otimes_\Z N)_\gamma$ of Definition~\ref{def:tensgr}.
+\src{\cite[p.~6, 6)(iii)]{NMN}.}
+\uses{\cidref{ALG.13}, \cidref{ALG.14}, \cidref{ALG.16}}
+\lean{intGr, mem\_\allowbreak{}intGr, IsGraded.\allowbreak{}toInt, IsGraded.\allowbreak{}induction\_\allowbreak{}grp, rightAct, rightAct\_\allowbreak{}of\_\allowbreak{}mem, rightAct\_\allowbreak{}add\_\allowbreak{}left,
+rightAct\_\allowbreak{}add\_\allowbreak{}right, rightAct\_\allowbreak{}zero\_\allowbreak{}left, rightAct\_\allowbreak{}zero\_\allowbreak{}right, tensorOverRel, TensorOver, lact, lact\_\allowbreak{}tmul, lact\_\allowbreak{}mul,
+lact\_\allowbreak{}one, lact\_\allowbreak{}add, lact\_\allowbreak{}zero, tensorOverSmul, tensorOverSmul\_\allowbreak{}mk, tensorOverModule, tensorOverGr}
+\status{definition; the sign formula for homogeneous elements is proved.}
+\end{definition}
+
+\begin{theorem}[\cid{ALG.19}, \cid{ALG.20}; 6)(iii)]\label{thm:tensover}
+(i) (K1 for rings) $1\in\RR_0$. (ii) $M$ is a right $\RR$-module and an $\RR$-$\RR$-bimodule:
+$(m\cdot r)\cdot r'=m\cdot(rr')$, $m\cdot1=m$, $r(m\cdot r')=(rm)\cdot r'$.
+(iii) The left action on $M\otimes_\RR N$ is well defined and is a ring action ($(rr')x=r(r'x)$, $1x=x$, additive).
+(iv) $M\otimes_\RR N=\bigoplus_\gamma(M\otimes_\RR N)_\gamma$ and $\RR_\rho(M\otimes_\RR N)_\gamma\subseteq
+(M\otimes_\RR N)_{\rho+\gamma}$: $M\otimes_\RR N$ is a $\Gamma$-graded $\RR$-module.
+\src{\cite[p.~6, 6)(iii)]{NMN}.}
+\uses{\cidref{ALG.13}, \cidref{ALG.14}, \cidref{ALG.16}, \cidref{ALG.11}--\cidref{ALG.19}}
+\lean{one\_\allowbreak{}mem\_\allowbreak{}zero\_\allowbreak{}ring, smul\_\allowbreak{}rightAct, rightAct\_\allowbreak{}rightAct, rightAct\_\allowbreak{}one, tensorOverRel\_\allowbreak{}le\_\allowbreak{}comap, tensorOverSmul\_\allowbreak{}mul,
+tensorOverSmul\_\allowbreak{}one, tensorOverSmul\_\allowbreak{}add, tensorOverSmul\_\allowbreak{}zero, tensorOverRel\_\allowbreak{}le\_\allowbreak{}comap\_\allowbreak{}proj, isGraded\_\allowbreak{}tensorOverGr,
+tensorOverSmul\_\allowbreak{}mem, isGradedModule\_\allowbreak{}tensorOver}
+\status{proved (supplement outside the current scope). Not formalized, by the author's instruction that tensor products
+stay over $\K$ for now: the graded tensor product $\B\mathbin{\hat\otimes}_\A\B'$ of graded $\A$-algebras.}
+\end{theorem}
+
+%======================================================================
+\section{Consistency of the notions 1--6 (p.~6)}
+
+\begin{theorem}[\cid{ALG.20}; (K1) the unit has degree $0$]\label{thm:K1}
+In a $\Gamma$-graded algebra with unit $e$: $e\in\A_0$ (this is a consequence of 2), not an axiom). The same for
+graded rings (Theorem~\ref{thm:tensover}(i)).
+\src{\cite[p.~6, ,,\bg{Понятията 1-6 да се изследват за консистентност}``, (K1)]{NMN}.}
+\uses{\cidref{ALG.11}--\cidref{ALG.19}}
+\lean{unit\_\allowbreak{}mem\_\allowbreak{}zero, one\_\allowbreak{}mem\_\allowbreak{}zero\_\allowbreak{}ring}
+\status{proved.}
+\end{theorem}
+
+\begin{proposition}[\cid{ALG.20}; (K2)]\label{prop:K2}
+The condition in 3) is consistent: $\sgn(\gamma,\gamma')\sgn(\gamma',\gamma)=1$. If $[\gamma]_2=1$ and $2\ne0$ in
+$\K$, then $a\sq a=0$ for $a\in\A_\gamma$.
+\src{\cite[p.~6, (K2)]{NMN}.}
+\uses{\cidref{ALG.11}--\cidref{ALG.19}}
+\lean{sgn\_\allowbreak{}mul\_\allowbreak{}sgn\_\allowbreak{}symm, IsGradedCommAlg.\allowbreak{}mul\_\allowbreak{}self\_\allowbreak{}eq\_\allowbreak{}zero}
+\status{proved.}
+\end{proposition}
+
+\begin{proposition}[\cid{ALG.20}; (K3)]\label{prop:K3}
+For the zero parity, graded commutative $\Leftrightarrow$ graded and commutative. \emph{Supercommutative}:
+$\Gamma=\Z_2$, $[\cdot]_2=\mathrm{id}$.
+\src{\cite[p.~6, (K3)]{NMN}.}
+\uses{\cidref{ALG.11}--\cidref{ALG.19}}
+\lean{isGradedCommAlg\_\allowbreak{}zero\_\allowbreak{}iff, IsSuperCommAlg}
+\status{proved; definition.}
+\end{proposition}
+
+\begin{proposition}[\cid{ALG.20}; (K5)]\label{prop:K5}
+$\Lambda(\K)$ is graded commutative with unit $(1,0)$ but (for $2\ne0$) not anticommutative. For $2\ne0$, $n\ge2$ and
+every parity, the anticommutative Lie algebra $(\Mat_n(\K),AB-BA)$ is not graded commutative for the trivial grading
+($\A_0=\A$, $\A_\gamma=0$ for $\gamma\ne0$).
+\src{\cite[p.~6, (K5)]{NMN}.}
+\uses{\cidref{ALG.11}--\cidref{ALG.19}}
+\lean{lamAlg\_\allowbreak{}isUnitElem, lamAlg\_\allowbreak{}not\_\allowbreak{}isAnticomm, trivGr, trivGr\_\allowbreak{}isGraded, trivGr\_\allowbreak{}isGradedAlg, oddProj\_\allowbreak{}trivGr,
+commutatorAlg\_\allowbreak{}not\_\allowbreak{}gradedComm}
+\status{proved.}
+\end{proposition}
+
+\begin{theorem}[\cid{ALG.20}; (K8) $\N$-gradings]\label{thm:K8}
+Let $\bigoplus_{n\in\N}A_n$ be an (external) direct sum and $f\colon\N\to\Gamma$ additive. Then
+$\gamma\mapsto\bigoplus_{f(n)=\gamma}A_n$ is a $\Gamma$-grading; if $A_nA_m\subseteq A_{n+m}$ (Mathlib's graded product)
+it is a grading of the algebra $\bigoplus_nA_n$, which is associative with unit. For $f\colon\N\hookrightarrow\Z$ this is
+``$\Gamma=\Z$ with $\A_\gamma=0$ for $\gamma<0$''; for $f\colon\N\to\Z_2$ the grading by parity.
+\src{\cite[p.~6, (K8)]{NMN}.}
+\uses{\cidref{ALG.11}--\cidref{ALG.19}}
+\lean{regradeGr, regradeProj, regradeProj\_\allowbreak{}lof, lof\_\allowbreak{}mem\_\allowbreak{}regradeGr, regradeGr\_\allowbreak{}induction, regradeGr\_\allowbreak{}isGraded, dsAlg,
+dsAlg\_\allowbreak{}mul, dsAlg\_\allowbreak{}isAssoc, dsAlg\_\allowbreak{}isUnitElem, regradeGr\_\allowbreak{}isGradedAlg, natToInt, natToZMod2, regradeGr\_\allowbreak{}natToInt\_\allowbreak{}neg}
+\status{proved; $\bigoplus_nA_n$ with Mathlib's graded product is an algebra in the author's sense.}
+\end{theorem}
+
+\begin{bpremark}[\cid{ALG.20}; (K4), (K6), (K7)]
+(K4) is formalized in Definitions~\ref{def:gradedalg} and \ref{def:gradedcomm}.
+(K6) is reflected in Definition~\ref{def:gradedmod} (associative unital base). (K7) is Theorem~\ref{thm:tensalg}(iv), (v).
+\uses{\cidref{ALG.11}--\cidref{ALG.19}}
+\end{bpremark}
+
+%======================================================================
+\section{\texorpdfstring{$T(V)$, $S(V)$, $\Lambda(V)$ and $\Com(V)$}{T(V), S(V), Lambda(V) and Com(V)} as graded algebras}
+
+\begin{theorem}[\cid{ALG.21}; $T(V)$]\label{thm:TV}
+$T(V)=\bigoplus_nV^{\otimes n}$ (\S11 of \cite{NN}) is a $\Z$-graded associative algebra with unit. Universal property
+(\S11, ,,\bg{Теорема.}``) in the author's terms: for every associative algebra $\A$ with unit $e$ and every linear
+$\varphi\colon V\to\A$ there is a unique morphism of unital algebras $\tilde\varphi\colon T(V)\to\A$ ($\tilde\varphi(1)=e$)
+with $\tilde\varphi|_V=\varphi$. Without $\pi(1)=1$ uniqueness fails: if $\A\ne0$, the zero map and $\tilde0$ are two
+different morphisms extending $\varphi=0$.
+\src{\cite[\S11]{NN}; \cite[p.~3 (unital morphisms) and (K9)]{NMN}.}
+\uses{\cidx{ALA.45}, \cidx{ALA.48}, \cidx{ALA.49}, \cidx{ALA.52}, \cidx{ALA.53}, \cidref{ALG.08}, \cidref{ALG.13}}
+\lean{tvAlg, tvAlg\_\allowbreak{}isGradedAlg, tvAlg\_\allowbreak{}isAssoc, tvAlg\_\allowbreak{}isUnitElem, TV\_\allowbreak{}universal\_\allowbreak{}alg, TV\_\allowbreak{}hom\_\allowbreak{}not\_\allowbreak{}unique}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{ALG.21}; $S(V)$, $\Lambda(V)$]\label{thm:SL}
+Let $\charop\K=0$. (i) $S(V)$ is $\Z$-graded commutative for the \emph{zero} parity; for $[n]_2=n\bmod2$ it is not,
+unless $V=0$. (ii) $\Lambda(V)$ is $\Z$-graded commutative for $[n]_2=n\bmod2$. (iii) Universal properties in the
+author's terms: for every commutative associative algebra $\A$ with unit, every linear $\varphi\colon V\to\A$ extends
+uniquely to a unital morphism $S(V)\to\A$; for every associative algebra $\A$ with unit and linear $\varphi$ with
+$\varphi(v)\sq\varphi(v)=0$, $\varphi$ extends uniquely to a unital morphism $\Lambda(V)\to\A$.
+\src{\cite[\S12]{NN}; \cite[(K9)]{NMN}.}
+\uses{\cidx{ALA.45}, \cidx{ALA.48}, \cidx{ALA.49}, \cidx{ALA.52}, \cidx{ALA.53}, \cidref{ALG.08}, \cidref{ALG.13}}
+\lean{symAlg, altAlg, symGr, altGr, symAlg\_\allowbreak{}isGradedAlg, altAlg\_\allowbreak{}isGradedAlg, symAlg\_\allowbreak{}isGradedCommAlg\_\allowbreak{}zero,
+symAlg\_\allowbreak{}not\_\allowbreak{}isGradedCommAlg\_\allowbreak{}parZ, altAlg\_\allowbreak{}isGradedCommAlg, symPowAll\_\allowbreak{}universal\_\allowbreak{}alg, altPowAll\_\allowbreak{}universal\_\allowbreak{}alg}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{ALG.21}; $\Com(V)$]\label{thm:Com}
+Let $\charop\K=0$. $\Com(V)=S(V_0)\otimes\Lambda(V_1)$ (\S12~\bg{б)}) is $\Z_2$-graded commutative for $[\cdot]_2=\mathrm{id}$
+(supercommutative). If $\A$ is trivially graded (entirely even, like $S(V_0)$), the graded (Koszul) tensor product
+$\A\mathbin{\hat\otimes}\B$ coincides with the tensor product $\A\otimes\B$:
+$(a\otimes b)(a'\otimes b')=(a\sq a')\otimes(b\sq b')$, which is the product of \S12~\bg{б)}.
+\src{\cite[\S12~\bg{б)}]{NN}; \cite[(K9)]{NMN}.}
+\uses{\cidx{ALA.45}, \cidx{ALA.48}, \cidx{ALA.49}, \cidx{ALA.52}, \cidx{ALA.53}, \cidref{ALG.08}, \cidref{ALG.13}}
+\lean{comAddCommGroup, comAlg, comAlg\_\allowbreak{}mul, comAlg\_\allowbreak{}isSuperCommAlg, gradedTensorAlg\_\allowbreak{}trivGr\_\allowbreak{}tmul}
+\status{proved.}
+\end{theorem}
+
+\begin{bpremark}[\cid{ALG.21}; tools]\label{rem:tools}
+For the universal properties an associative algebra with unit in the author's sense is temporarily given the structure
+of a Mathlib ring and $\K$-algebra, and a unital morphism is converted into a Mathlib algebra morphism. These are not
+identifications of definitions; the statements above are in the author's terms.
+\uses{\cidx{ALA.45}, \cidx{ALA.48}, \cidx{ALA.49}, \cidx{ALA.52}, \cidx{ALA.53}, \cidref{ALG.08}, \cidref{ALG.13}}
+\lean{Alg.\allowbreak{}toRing, Alg.\allowbreak{}toAlgebra, Alg.\allowbreak{}mkAlgHom}
+\status{(tool).}
+\end{bpremark}
+
+%======================================================================
+\section{Checkable examples}
+
+The file \texttt{N10\_Examples} checks by computation: $ij=k$ in $\HH$; $(1+2i)(3-j)=3+6i-j-2k$;
+$(1+i+j+k)\cdot\frac14(1-i-j-k)=1$; $E_{12}E_{21}\ne E_{21}E_{12}$ in $\Mat_2(\mathbb Q)$; $E_{12}\circ E_{21}=\frac12I$ for
+the Jordan product; $\hat i=\operatorname{diag}(i,-i)$; $\theta\sq\theta=0$ in $\Lambda(\mathbb Q)$; and in
+$\Lambda(\mathbb Q)\mathbin{\hat\otimes}\Lambda(\mathbb Q)$: $(1\otimes\theta)(\theta\otimes1)=-\theta\otimes\theta$.
+The register of duplicate notions is the Lean file \texttt{Duplicates}:
+\lean{Duplicates.\allowbreak{}registry, Duplicates.\allowbreak{}countBy}
+
+%======================================================================
+\appendix
+\section{Foundations dossier: notions taken from Mathlib}
+
+By decision of the author, standard linear algebra is taken from Mathlib \cite{Mathlib} (v4.37.0, pinned).
+The notions below are used in this formalization; most of them are already in the dossier of the blueprint of the synopsis
+\cite{NN}, whose textbook references were checked against the published tables of contents.
+\cite{Lang} and \cite{BourbakiE} are cited by chapter and section, \cite{NV} by chapter.
+
+{\raggedright\begin{description}[leftmargin=0pt,itemsep=4pt,font=\normalfont\bfseries]
+\item[Field; $\R$, $\CC$, $\Z/2\Z$.] \emph{Mathlib:} \texttt{Field}, \texttt{Real}, \texttt{Complex}, \texttt{ZMod 2},
+\texttt{CharZero}.\newline
+\emph{Meaning:} commutative ring with $0\ne1$ in which every nonzero element is invertible; the residues modulo $2$.\newline
+\emph{Textbook:} [L] II.1, I.4.\newline \emph{In this project:} the scalars $\K$; the parities $[\gamma]_2$.
+
+\item[Vector space, linear map, bilinear map.] \emph{Mathlib:} \texttt{Module}, \texttt{LinearMap},
+\texttt{LinearMap.mk$_2$}.\newline
+\emph{Textbook:} [L] III.1--2, III.5, XVI.1.\newline
+\emph{In this project:} Definition~\ref{def:alg}; Proposition~\ref{prop:bilinforms} (equivalence with \S2~\bg{д)} of
+\cite{NN}).
+
+\item[Restriction of scalars.] \emph{Mathlib:} \texttt{Module.complexToReal}, \texttt{IsScalarTower}.\newline
+\emph{Meaning:} a $\CC$-vector space is an $\R$-vector space by restricting the scalars.\newline
+\emph{Textbook:} [L] III.1 (modules over a subring).\newline \emph{In this project:} Definition~\ref{def:restrict}.
+
+\item[Matrices.] \emph{Mathlib:} \texttt{Matrix}, \texttt{Matrix.single}.\newline
+\emph{Meaning:} $n\times n$ arrays with entrywise linear operations and the usual product; matrix units.\newline
+\emph{Textbook:} [L] XIII.1.\newline \emph{In this project:} Examples 4), 5) and the commutator algebra
+(Definition~\ref{def:examples}).
+
+\item[Direct sum, internal direct sum.] \emph{Mathlib:} \texttt{DirectSum}, \texttt{DirectSum.IsInternal},
+\texttt{DirectSum.Decomposition}.\newline
+\emph{Meaning:} families with finitely many nonzero entries; a family of subspaces is internal if the sum map from the
+direct sum is bijective.\newline
+\emph{Textbook:} [L] III.3; graded modules: [NV] Ch.~1--2.\newline
+\emph{In this project:} Definition~\ref{def:graded} is literally \texttt{DirectSum.IsInternal} (Appendix~B).
+
+\item[Graded products on $\bigoplus_nA_n$.] \emph{Mathlib:} \texttt{DirectSum.GSemiring}, \texttt{DirectSum.GAlgebra},
+\texttt{GradedAlgebra}.\newline
+\emph{Meaning:} an algebra structure on $\bigoplus_nA_n$ from products $A_n\times A_m\to A_{n+m}$.\newline
+\emph{Textbook:} [B] III.3--4; [NV] Ch.~1.\newline \emph{In this project:} Theorem~\ref{thm:K8}, \S8.
+
+\item[Tensor product.] \emph{Mathlib:} \texttt{TensorProduct}, \texttt{TensorProduct.map$_2$}, \texttt{LinearMap.lTensor},
+\texttt{LinearMap.rTensor}.\newline
+\emph{Meaning:} tensor product over a commutative ring ($\K$, or $\Z$ for abelian groups), characterized by the universal
+property for bilinear maps.\newline
+\emph{Textbook:} [L] XVI.1--2.\newline
+\emph{In this project:} proved to agree with the synopsis \S9 (blueprint of \cite{NN}); here \S6.
+
+\item[Quotient module.] \emph{Mathlib:} quotient by a submodule, \texttt{Submodule.mkQ}, \texttt{Submodule.mapQ}.\newline
+\emph{Textbook:} [L] III.1.\newline \emph{In this project:} $M\otimes_\RR N$ (Definition~\ref{def:tensover}).
+
+\item[Rings (general and associative).] \emph{Mathlib:} \texttt{NonUnitalNonAssocRing}, \texttt{Ring}.\newline
+\emph{Meaning:} abelian group with biadditive product; associative with $1$.\newline
+\emph{Textbook:} [L] II.1; [B] I.8.\newline \emph{In this project:} Definitions~\ref{def:gradedalg}, \ref{def:gradedmod}.
+
+\item[Algebras and morphisms of Mathlib (tool only).] \emph{Mathlib:} \texttt{Algebra}, \texttt{AlgHom},
+\texttt{Algebra.ofModule}, \texttt{AlgHom.ofLinearMap}.\newline
+\emph{Textbook:} [B] III.1; [L] XVI.6.\newline \emph{In this project:} only inside proofs (Remark~\ref{rem:tools}).
+\end{description}\par}
+
+\noindent\textbf{Not taken from Mathlib} (defined exactly as in the notes): the algebra (general) and its types (a)--(f),
+morphisms and the prefixes, subalgebras, the quaternions $\HH$, $\hat q$, all graded notions of 1)--6), the parity sign,
+both tensor products of graded algebras, $M\otimes_\RR N$.
+
+%======================================================================
+\section{Register of duplicate notions (notes \texorpdfstring{$\leftrightarrow$}{<->} Mathlib)}
+
+Generated from the Lean file \texttt{Duplicates.lean}; every name is checked by Lean.
+Kinds: \textbf{T} taken from Mathlib, \textbf{D} own name for a Mathlib object, \textbf{C} compared on the author's
+instruction, \textbf{C-tool} compared only as a tool, \textbf{N} not compared. By the author's rule, an own definition is
+compared with Mathlib only on instruction; for these notes there was no such instruction.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.35\linewidth}>{\raggedright\arraybackslash}p{0.37\linewidth}>{\raggedright\arraybackslash}p{0.07\linewidth}@{}}
+\toprule
+Place & Notion (Lean) & Mathlib & Kind\\\midrule\endhead
+p. 1 & algebra (general): \texttt{Alg} & \texttt{NonUnitalNonAssocRing}, \texttt{LinearMap.\allowbreak{}mul} & C-tool\\
+p. 1 & bilinearity axiom $\Leftrightarrow$ bilinear map: \texttt{Alg.\allowbreak{}toBilin}, \texttt{Alg.\allowbreak{}ofBilin} & \texttt{LinearMap.\allowbreak{}mk$_2$} & C\\
+p. 1, ex. 3) & quaternions $\HH$: \texttt{Quat}, \texttt{quatAlg} & \texttt{Quaternion} & N\\
+p. 1, ex. 4) & $\Mat_n(\K)$, matrix product: \texttt{matAlg} & \texttt{Matrix} & D\\
+p. 2, ex. 5) & Jordan product: \texttt{jordanAlg} & \texttt{SymAlg} & N\\
+p. 3 & Lie algebra $AB-BA$: \texttt{commutatorAlg} & \texttt{LieRing} & N\\
+p. 2 (\bg{б}) & commutative: \texttt{Alg.\allowbreak{}IsComm} & \texttt{Std.\allowbreak{}Commutative} & N\\
+p. 2 (\bg{г}) & unit: \texttt{Alg.\allowbreak{}IsUnitElem}, \texttt{Alg.\allowbreak{}HasUnit} & \texttt{MulOneClass} & N\\
+p. 3 (\bg{д}) & division algebra: \texttt{Alg.\allowbreak{}IsDivision} & \texttt{DivisionRing} & N\\
+p. 3 (\bg{е}) & associative: \texttt{Alg.\allowbreak{}IsAssoc} & \texttt{Std.\allowbreak{}Associative} & N\\
+p. 3 & morphism: \texttt{Alg.\allowbreak{}Hom} & \texttt{NonUnitalAlgHom} & N\\
+p. 4 & iso/mono/epi: \texttt{Alg.\allowbreak{}Hom.\allowbreak{}IsIso}, \texttt{Alg.\allowbreak{}Hom.\allowbreak{}IsMono}, \texttt{Alg.\allowbreak{}Hom.\allowbreak{}IsEpi} & \texttt{Function.\allowbreak{}Bijective}, \texttt{Function.\allowbreak{}Injective}, \texttt{Function.\allowbreak{}Surjective} & D\\
+p. 4 & subalgebra: \texttt{Alg.\allowbreak{}IsSubalg} & \texttt{NonUnitalSubalgebra} & N\\
+p. 5, 2) & graded ring: \texttt{IsGradedRing} & \texttt{GradedRing} & N\\
+p. 5, 3) & graded commutative: \texttt{IsGradedCommAlg}, \texttt{IsGradedCommRing}, \texttt{sgn} & \texttt{GradedAlgebra} & N\\
+p. 6, 4) & graded module: \texttt{IsGradedModule}, \texttt{IsGradedAlgModule}, \texttt{AlgModule} & \texttt{SetLike.\allowbreak{}GradedSMul} & N\\
+p. 6, 5) & graded $\A$-/$\RR$-algebra: \texttt{IsGradedAlgAlgebra}, \texttt{IsGradedRingAlgebra} & \texttt{GradedAlgebra} & N\\
+p. 6, 6)(i) & tensor product of graded spaces: \texttt{tensorGrading} & \texttt{TensorProduct.\allowbreak{}directSum} & N\\
+p. 6, 6)(ii) & tensor product of graded algebras: \texttt{tensorAlg} & \texttt{Algebra.\allowbreak{}TensorProduct.\allowbreak{}mul} & N\\
+p. 6, 6)(ii) & graded (Koszul) tensor product: \texttt{gradedTensorAlg} & \texttt{GradedTensorProduct} & N\\
+p. 6, 6)(iii) & $M\otimes_\RR N$: \texttt{TensorOver}, \texttt{rightAct} & \texttt{TensorProduct} & N\\
+(K8) & $\bigoplus_nA_n$; regrading: \texttt{dsAlg}, \texttt{regradeGr} & \texttt{DirectSum.\allowbreak{}ring}, \texttt{DirectSum.\allowbreak{}Decomposition} & D\\
+\bottomrule
+\end{longtable}}
+
+%======================================================================
+\section{Independent back-translation: result}
+
+An independent agent received only the outputs of \texttt{\#check} (with binder types) for all
+declarations of the namespace and the bodies of the definitions without comments; it did not see the notes \cite{NMN},
+this document or the \texttt{.lean} files. It wrote a translation into mathematical English with 35 ``NOTE'' lines. All 380 names it received are covered.
+The comparison with this blueprint, point by point:
+
+\begin{enumerate}[leftmargin=1.4em,label=(\arabic*)]
+\item \emph{Agreement.} The translation describes exactly the definitions of \S\S1--8 above: an algebra is an arbitrary
+bilinear product on a vector space over a field, without associativity or unit; unit = identity element;
+anticommutative means $A\sq B=-B\sq A$; a division algebra needs a unit and two-sided inverses of nonzero elements and
+the zero space qualifies; morphisms are multiplicative linear maps, unit preservation is the separate predicate
+\texttt{IsUnital}; mono/epi are injective/surjective; a grading is an internal direct sum for an arbitrary abelian group
+$\Gamma$; ``unit in degree $0$'' is a theorem; signs are $(-1)^{[\gamma]_2[\gamma']_2}$ for a chosen parity; the two
+tensor products of graded algebras (plain and Koszul, the latter encoded by $1-2\cdot\mathrm{odd}\cdot\mathrm{odd}$);
+$M\otimes_\RR N$ as a quotient of $M\otimes_\Z N$ with the signed right action; uniqueness in the universal
+properties only among unital morphisms, with \texttt{TV\_hom\_not\_unique} showing that this is necessary.
+These all agree with the notes and their developments.
+\item \emph{Superfluous hypotheses (fixed).} \texttt{isAssoc\_tensorAlg} and \texttt{isUnitElem\_tensorAlg} carried
+gradings that they do not need, and \texttt{gradedTensorAlg\_trivGr\_tmul} carried $\charop\K=0$. The hypotheses were
+removed and the proofs redone by induction on pure tensors; the new statements are: if $\A$, $\B$ are associative, so is
+$\A\otimes\B$; if $e_1$, $e_2$ are units, $e_1\otimes e_2$ is a unit of $\A\otimes\B$; the formula of
+Theorem~\ref{thm:Com} holds over every field.
+\item \emph{Jordan product in characteristic $2$.} The formula $\frac12(AB+BA)$ is written with $2^{-1}$, which is $0$ in
+Lean when $2=0$; so in characteristic $2$ the Jordan product is the zero product. For the author's $\K=\R,\CC$ this
+does not matter; the statements about the Jordan algebra that need $\frac12$ assume $2\ne0$
+(Theorem~\ref{thm:extypes}(v)). The hypotheses ``$2\ne0$'' are typed as $(2:\K)\ne0$ in the source.
+\item \emph{Points that are as intended.} A subalgebra need not contain the unit (the author's definition); in
+$\A$-modules the unit and associativity are required in the graded notion (Definition~\ref{def:gradedmod}); a graded
+$\A$-algebra $\B$ need not be associative or unital and has no structure map $\A\to\B$ (as in 5) of the notes); the
+$\RR$-module structure on $M\otimes_\RR N$ is given as a definition (\texttt{tensorOverModule}) and used in the statement
+of Theorem~\ref{thm:tensover}(iv); the bridges \texttt{Alg.toRing}, \texttt{Alg.toAlgebra} are local tools
+(Remark~\ref{rem:tools}); \texttt{comAddCommGroup} gives $\Com(V)$ its additive group (negation $-x=(-1)x$); the
+register \texttt{Duplicates} is bookkeeping (Appendix~B).
+\end{enumerate}
+No serious discrepancy between the notes and the Lean code was found.
+
+%======================================================================
+\section{Register of concepts}\label{app:register}
+
+Every concept of \cite{NMN} has an identifier ALG.$n$ from the project's register of concepts. It stands in parentheses after the number of each item that defines or states the concept (for example Definition~1.1 (ALG.01)), and the Uses line of an item lists the concepts on which it depends; an identifier ALA.$n$ refers to the blueprint of \cite{NN}. The table lists the concepts in the order in which \cite{NMN} introduces them. \emph{Items}: the items of this blueprint that carry the identifier; \emph{Mathlib}: the corresponding Mathlib notions recorded in the register (tool: used only inside proofs; foundation: standard linear algebra taken from Mathlib; D, as in Appendix~B: own name for a Mathlib object). The relation of each notion to Mathlib is described in Appendices~A and~B; by the author's rule an own definition is not identified with a Mathlib notion without the author's instruction.
+
+{\footnotesize\setlength{\tabcolsep}{2.5pt}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.125\linewidth}>{\raggedright\arraybackslash}p{0.075\linewidth}>{\raggedright\arraybackslash}p{0.125\linewidth}>{\raggedright\arraybackslash}p{0.205\linewidth}@{}}
+\toprule
+ID & Concept & Source & Items & Uses & Mathlib\\\midrule\endhead
+\conceptgroup{1}{The general notion of algebra (p.~1--2)}
+\conceptrow{ALG.01}{algebra (general): a vector space with a ``multiplication'' $\sq$ and the axiom of bilinearity}{\cite[p.~1]{NMN}}{\citem{1.1}, \citem{1.2}, \citem{1.3}, \citem{1.4}}{\cidx{ALA.01}, \cidx{ALA.08}}{--- (\texttt{Alg.\allowbreak{}ofMul}: Mathlib $\Rightarrow$ author)}
+\conceptrow{ALG.02}{examples 1)--5): zero multiplication, $\K$, $\HH$, $\Mat_n(\K)$, the Jordan product; the commutator}{\cite[p.~1--2]{NMN}}{\citem{1.5}, \citem{1.6}}{\cidref{ALG.01}}{\texttt{Matrix} (foundation)}
+\conceptgroup{2}{Classes of algebras (a)--(f) (p.~2--3)}
+\conceptrow{ALG.03}{(a) real and complex algebras; restriction of scalars}{\cite[p.~2]{NMN}}{\citem{2.1}}{\cidref{ALG.01}}{\texttt{Module.\allowbreak{}complex\allowbreak{}To\allowbreak{}Real} (foundation)}
+\conceptrow{ALG.04}{(b)--(f) commutative, anticommutative, with unit, division, associative algebras; ``noncommutative''}{\cite[p.~2--3]{NMN}}{\citem{2.2}, \citem{2.4}}{\cidref{ALG.01}}{---}
+\conceptrow{ALG.05}{(d) i), ii): the unit is unique; an anticommutative algebra with $1$ is $0$, for $2\ne0$}{\cite[p.~2]{NMN}}{\citem{2.3}}{\cidref{ALG.04}}{---}
+\conceptrow{ALG.06}{the types of the examples (including ``why?'')}{\cite[p.~2--3]{NMN}}{\citem{2.5}}{\cidref{ALG.02}, \cidref{ALG.04}}{---}
+\conceptgroup{3}{Exercise, morphisms, terminology, the example \texorpdfstring{$q\mapsto\hat q$}{q -> q hat} (p.~3--4)}
+\conceptrow{ALG.07}{exercise: the inverse is unique}{\cite[p.~3]{NMN}}{\citem{3.1}}{\cidref{ALG.04}}{---}
+\conceptrow{ALG.08}{morphism; unital morphism, $\pi(1)=1$}{\cite[p.~3]{NMN}}{\citem{3.2}}{\cidref{ALG.01}}{---}
+\conceptrow{ALG.09}{iso-, mono-, epi-, endo-, automorphism; subalgebra; inclusion; Theorem ``iso'' = ``mono'' and ``epi''}{\cite[p.~4]{NMN}}{\citem{3.3}, \citem{3.4}}{\cidref{ALG.08}}{\texttt{Function.\allowbreak{}Bijective} (D)}
+\conceptrow{ALG.10}{example $q\mapsto\hat q\colon\HH\to\Mat_2(\CC)$, a monomorphism of real algebras}{\cite[p.~4]{NMN}}{\citem{3.5}}{\cidref{ALG.02}, \cidref{ALG.09}}{---}
+\conceptgroup{4}{Generalizations 1)--3): graded spaces, algebras, rings; graded commutativity (p.~5)}
+\conceptrow{ALG.11}{1) $\Gamma$-graded vector space and abelian group}{\cite[p.~5]{NMN}}{\citem{4.1}}{\cidx{ALA.22}, \cidx{ALA.23}}{\texttt{Direct\allowbreak{}Sum.\allowbreak{}Is\allowbreak{}Internal} (D)}
+\conceptrow{ALG.12}{2) $\Gamma$-graded algebra (general) and ring}{\cite[p.~5]{NMN}}{\citem{4.2}}{\cidref{ALG.01}, \cidref{ALG.11}}{---}
+\conceptrow{ALG.13}{3) parity, the sign $(-1)^{[\gamma]_2[\gamma']_2}$, graded commutative algebra and ring}{\cite[p.~5]{NMN}}{\citem{4.3}, \citem{4.4}}{\cidref{ALG.12}}{---}
+\conceptgroup{5}{Generalizations 4)--5): graded modules and graded \texorpdfstring{$\A$}{A}-algebras (p.~6)}
+\conceptrow{ALG.14}{4) graded module over a ring or an algebra}{\cite[p.~6]{NMN}}{\citem{5.1}}{\cidref{ALG.12}}{---}
+\conceptrow{ALG.15}{5) graded $\A$- and $\RR$-algebra}{\cite[p.~6]{NMN}}{\citem{5.2}}{\cidref{ALG.13}, \cidref{ALG.14}}{---}
+\conceptgroup{6}{Generalization 6): tensor products of graded objects (p.~6)}
+\conceptrow{ALG.16}{6)(i) tensor product of graded spaces}{\cite[p.~6]{NMN}}{\citem{6.1}, \citem{6.2}}{\cidx{ALA.33}, \cidref{ALG.11}}{\texttt{Tensor\allowbreak{}Product} (foundation)}
+\conceptrow{ALG.17}{6)(ii) tensor product of graded algebras $\A\otimes\B$}{\cite[p.~6]{NMN}}{\citem{6.3}, \citem{6.4}}{\cidref{ALG.12}, \cidref{ALG.16}}{---}
+\conceptrow{ALG.18}{6)(ii) graded tensor product (Koszul tensor product) of graded algebras $\A\mathbin{\hat\otimes}\B$}{\cite[p.~6]{NMN}; the author's instruction of 18.12.\allowbreak{}2026}{\citem{6.3}, \citem{6.4}}{\cidref{ALG.13}, \cidref{ALG.16}}{---}
+\conceptrow{ALG.19}{6)(iii) $M\otimes_\RR N$ over a graded commutative $\RR$; the right module $m\cdot r$ (without $\B\mathbin{\hat\otimes}_\A\B'$)}{\cite[p.~6]{NMN}}{\citem{6.5}, \citem{6.6}}{\cidref{ALG.13}, \cidref{ALG.14}, \cidref{ALG.16}}{---}
+\conceptrow{ALG.20}{(K1)--(K8) consistency: $1\in\A_0$, odd squares are $0$, the zero parity, supercommutativity, transfer of $\N$-gradings}{\cite[p.~6]{NMN}}{\citem{6.6}, \citem{7.1}, \citem{7.2}, \citem{7.3}, \citem{7.4}, \citem{7.5}, \citem{7.6}}{\cidref{ALG.11}--\cidref{ALG.19}}{---}
+\conceptgroup{8}{\texorpdfstring{$T(V)$, $S(V)$, $\Lambda(V)$ and $\Com(V)$}{T(V), S(V), Lambda(V) and Com(V)} as graded algebras}
+\conceptrow{ALG.21}{(K9) integration: $T(V)$, $S(V)$, $\Lambda(V)$, $\Com(V)$ as algebras in the author's sense; universal properties with unital morphisms}{\cite[p.~6]{NMN}; \cite[\S\S11--12]{NN}}{\citem{8.1}, \citem{8.2}, \citem{8.3}, \citem{8.4}}{\cidx{ALA.45}, \cidx{ALA.48}, \cidx{ALA.49}, \cidx{ALA.52}, \cidx{ALA.53}, \cidref{ALG.08}, \cidref{ALG.13}}{\texttt{Ring}, \texttt{Algebra} (tool)}
+\bottomrule
+\end{longtable}}
+
+%======================================================================
+\begin{thebibliography}{Mathlib}
+\addcontentsline{toc}{section}{References}
+
+\bibitem[NMN]{NMN} \href{https://drive.google.com/file/d/1PYM-_V8YoaDZyaV5DP5SfEBJG93h8VV5/view}{\bg{Общо понятие за алгебра}} (\emph{The general notion of algebra}), typeset of \href{https://drive.google.com/file/d/12kTgt7Jaaa3kRb5SR5jcTGUTJmuh7qyW/view}{handwritten notes}.
+
+\bibitem[NN]{NN} \href{https://drive.google.com/file/d/1m0uJ_0GIHfugZ09Lnc2rhkAl9Y5rGY_J/view}{\bg{Конспект по линейна алгебра за напреднали}} (\emph{Synopsis of Advanced Linear Algebra}), typeset of \href{https://drive.google.com/file/d/12DfGvh3Cy4U84gLBuhBIHKdOrX_RizOk/view}{handwritten notes} (\href{https://drive.google.com/file/d/12DfGvh3Cy4U84gLBuhBIHKdOrX_RizOk/view}{part~1}, \href{https://drive.google.com/file/d/1-Vs0JD0D84P1JZwcSz7yAwYLNvctZaj0/view}{part~2}).
+
+\bibitem[L]{Lang} S.~Lang, \emph{Algebra}, revised third edition, Graduate Texts in Mathematics 211, Springer, New York, 2002.
+DOI: \href{https://doi.org/10.1007/978-1-4613-0041-0}{10.1007/978-1-4613-0041-0}.
+
+\bibitem[B]{BourbakiE} N.~Bourbaki, \emph{Algebra I, Chapters 1--3}, Elements of Mathematics, Springer, Berlin, 1989 (English
+translation of 1974); the skew (graded) tensor product of graded algebras: Ch.~III, \S4.7; the French second edition \cite{BourbakiF} has the same chapters.
+
+\bibitem[BF]{BourbakiF} N.~Bourbaki, \emph{Alg\`ebre, Chapitres 1 \`a 3}, 2nd ed., Springer, Berlin, 2007.
+DOI: \href{https://doi.org/10.1007/978-3-540-33850-5}{10.1007/978-3-540-33850-5}.
+
+\bibitem[NV]{NV} C.~N\u{a}st\u{a}sescu, F.~Van~Oystaeyen, \emph{Methods of Graded Rings}, Lecture Notes in Mathematics 1836,
+Springer, Berlin, 2004 (Ch.~1 The category of graded rings; Ch.~2 The category of graded modules).
+DOI: \href{https://doi.org/10.1007/b94904}{10.1007/b94904}.
+
+\bibitem[Mathlib]{Mathlib} The mathlib Community, The Lean mathematical library, in: \emph{Proceedings of the 9th ACM SIGPLAN International
+Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, pp.~367--381.
+DOI: \href{https://doi.org/10.1145/3372885.3373824}{10.1145/3372885.3373824}. Version used: Mathlib v4.37.0 (pinned).
+
+\bibitem[Lean4]{Lean4} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in: \emph{Automated Deduction --
+CADE~28}, Lecture Notes in Computer Science, Springer, 2021, pp.~625--635.
+DOI: \href{https://doi.org/10.1007/978-3-030-79876-5_37}{10.1007/978-3-030-79876-5\_37}. Version used: Lean v4.37.0.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,151 @@
+\documentclass[12pt]{article}
+
+% STYLE
+\usepackage[T2A,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,bulgarian]{babel}
+%\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{indentfirst}
+
+%%% ДА СЕ БЛОКИРА ЗА A4-формат:
+\geometry{paperwidth=120mm,paperheight=251.75mm,left=8pt,right=8pt,top=8pt,bottom=8pt,heightrounded}\setstretch{1.2}
+
+%%% Включи за препратки:
+\usepackage[unicode=true,pdfencoding=auto,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\usepackage{amsmath, amssymb, amsfonts, amsthm, mathtools}
+\numberwithin{equation}{section}
+
+\usepackage{textcomp}
+
+\usepackage{mathrsfs}
+
+\usepackage{tikz}
+\usetikzlibrary{
+arrows.meta,
+calc,
+decorations.pathreplacing,
+matrix,
+positioning
+}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Забележка}[section]
+
+%%% ------------------------------------------------------------------
+%%% ДОБАВКИ КЪМ ШАПКАТА (за този документ)
+%%% ------------------------------------------------------------------
+\usepackage{xcolor}
+\usepackage{soulutf8}          % жълт маркер: \hl{...}
+\sethlcolor{yellow}
+\usepackage{enumitem}
+
+% Маркиране на корекции/допълнения (жълт маркер върху черния текст)
+\newcommand{\corr}[1]{\hl{#1}}                                              % текст (може да съдържа $...$)
+\newcommand{\hlm}[1]{{\setlength{\fboxsep}{1pt}\colorbox{yellow}{$#1$}}}     % кратка формула в реда
+\newcommand{\hlt}[1]{{\setlength{\fboxsep}{1pt}\colorbox{yellow}{#1}}}       % кратък текст в изнесена формула
+\newcommand{\hld}[1]{{\setlength{\fboxsep}{2pt}\colorbox{yellow}{$\displaystyle #1$}}} % формула в изнесен ред
+% по-дълъг допълнителен блок (жълт фон, черен текст; пренася се между страници)
+\usepackage[breakable]{tcolorbox}
+\newtcolorbox{yblock}{breakable,colback=yellow,colframe=yellow,boxrule=0pt,arc=0pt,left=2pt,right=2pt,top=2pt,bottom=2pt,before skip=4pt,after skip=4pt}
+
+% Цветове от ръкописа
+\definecolor{msred}{RGB}{220,50,40}
+
+% Означения
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\A}{\mathscr{A}}
+\newcommand{\vx}{\vec{\mathrm{x}}}
+\newcommand{\sq}{\mathbin{\square}}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Mat}{Mat}
+\DeclareMathOperator{\GL}{GL}
+\newcommand{\pt}[1]{\par\medskip\noindent\textbf{#1}\ }
+\newcommand{\und}[1]{\underline{#1}}
+\setlength{\emergencystretch}{3em}
+\begin{document}
+
+\begin{center}
+\corr{[Ръкопис Notes\_261218\_215931, 1 стр., 18.12.2026; главен раздел ,,Polynomials and Power Series``]}
+\end{center}
+
+Нека $\K$ е поле, $\vx$ \textcolor{msred}{(използвай: \texttt{\textbackslash vec\{\textbackslash mathrm\{x\}\}})} е набор от
+формални променливи
+\[
+\vx:=(x_1,\dots,x_N).
+\]
+Пишем $\K[\vx]:=\K[x_1,\dots,x_N]$ -- асоциативната $\K$-алгебра с $1$, породена от $x_1,\dots,x_N$ със съотношения
+$x_jx_k=x_kx_j$ (в този смисъл наричаме $x_j$ -- ,,формални променливи`` -- те са генератори на свободна
+\corr{комутативна (асоциативна, с $1$)} алгебра). Така, елементите $p\in\K[\vx]$ са полиноми $p(\vx)$ на $(x_1,\dots,x_N)$ с
+коефициенти в $\K$.
+\begin{yblock}
+Т.е. $p=\sum_{\alpha}p_\alpha\,\vx^{\alpha}$ (крайна сума), където $\alpha=(\alpha_1,\dots,\alpha_N)\in\N^N$ е мултииндекс,
+$\vx^{\alpha}:=x_1^{\alpha_1}\cdots x_N^{\alpha_N}$ и $p_\alpha\in\K$: мономите $\vx^\alpha$ образуват базис на $\K[\vx]$, а
+умножението е $\vx^\alpha\vx^\beta=\vx^{\alpha+\beta}$. ,,Свободна комутативна``: за всяка асоциативна $\K$-алгебра $\mathscr B$ с
+$1$ и елементи $b_1,\dots,b_N\in\mathscr B$, които комутират два по два, има единствен морфизъм на алгебри с $1$
+$\K[\vx]\to\mathscr B$ с $x_j\mapsto b_j$.
+\end{yblock}
+
+Нека $V$ е $\Gamma$-градуирано линейно пространство над поле $\K$. Полагаме
+\begin{align*}
+V[\vx]&:=V[x_1,\dots,x_N]\\
+&:=\{\,p\mid p\ \text{е полином на}\ (x_1,\dots,x_N)\\
+&\phantom{{}:=\{\,p\mid{}}\text{с коефициенти в}\ V\,\}
+\end{align*}
+\begin{yblock}
+т.е. $p=\sum_\alpha v_\alpha\,\vx^\alpha$, $v_\alpha\in V$, крайно много $v_\alpha\ne0$. ($\Gamma$ -- адитивна абелева група;
+$V=\bigoplus_{\gamma\in\Gamma}V^\gamma$, $V^\gamma$ -- компонентата от степен $\gamma$.)
+\end{yblock}
+\[
+V[\vx]^\gamma:=V^\gamma[\vx]\quad\text{за}\ \gamma\in\Gamma.
+\]
+
+\pt{\und{Теорема}} $\displaystyle V[\vx]=\bigoplus_{\gamma\in\Gamma}V[\vx]^\gamma$
+\corr{\ (т.е. $V[\vx]$ е $\Gamma$-градуирано; променливите $x_j$ са от степен $0$).}
+
+\medskip
+За всяка $A\in\Mat_N(\K)$ ($N\times N$-матрици с коефициенти в $\K$) имаме действие
+\[
+A^*\colon V[\vx]\to V[\vx]\colon\ p(\vx)\mapsto p(A\vx)\quad\text{(pullback)}
+\]
+\begin{yblock}
+$(A\vx)_j:=\sum_{k}A_{jk}x_k\in\K[\vx]$ и за $p=\sum_\alpha v_\alpha\vx^\alpha$: $p(A\vx):=\sum_\alpha v_\alpha\,(A\vx)^\alpha$, където
+$(A\vx)^\alpha:=(A\vx)_1^{\alpha_1}\cdots(A\vx)_N^{\alpha_N}=\sum_\beta c_{\alpha\beta}\vx^\beta\in\K[\vx]$ и
+$v\,\sum_\beta c_\beta\vx^\beta:=\sum_\beta(c_\beta v)\vx^\beta$.
+\end{yblock}
+\[
+A^*\in\End^0(V[\vx]),\qquad (AB)^*=B^*A^*\hlt{,\quad $1^*=\mathrm{id}$.}
+\]
+\begin{yblock}
+$\End^0$ -- градуираните морфизми от степен $0$: $A^*(V[\vx]^\gamma)\subseteq V[\vx]^\gamma$. Поради $(AB)^*=B^*A^*$
+изображението $A\mapsto A^*$ е действие отдясно.
+\end{yblock}
+
+\medskip
+За $A\in\GL(N,\K)$: $A^{*-1}$ е действие върху $V[\vx]$.
+\corr{($A^{*-1}:=(A^*)^{-1}=(A^{-1})^*$; $A\mapsto A^{*-1}$ е действие отляво на $\GL(N,\K)$: $(AB)^{*-1}=A^{*-1}B^{*-1}$,
+$1^{*-1}=\mathrm{id}$.)}
+
+\pt{\und{Теорема}} \begin{enumerate}[label=\alph*),leftmargin=2.4em,topsep=0pt,itemsep=2pt]
+\item[а)] Ако $\A$ е $\Gamma$-градуирана алгебра, то $\A[\vx]$ е $\Gamma$-градуирана алгебра от същия тип като $\A$
+(асоциативна, градуирано комутативна/антикомутативна, градуирана на Ли).
+\begin{yblock}
+Умножение: $\bigl(\sum_\alpha a_\alpha\vx^\alpha\bigr)\sq\bigl(\sum_\beta b_\beta\vx^\beta\bigr):=\sum_{\alpha,\beta}(a_\alpha\sq b_\beta)\,
+\vx^{\alpha+\beta}$, градуировка $\A[\vx]^\gamma=\A^\gamma[\vx]$. ,,Градуирано антикомутативна``:
+$a\sq a'=-(-1)^{[\gamma]_2[\gamma']_2}a'\sq a$ за $a\in\A^\gamma$, $a'\in\A^{\gamma'}$ (антисиметричността на градуираните алгебри на
+Ли). Също: ако $e$ е единица на $\A$, то $e\,\vx^0$ е единица на $\A[\vx]$.
+\end{yblock}
+\item[б)] Ако $V$ е $\Gamma$-градуиран $\A$-модул, то $V[\vx]$ е $\Gamma$-градуиран $\A[\vx]$-модул (в случая на $\A$ --
+асоциативна алгебра).
+\begin{yblock}
+$\A$ -- асоциативна, с единица $e$ (модул по 4) от NMN-Algebras). Действие:
+$\bigl(\sum_\alpha a_\alpha\vx^\alpha\bigr)\cdot\bigl(\sum_\beta v_\beta\vx^\beta\bigr):=\sum_{\alpha,\beta}(a_\alpha\cdot v_\beta)\,
+\vx^{\alpha+\beta}$; $\A[\vx]$ е асоциативна с единица $e\,\vx^0$ по а).
+\end{yblock}
+\end{enumerate}
+
+\end{document}

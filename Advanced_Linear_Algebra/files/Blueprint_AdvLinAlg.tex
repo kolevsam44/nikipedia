@@ -1,0 +1,1566 @@
+\documentclass[12pt]{article}
+
+% STYLE
+\usepackage[T2A,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,bulgarian]{babel}
+%\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{indentfirst}
+
+%%% ДА СЕ БЛОКИРА ЗА A4-формат:
+\geometry{paperwidth=120mm,paperheight=251.75mm,left=8pt,right=8pt,top=8pt,bottom=8pt,heightrounded}\setstretch{1.2}
+
+%%% Включи за препратки:
+\usepackage[unicode=true,pdfencoding=auto,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\usepackage{amsmath, amssymb, amsfonts, amsthm, mathtools}
+\numberwithin{equation}{section}
+
+\usepackage{textcomp}
+
+\usepackage{mathrsfs}
+
+\usepackage{tikz}
+\usetikzlibrary{
+arrows.meta,
+calc,
+decorations.pathreplacing,
+matrix,
+positioning
+}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Забележка}[section]
+%%% ------------------------------------------------------------------
+%%% ДОБАВКИ КЪМ ШАПКАТА (за този документ)
+%%% ------------------------------------------------------------------
+\usepackage{xcolor}
+\usepackage{enumitem}
+\newcommand{\bg}[1]{\foreignlanguage{bulgarian}{#1}}
+
+% Означения (както в конспекта)
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\CC}{\mathbb{C}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\BiLin}{BiLin}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Ker}{Ker}
+\DeclareMathOperator{\Mat}{Mat}
+\DeclareMathOperator{\pr}{pr}
+\DeclareMathOperator{\charop}{char}
+\newcommand{\opr}{\mathbin{\overset{\mathrm{opr}}{\otimes}}}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Com}{Com}
+\DeclareMathOperator{\Fock}{Fock}
+\newcommand{\Sym}{\mathscr{S}}            % симетрична група
+
+% Редове „Source / Lean / Status“
+\definecolor{leangreen}{RGB}{0,110,50}
+\definecolor{srcblue}{RGB}{0,60,140}
+\newcommand{\src}[1]{\par\noindent{\raggedright\small\color{srcblue}\textbf{Source:} #1\par}}
+\newcommand{\lean}[1]{\par\noindent{\raggedright\small\color{leangreen}\textbf{Lean:} \texttt{#1}\par}}
+\newcommand{\status}[1]{\par\noindent{\raggedright\small\textbf{Status:} #1\par}}
+
+% тесен формат: позволява по-разредени редове вместо препълване
+\setlength{\emergencystretch}{3em}
+
+% Теоремни среди на английски (средата remark от шапката е „Забележка“)
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{convention}[definition]{Convention}
+\newtheorem{bpremark}[definition]{Remark}
+\theoremstyle{plain}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{exercise}[definition]{Exercise}
+
+
+
+\usepackage{longtable,booktabs,array}
+%%% ------------------------------------------------------------------
+%%% Concept identifiers (BlueprintRules B-ids): \cid in item headings (the first occurrence of an
+%%% identifier is the target of its links), \cidref / \cidx in Uses lines (\cidx: identifier of the
+%%% other blueprint), \uses, and the rows of the register of concepts.
+\makeatletter
+\newcommand{\cid}[1]{\@ifundefined{cid@#1}{\global\@namedef{cid@#1}{}\hypertarget{cid:#1}{#1}}{#1}}
+\makeatother
+\newcommand{\cidref}[1]{\hyperlink{cid:#1}{#1}}
+\newcommand{\cidx}[1]{#1}
+\newcommand{\citem}[1]{#1}
+\newcommand{\headbreak}{\leavevmode\par}
+\newcommand{\uses}[1]{\par\noindent{\raggedright\small\textbf{Uses:} #1\par}}
+\newcommand{\conceptgroup}[2]{\multicolumn{6}{@{}p{\linewidth}@{}}{\rule{0pt}{2.6ex}\textbf{\S#1\ #2}}\\[1pt]}
+\newcommand{\conceptrow}[6]{\cidref{#1} & #2 & #3 & #4 & #5 & #6\\}
+
+\title{Blueprint ALA of the formalization:\\[2pt]
+\emph{advanced linear algebra}\\[2pt]
+\large --- definitions and statements only}
+\author{PersonalBasicMath / AdvLinAlg}
+\date{18 December 2026}
+
+\begin{document}
+\selectlanguage{english}
+\maketitle
+
+\noindent This document lists every definition and statement of the synopsis \cite{NN} as it is formalized in
+Lean~4 \cite{Lean4} with the library Mathlib \cite{Mathlib}, in mathematical English and without proofs. Section~$n$
+corresponds to point $n$ of the synopsis. Each item has four lines:
+\textbf{Source} (the place in the synopsis, cited as \cite[\emph{place}]{NN}), \textbf{Uses} (the concepts on which the item depends), \textbf{Lean} (the names of the Lean declarations, in namespace
+\texttt{PersonalBasicMath.AdvLinAlg}, files \texttt{S01}--\texttt{S13}) and \textbf{Status}. An identifier in parentheses after the number of an item, such as (ALA.06), names the concept of the synopsis that the item defines or states; Appendix~D is the register of these concepts.
+
+\tableofcontents
+
+\section*{Conventions}
+\addcontentsline{toc}{section}{Conventions}
+
+\begin{itemize}[leftmargin=1.2em]
+\item $\K$ is a field. Further hypotheses are stated in the items: $\charop\K=0$ in \S12 and in parts of \S13;
+$\K=\R$ in \S8~\bg{д)}; $\R$ and $\CC$ in \S9~\bg{д)}, \bg{е)}. Repeated upper and lower indices are summed, as in the synopsis.
+\item ``Proved'' means that Lean has checked the proof completely: there is no \texttt{sorry}, and the proof uses only
+the three standard axioms of Lean (propositional extensionality, choice, quotient soundness).
+\item ``Definition taken from Mathlib'' means that the formalization uses the Mathlib notion (allowed by the author for
+standard linear algebra) and \emph{proves} that it satisfies the definition of the synopsis; Appendix~A describes these
+notions and gives textbook references. All other definitions are the synopsis's own.
+\item A Lean name marked ``(tool)'' is a comparison with a Mathlib notion that is used only inside proofs.
+\item Appendix~B is the complete register of notions that exist both in the synopsis and in Mathlib. By the author's
+rule, an own definition is compared with its Mathlib counterpart only on the author's instruction.
+\item Lean numbers the positions of a tensor $v_1\otimes\cdots\otimes v_n$ by $0,\dots,n-1$; this is only a renaming.
+In Lean a bilinear form $g$ is stored as the map $\hat g\colon V\to V^*$ (\S8~\bg{б)}); $g(v,w)$ is its value.
+\item Appendix~C reports the independent check of this document against the Lean code (back-translation).
+\item Appendix~D is the register of the concepts of the synopsis with their identifiers ALA.$n$.
+\end{itemize}
+
+%======================================================================
+\section{Vector space, subspace, linear map --- definitions}
+
+\begin{definition}[\cid{ALA.01}; vector space]\label{def:vs}
+A vector space over $\K$ is a set $V$ with operations $+\colon V\times V\to V$ and $\cdot\colon\K\times V\to V$
+such that $(V,+)$ is an abelian group and for all $\alpha,\beta\in\K$, $u,v\in V$:
+$\alpha(u+v)=\alpha u+\alpha v$, $(\alpha+\beta)v=\alpha v+\beta v$, $(\alpha\beta)v=\alpha(\beta v)$, $1v=v$.
+\src{\cite[\S1, first paragraph]{NN}.}
+\uses{---}
+\lean{vectorSpace\_\allowbreak{}axioms, vectorSpaceOfAxioms}
+\status{definition taken from Mathlib (Appendix A); proved that it is equivalent to this one: every
+Mathlib vector space satisfies the four axioms, and an abelian group with a scalar multiplication
+satisfying the four axioms is a Mathlib vector space.}
+\end{definition}
+
+\begin{definition}[\cid{ALA.02}; subspace]\label{def:subsp}
+A subset $L\subseteq V$ is a (linear) subspace if $0\in L$ and $\alpha_1l_1+\alpha_2l_2\in L$ for all
+$\alpha_1,\alpha_2\in\K$, $l_1,l_2\in L$.
+\src{\cite[\S1, second paragraph]{NN}.}
+\uses{\cidref{ALA.01}}
+\lean{subspaceOfCriterion, mem\_\allowbreak{}subspaceOfCriterion, Submodule.\allowbreak{}criterion}
+\status{definition taken from Mathlib; proved equivalent (both directions).}
+\end{definition}
+
+\begin{definition}[\cid{ALA.03}; linear map]\label{def:lin}
+A map $A\colon V\to W$ of vector spaces over $\K$ is linear if
+$A(\alpha_1v_1+\alpha_2v_2)=\alpha_1Av_1+\alpha_2Av_2$ for all $\alpha_1,\alpha_2\in\K$, $v_1,v_2\in V$.
+\src{\cite[\S1, third paragraph]{NN}.}
+\uses{\cidref{ALA.01}}
+\lean{linearMapOfCriterion, linearMapOfCriterion\_\allowbreak{}apply, LinearMap.\allowbreak{}criterion}
+\status{definition taken from Mathlib; proved equivalent (both directions).}
+\end{definition}
+
+%======================================================================
+\section{Some derived constructions of vector spaces}
+
+\begin{proposition}[\cid{ALA.04}]\label{prop:VS}
+For a set $S$, $V^S=\{f\mid f\colon S\to V\}$ with the pointwise operations
+$(f+g)(s)=f(s)+g(s)$, $(\alpha f)(s)=\alpha f(s)$ is a vector space.
+\src{\cite[\S2 \bg{а)}]{NN}.}
+\uses{\cidref{ALA.01}}
+\lean{funSpace\_\allowbreak{}add\_\allowbreak{}apply, funSpace\_\allowbreak{}smul\_\allowbreak{}apply}
+\status{proved (the vector space structure is Mathlib's, and its operations are the pointwise ones).}
+\end{proposition}
+
+\begin{definition}[\cid{ALA.05}]\label{def:finsupp}
+$V^{(S)}:=\{f\in V^S\mid f^{-1}(V\setminus\{0\})\text{ is finite}\}$; it is a subspace of $V^S$.
+\src{\cite[\S2 \bg{б)}]{NN}.}
+\uses{\cidref{ALA.04}}
+\lean{finSupp, support\_\allowbreak{}eq\_\allowbreak{}preimage, mem\_\allowbreak{}finSupp, finSuppEquiv}
+\status{definition; subspace property proved; also proved: $V^{(S)}$ is isomorphic to Mathlib's
+space of finitely supported functions.}
+\end{definition}
+
+\begin{definition}[\cid{ALA.06}]\label{def:hom}
+For vector spaces $L,V$ over $\K$: $\Hom_\K(L,V):=\{A\in V^L\mid A\text{ is linear}\}$; it is a subspace of $V^L$.
+\src{\cite[\S2 \bg{в)}]{NN}.}
+\uses{\cidref{ALA.03}, \cidref{ALA.04}}
+\lean{homSubmodule, homSubmoduleEquiv}
+\status{definition; subspace property proved; isomorphic to Mathlib's space of linear maps.}
+\end{definition}
+
+\begin{proposition}[\cid{ALA.06}; answer to the question in \S2 \bg{в)}]\label{prop:homfin}
+\headbreak
+\begin{enumerate}[label=(\roman*)]
+\item If $L$ is a finite set, then $\Hom(L,V)\subseteq V^{(L)}$.
+\item In general $\Hom(L,V)\not\subseteq V^{(L)}$: for $\K=L=V=\mathbb Q$ the identity map is not in $V^{(L)}$.
+\end{enumerate}
+\src{\cite[\S2 \bg{в)}, ``$\Hom(L,V)$ \bg{линейно подпространство ли е на} $V^{(L)}$?'']{NN}}
+\uses{\cidref{ALA.03}, \cidref{ALA.04}}
+\lean{hom\_\allowbreak{}le\_\allowbreak{}finSupp\_\allowbreak{}of\_\allowbreak{}finite, not\_\allowbreak{}hom\_\allowbreak{}le\_\allowbreak{}finSupp\_\allowbreak{}rat}
+\status{proved. (In (i) ``finite'' means finitely many elements; over an infinite field this forces $L=0$.)}
+\end{proposition}
+
+\begin{definition}[\cid{ALA.07}]\label{def:dual}
+$V^*:=\Hom_\K(V,\K)$, the dual space.
+\src{\cite[\S2 \bg{г)}]{NN}.}
+\uses{\cidref{ALA.06}}
+\lean{dualSpace}
+\status{definition (Mathlib's dual space, which is $\Hom_\K(V,\K)$ by definition).}
+\end{definition}
+
+\begin{definition}[\cid{ALA.08}]\label{def:bilin}
+$B\colon L_1\times L_2\to V$ is bilinear if it is linear in each argument when the other is fixed;
+$\BiLin_\K(L_1,L_2;V):=\{B\in V^{L_1\times L_2}\mid B\text{ bilinear}\}$ is a subspace of $V^{L_1\times L_2}$.
+\src{\cite[\S2 \bg{д)}]{NN}.}
+\uses{\cidref{ALA.03}}
+\lean{IsBilinear, biLin, biLinEquiv}
+\status{definition; subspace property proved; proved isomorphic to Mathlib's bilinear maps, which are written
+as linear maps $L_1\to\Hom(L_2,V)$.}
+\end{definition}
+
+%======================================================================
+\section{Bases and matrices}
+
+\begin{proposition}[\cid{ALA.09}]\label{prop:basisiso}
+Choosing a basis $\{e_s\}_{s\in S}$ of $V$ is equivalent to choosing a linear isomorphism $V\cong\K^{(S)}$;
+under it $e_s$ corresponds to the function $\delta_s$ ($\delta_s(s)=1$, $0$ elsewhere).
+\src{\cite[\S3 \bg{а)}]{NN}.}
+\uses{\cidref{ALA.05}}
+\lean{basisEquivIso, basisEquivIso', basis\_\allowbreak{}repr\_\allowbreak{}self}
+\status{proved (in Mathlib a basis is stored as exactly such an isomorphism; Appendix A).}
+\end{proposition}
+
+\begin{theorem}[\cid{ALA.10}]\label{thm:dim}
+Any two bases of $V$ are indexed by sets of the same cardinality; this cardinality is the dimension of $V$.
+\src{\cite[\S3 \bg{б)}]{NN}.}
+\uses{\cidref{ALA.09}}
+\lean{card\_\allowbreak{}basis\_\allowbreak{}eq, card\_\allowbreak{}basis\_\allowbreak{}eq\_\allowbreak{}rank}
+\status{proved (dimension = Mathlib's rank, Appendix A).}
+\end{theorem}
+
+\begin{theorem}[\cid{ALA.09}]\label{thm:hamel}
+Every vector space has a basis (Hamel basis); the proof uses the axiom of choice (Zorn's lemma).
+\src{\cite[\S3 \bg{б)}]{NN}.}
+\uses{\cidref{ALA.05}}
+\lean{exists\_\allowbreak{}hamelBasis}
+\status{proved.}
+\end{theorem}
+
+\begin{exercise}[\cid{ALA.11}]\label{ex:poly}
+\begin{enumerate}[label=(\roman*)]
+\item The monomials $t^n$, $n\ge0$, form a Hamel basis of $\R[t]$; hence $\R[t]\cong\R^{(\N)}$.
+\item $\R[\![t]\!]\cong\R^{\N}$ (a series $\leftrightarrow$ its sequence of coefficients) and
+$\R^{\N}\cong\R[t]^*$ (a sequence $(a_n)$ $\leftrightarrow$ the functional $t^n\mapsto a_n$).
+\item $\R[\![t]\!]$ has a Hamel basis (existence only; no explicit one is given).
+\end{enumerate}
+\src{\cite[\S3 \bg{в)}, ``\bg{Упражнение.}'']{NN}.}
+\uses{\cidref{ALA.09}, \cidref{ALA.07}}
+\lean{polynomial\_\allowbreak{}hamelBasis, polyEquivFinsupp, powerSeriesEquivFun, funEquivDualPoly, powerSeriesEquivDualPoly, powerSeries\_\allowbreak{}exists\_\allowbreak{}hamelBasis}
+\status{proved.}
+\end{exercise}
+
+\begin{definition}[\cid{ALA.12}; matrix of a linear map]\label{def:mat}
+Let $\{e_\mu\}$, $\{f_\nu\}$ be finite bases of $V$, $W$ and $A\colon V\to W$ linear. The matrix $A^\nu_\mu$ is
+defined by $Ae_\mu=:A^\nu_\mu f_\nu$. If $v=v^\mu e_\mu$ and $w=Av=w^\nu f_\nu$, then $w^\nu=A^\nu_\mu v^\mu$
+(summation over repeated indices).
+\src{\cite[\S3 \bg{г)}]{NN}.}
+\uses{\cidref{ALA.09}, \cidref{ALA.03}}
+\lean{mat, mat\_\allowbreak{}apply, apply\_\allowbreak{}basis\_\allowbreak{}eq\_\allowbreak{}sum, coord\_\allowbreak{}apply}
+\status{definition (Mathlib's matrix of a linear map); the defining equation and the coordinate formula are proved.}
+\end{definition}
+
+\begin{proposition}[\cid{ALA.12}, \cid{ALA.13}]\label{prop:dualbasis}
+\begin{enumerate}[label=(\roman*)]
+\item For a finite basis $\{e_\mu\}$ of $V$ there is a dual basis $\{e^\mu\}$ of $V^*$ with $e^\mu(e_\nu)=\delta^\mu_\nu$.
+\item If $\{f^\nu\}$ is the dual basis of $\{f_\nu\}$ in $W^*$, then $A^\nu_\mu=f^\nu(Ae_\mu)$.
+\item If the basis $\{e_\mu\}$ is infinite, the coordinate functionals $e^\mu$ are linearly independent but do not
+span $V^*$, so they are not a basis.
+\end{enumerate}
+\src{\cite[\S3 \bg{д)}]{NN}.}
+\uses{\cidref{ALA.09}, \cidref{ALA.03}, \cidref{ALA.07}}
+\lean{dualBasis\_\allowbreak{}apply\_\allowbreak{}basis, mat\_\allowbreak{}eq\_\allowbreak{}dualBasis, coord\_\allowbreak{}linearIndependent, coord\_\allowbreak{}not\_\allowbreak{}spanning}
+\status{proved.}
+\end{proposition}
+
+%======================================================================
+\section{Dualization}
+
+\begin{definition}[\cid{ALA.14}]\label{def:conj}
+For a linear $A\colon V\to W$ the conjugate (transpose) $A^*\colon W^*\to V^*$ is $(A^*\psi)(v):=\psi(Av)$.
+\src{\cite[\S4 \bg{а)}]{NN}.}
+\uses{\cidref{ALA.07}, \cidref{ALA.12}}
+\lean{conj, conj\_\allowbreak{}apply}
+\status{definition (Mathlib's dual map); the defining formula is proved.}
+\end{definition}
+
+\begin{proposition}[\cid{ALA.14}]\label{prop:conj}
+\begin{enumerate}[label=(\roman*)]
+\item $(A\circ B)^*=B^*\circ A^*$.
+\item If $A$ is invertible, $(A^{-1})^*=(A^*)^{-1}$.
+\item In the dual bases $\{f^\nu\}$ of $W^*$ and $\{e^\mu\}$ of $V^*$ the matrix of $A^*$ is the transpose of the matrix of $A$:
+the entry of $A^*$ in row $\mu$, column $\nu$ equals $A^\nu_\mu$.
+\end{enumerate}
+\src{\cite[\S4 \bg{а)}, ``\bg{Свойства}'']{NN}.}
+\uses{\cidref{ALA.07}, \cidref{ALA.12}}
+\lean{conj\_\allowbreak{}comp, conj\_\allowbreak{}symm, mat\_\allowbreak{}conj}
+\status{proved.}
+\end{proposition}
+
+\begin{definition}[\cid{ALA.15}]\label{def:jV}
+$j_V\colon V\to V^{**}$, $j_V(v)(\psi):=\psi(v)$.
+\src{\cite[\S4 \bg{б)}]{NN}.}
+\uses{\cidref{ALA.07}}
+\lean{jV, jV\_\allowbreak{}apply}
+\status{definition (Mathlib's evaluation map); the defining formula is proved.}
+\end{definition}
+
+\begin{proposition}[\cid{ALA.15}, \cid{ALA.16}]\label{prop:jV}
+\begin{enumerate}[label=(\roman*)]
+\item $j_V$ is injective (for every $V$).
+\item In a finite basis, $j_V(e_\mu)$ is the $\mu$-th vector of the basis of $V^{**}$ dual to $\{e^\mu\}$.
+\item If $\dim V<\infty$, $j_V$ is an isomorphism.
+\item Naturality: $A^{**}\circ j_V=j_W\circ A$ for every linear $A\colon V\to W$; hence $j$ is a natural transformation
+from the identity functor to the functor $V\mapsto V^{**}$ on the category of vector spaces over $\K$.
+\end{enumerate}
+\src{\cite[\S4 \bg{б)}]{NN}.}
+\uses{\cidref{ALA.07}, \cidref{ALA.14}}
+\lean{jV\_\allowbreak{}injective, jV\_\allowbreak{}basis, jVEquiv, jVEquiv\_\allowbreak{}apply, jV\_\allowbreak{}natural, doubleDualFunctor, jNatTrans}
+\status{proved (category, functor and natural transformation are Mathlib's notions, Appendix A).}
+\end{proposition}
+
+%======================================================================
+\section{Trace of endomorphisms of finite-dimensional spaces}
+
+\begin{definition}[\cid{ALA.17}]\label{def:trB}
+$\End(V):=\Hom_\K(V,V)$. For a finite basis $\{e_\mu\}$ of $V$ and $A\in\End(V)$:
+$\tr_e(A):=e^\mu(Ae_\mu)$ $(=A^\mu_\mu)$.
+\src{\cite[\S5, the displayed definition]{NN}.}
+\uses{\cidref{ALA.12}, \cidref{ALA.13}}
+\lean{trB, trB\_\allowbreak{}eq\_\allowbreak{}matrix\_\allowbreak{}trace}
+\status{definition; the equality with $A^\mu_\mu$ is proved.}
+\end{definition}
+
+\begin{theorem}[\cid{ALA.17}]\label{thm:trindep}
+$\tr_e(A)$ does not depend on the basis $e$.
+\src{\cite[\S5, ``\bg{не зависи от избрания базис}'']{NN}.}
+\uses{\cidref{ALA.12}, \cidref{ALA.13}}
+\lean{trB\_\allowbreak{}indep, trB\_\allowbreak{}eq\_\allowbreak{}trace (tool)}
+\status{proved.}
+\end{theorem}
+
+\begin{definition}[\cid{ALA.17}]\label{def:tr}
+For $\dim V<\infty$: $\tr(A):=\tr_e(A)$ for any finite basis $e$.
+\src{\cite[\S5]{NN}.}
+\uses{\cidref{ALA.12}, \cidref{ALA.13}}
+\lean{tr, tr\_\allowbreak{}eq\_\allowbreak{}trB, tr\_\allowbreak{}eq\_\allowbreak{}trace (tool)}
+\status{definition (the formula holds in every basis by Theorem~\ref{thm:trindep}).}
+\end{definition}
+
+\begin{proposition}[\cid{ALA.18}]\label{prop:tr}
+Let $V,W$ be finite-dimensional. Then $\tr(AB)=\tr(BA)$ and $\tr(1_V)=\dim V\cdot1_\K$ for $A,B\in\End(V)$, and
+$\tr_W(AB)=\tr_V(BA)$ for $A\in\Hom(V,W)$, $B\in\Hom(W,V)$.
+\src{\cite[\S5, ``\bg{Свойства}'']{NN}.}
+\uses{\cidref{ALA.17}}
+\lean{tr\_\allowbreak{}mul\_\allowbreak{}comm, tr\_\allowbreak{}one, tr\_\allowbreak{}comp\_\allowbreak{}comm\_\allowbreak{}of\_\allowbreak{}hom}
+\status{proved.}
+\end{proposition}
+
+%======================================================================
+\section{Quotient space}
+
+\begin{definition}[\cid{ALA.19}]\label{def:quot}
+Let $L\subseteq V$ be a subspace. $v_1\sim_Lv_2:\iff v_1-v_2\in L$ is an equivalence relation;
+$V/L:=V/{\sim_L}$, $[v]_L=v+L$; $\alpha_1[v_1]_L+\alpha_2[v_2]_L:=[\alpha_1v_1+\alpha_2v_2]_L$ is well defined;
+$\pi_L\colon V\to V/L$, $v\mapsto[v]_L$, is a surjective linear map with $\pi_L|_L=0$.
+\src{\cite[\S6 \bg{а)}, ``\bg{Определение.}'']{NN}.}
+\uses{\cidref{ALA.02}}
+\lean{quotientRel\_\allowbreak{}iff, rel\_\allowbreak{}equivalence, mk\_\allowbreak{}eq\_\allowbreak{}mk\_\allowbreak{}iff, class\_\allowbreak{}eq, lincomb\_\allowbreak{}wellDefined, mk\_\allowbreak{}lincomb, mkQ\_\allowbreak{}surjective', mkQ\_\allowbreak{}comp\_\allowbreak{}subtype}
+\status{definition taken from Mathlib (quotient by a subspace); proved: its equivalence relation is $\sim_L$, its
+classes are $v+L$, its operations are the ones above, $\pi_L$ is surjective and vanishes on $L$.}
+\end{definition}
+
+\begin{theorem}[\cid{ALA.20}; epimorphism theorem]\label{thm:epi}
+Let $A\colon V\to W$ be a surjective linear map with $\Ker A=L$. Then there is a unique isomorphism
+$\tilde A\colon V/L\to W$ with $A=\tilde A\circ\pi_L$.
+\src{\cite[\S6 \bg{б)}, ``\bg{Теорема за епиморфизма.}'']{NN}.}
+\uses{\cidref{ALA.19}}
+\lean{epiEquiv, epiEquiv\_\allowbreak{}comp, epiEquiv\_\allowbreak{}unique}
+\status{proved (uniqueness among isomorphisms; among all linear maps it follows from Theorem~\ref{thm:quotuniv}).}
+\end{theorem}
+
+\begin{theorem}[\cid{ALA.20}]\label{thm:quotuniv}
+If $B\colon V\to H$ is linear and $\Ker B\supseteq L$, there is a unique linear $\tilde B\colon V/L\to H$ with $B=\tilde B\circ\pi_L$.
+\src{\cite[\S6 \bg{б)}, ``\bg{По-общо}'']{NN}.}
+\uses{\cidref{ALA.19}}
+\lean{quotient\_\allowbreak{}universal}
+\status{proved.}
+\end{theorem}
+
+\begin{proposition}[\cid{ALA.21}]\label{prop:annih}
+$L^\perp:=\{\varphi\in V^*\mid\varphi|_L=0\}$ is a subspace of $V^*$, and $\pi_L^*\colon(V/L)^*\to V^*$ gives an
+isomorphism $(V/L)^*\cong L^\perp$.
+\src{\cite[\S6 \bg{в)}]{NN}.}
+\uses{\cidref{ALA.07}, \cidref{ALA.19}}
+\lean{annihilator, mem\_\allowbreak{}annihilator, dualQuotEquiv, dualQuotEquiv\_\allowbreak{}eq}
+\status{definition (Mathlib's annihilator) and proved.}
+\end{proposition}
+
+%======================================================================
+\section{Direct sum, direct complements}
+
+\begin{definition}[\cid{ALA.23}]\label{def:prod}
+$L\oplus W:=L\times W$ with $\alpha_1(l_1,w_1)+\alpha_2(l_2,w_2)=(\alpha_1l_1+\alpha_2l_2,\ \alpha_1w_1+\alpha_2w_2)$.
+\src{\cite[\S7 \bg{а)}]{NN}.}
+\uses{\cidref{ALA.01}, \cidref{ALA.05}}
+\lean{prod\_\allowbreak{}lincomb}
+\status{definition taken from Mathlib (product of vector spaces); the componentwise formula is proved.}
+\end{definition}
+
+\begin{theorem}[\cid{ALA.22}]\label{thm:internal}
+Let $L,W\subseteq V$ be subspaces with $L\cap W=0$ and $L+W:=\{l+w\}=V$. Then $(l,w)\mapsto l+w$ is a linear
+isomorphism $L\oplus W\cong V$.
+\src{\cite[\S7 \bg{б)}, ``\bg{теорема}'']{NN}.}
+\uses{\cidref{ALA.02}}
+\lean{mem\_\allowbreak{}sup\_\allowbreak{}iff, internalDirectSum, internalDirectSum\_\allowbreak{}apply}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{ALA.23}]\label{thm:produniv}
+\begin{enumerate}[label=(\roman*)]
+\item (product) For all linear $A\colon H\to L$, $B\colon H\to W$ there is a unique linear
+$\langle A,B\rangle\colon H\to L\times W$ with $\pr_L\circ\langle A,B\rangle=A$, $\pr_W\circ\langle A,B\rangle=B$.
+\item (sum) For all linear $A\colon L\to H$, $B\colon W\to H$ there is a unique linear $A+B\colon L\oplus W\to H$
+with $(A+B)\circ i_L=A$, $(A+B)\circ i_W=B$; here $(A+B)(l,w)=Al+Bw$.
+\item $i_L\circ\pr_L+i_W\circ\pr_W=1$ on $L\times W$ (so $L\times W$ is both product and sum).
+\end{enumerate}
+\src{\cite[\S7 \bg{в)}]{NN}.}
+\uses{\cidref{ALA.01}, \cidref{ALA.05}}
+\lean{prod\_\allowbreak{}universal, coprod\_\allowbreak{}universal, coprod\_\allowbreak{}apply', inl\_\allowbreak{}fst\_\allowbreak{}add\_\allowbreak{}inr\_\allowbreak{}snd}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{ALA.23}]\label{thm:infprod}
+$\prod_aV_a$ (all families) and $\bigoplus_aV_a$ (families with finitely many nonzero entries), with componentwise
+operations, satisfy the universal properties of product and sum; $V^{(S)}=\bigoplus_{s\in S}V$.
+\src{\cite[\S7 \bg{г)}]{NN}.}
+\uses{\cidref{ALA.01}, \cidref{ALA.05}}
+\lean{pi\_\allowbreak{}universal, directSum\_\allowbreak{}universal, finSuppEquivDirectSum}
+\status{proved ($\prod$ and $\bigoplus$ are taken from Mathlib, Appendix A).}
+\end{theorem}
+
+%======================================================================
+\section{Scalar products}
+
+\begin{definition}[\cid{ALA.24}, \cid{ALA.25}, \cid{ALA.26}]\label{def:sp}
+A scalar product on $V$ is a bilinear $g\colon V\times V\to\K$, i.e.\ $g\in\BiLin(V,V;\K)$. It is
+\emph{symmetric} if $g(v_1,v_2)=g(v_2,v_1)$, \emph{antisymmetric} if $g(v_1,v_2)=-g(v_2,v_1)$ (for all $v_1,v_2$), and
+\emph{nondegenerate} if $\forall v_1\ne0\ \exists v_2\colon g(v_1,v_2)\ne0$ and $\forall v_2\ne0\ \exists v_1\colon g(v_1,v_2)\ne0$.
+\src{\cite[\S8 \bg{а)}]{NN}.}
+\uses{\cidref{ALA.08}, \cidref{ALA.07}}
+\lean{scalarProductEquiv, isSymm\_\allowbreak{}iff', IsAntisymm, nondegenerate\_\allowbreak{}iff}
+\status{definition. In Lean a scalar product is Mathlib's bilinear form (proved isomorphic to $\BiLin(V,V;\K)$);
+``symmetric'' and ``nondegenerate'' are Mathlib's notions, proved equal to the ones above; ``antisymmetric'' is
+defined as above.}
+\end{definition}
+
+\begin{definition}[\cid{ALA.26}]\label{def:hat}
+For $g\in\BiLin(V,V;\K)$: $\hat g\in\Hom_\K(V,V^*)$, $\hat g(v)(v'):=g(v,v')$. For $G\in\Hom_\K(V,V^*)$:
+$\check G\in\BiLin(V,V;\K)$, $\check G(v_1,v_2):=G(v_1)(v_2)$.
+\src{\cite[\S8 \bg{б)}]{NN}.}
+\uses{\cidref{ALA.24}, \cidref{ALA.07}}
+\lean{hat, hat\_\allowbreak{}apply, check, check\_\allowbreak{}apply}
+\status{definition.}
+\end{definition}
+
+\begin{proposition}[\cid{ALA.26}]\label{prop:hatcheck}
+$\check{\hat g}=g$ and $\hat{\check G}=G$; hence $\BiLin(V,V;\K)\cong\Hom_\K(V,V^*)$ naturally.
+\src{\cite[\S8 \bg{б)}]{NN}.}
+\uses{\cidref{ALA.24}, \cidref{ALA.07}}
+\lean{check\_\allowbreak{}hat, hat\_\allowbreak{}check, biLinEquivHomDual}
+\status{proved. (Mathlib stores a bilinear form $g$ as the map $\hat g$; below $g$ and $\hat g$ are written for the same object.)}
+\end{proposition}
+
+\begin{proposition}[\cid{ALA.25}, \cid{ALA.26}]\label{prop:hatconj}
+\begin{enumerate}[label=(\roman*)]
+\item $(\hat g^*\circ j_V)(v)(w)=g(w,v)$; hence $g$ is symmetric $\iff\hat g^*\circ j_V=\hat g$, and antisymmetric
+$\iff\hat g^*\circ j_V=-\hat g$ (for every $V$).
+\item If $\dim V<\infty$: $g$ is nondegenerate $\iff$ $\hat g$ is invertible.
+\item In coordinates $\hat g$ lowers the index: $(\hat gv)_\nu=g_{\mu\nu}v^\mu$, $g_{\mu\nu}:=g(e_\mu,e_\nu)$.
+\end{enumerate}
+\src{\cite[\S8 \bg{в)} (the equalities written with $j_V$)]{NN}.}
+\uses{\cidref{ALA.24}, \cidref{ALA.07}}
+\lean{conj\_\allowbreak{}hat\_\allowbreak{}jV\_\allowbreak{}apply, isSymm\_\allowbreak{}iff\_\allowbreak{}conj, isAntisymm\_\allowbreak{}iff\_\allowbreak{}conj, nondegenerate\_\allowbreak{}iff\_\allowbreak{}bijective, hat\_\allowbreak{}coord}
+\status{proved. (Raising the index by $\hat g^{-1}$ is not stated separately.)}
+\end{proposition}
+
+\begin{theorem}[\cid{ALA.27}]\label{thm:kerg}
+Let $g$ be symmetric or antisymmetric, and $\Ker g:=\Ker\hat g$. Then
+(1) $v\in\Ker g\iff\forall w\colon g(v,w)=0$;
+(2) $v\in\Ker g\iff\forall w\colon g(w,v)=0$;
+(3) on $V/\Ker g$ there is a unique scalar product $\tilde g$ with $\tilde g([v],[w])=g(v,w)$, and $\tilde g$ is nondegenerate.
+\src{\cite[\S8 \bg{в)}, ``\bg{Теорема.}'']{NN}.}
+\uses{\cidref{ALA.19}, \cidref{ALA.26}}
+\lean{isRefl\_\allowbreak{}of\_\allowbreak{}symm\_\allowbreak{}or\_\allowbreak{}antisymm, kerForm, mem\_\allowbreak{}kerForm\_\allowbreak{}iff, mem\_\allowbreak{}kerForm\_\allowbreak{}iff', quotForm, quotForm\_\allowbreak{}apply, quotForm\_\allowbreak{}unique, quotForm\_\allowbreak{}nondegenerate}
+\status{proved. (Lean assumes only that $g$ is reflexive, $g(v,w)=0\iff g(w,v)=0$, which holds for symmetric and for
+antisymmetric $g$.)}
+\end{theorem}
+
+\begin{definition}[\cid{ALA.28}]\label{def:orth}
+Let $g$ be symmetric or antisymmetric and $W\subseteq V$ a subspace. $g_W:=g|_{W\times W}$ (again symmetric, resp.\
+antisymmetric). $W$ is \emph{nondegenerate} if $g_W$ is nondegenerate, \emph{isotropic} if $g_W=0$.
+$W^{\perp_g}:=\{v\in V\mid\forall w\in W\colon g(v,w)=0\}$.
+\src{\cite[\S8 \bg{г)}]{NN}.}
+\uses{\cidref{ALA.26}}
+\lean{restrict\_\allowbreak{}isSymm, restrict\_\allowbreak{}isAntisymm, IsNondegSubspace, IsIsotropic, orth, mem\_\allowbreak{}orth, orth\_\allowbreak{}eq\_\allowbreak{}orthogonal}
+\status{definition; restriction properties proved.}
+\end{definition}
+
+\begin{proposition}[\cid{ALA.28}]\label{prop:orth}
+For symmetric or antisymmetric $g$:
+(1) $V^{\perp_g}=\Ker g$;
+(2) $W$ nondegenerate $\iff W^{\perp_g}\cap W=0$, and, if $\dim W<\infty$, $\iff V=W\oplus W^{\perp_g}$;
+(3) $W$ isotropic $\iff W^{\perp_g}\supseteq W$.
+\src{\cite[\S8 \bg{г)}, (1)--(3)]{NN}.}
+\uses{\cidref{ALA.26}}
+\lean{orth\_\allowbreak{}top, nondeg\_\allowbreak{}iff\_\allowbreak{}inf\_\allowbreak{}eq\_\allowbreak{}bot, nondeg\_\allowbreak{}iff\_\allowbreak{}isCompl, isotropic\_\allowbreak{}iff}
+\status{proved ($V$ may be infinite-dimensional in (2)).}
+\end{proposition}
+
+\begin{theorem}[\cid{ALA.29}, \cid{ALA.30}; canonical forms]\label{thm:canon}
+Let $\dim V<\infty$ and $\charop\K\ne2$.
+\begin{enumerate}[label=(\roman*)]
+\item If $g$ is symmetric, $V$ has an orthogonal basis: $g(e_i,e_j)=0$ for $i\ne j$.
+\item (linear Darboux theorem) If $g$ is antisymmetric, $V$ has a basis $e_1,\dots,e_n,f_1,\dots,f_n,z_1,\dots,z_m$ with
+$g(e_i,f_j)=\delta_{ij}$, $g(f_i,e_j)=-\delta_{ij}$ and all other values $0$.
+\end{enumerate}
+\src{\cite[\S8 \bg{г)}, last sentence (``\bg{каноничен вид}'')]{NN}.}
+\uses{\cidref{ALA.25}, \cidref{ALA.28}}
+\lean{exists\_\allowbreak{}orthogonal\_\allowbreak{}basis', darbouxMatrix, darbouxSucc, darbouxMatrix\_\allowbreak{}succ, darbouxMatrix\_\allowbreak{}inl\_\allowbreak{}inr, exists\_\allowbreak{}symplectic\_\allowbreak{}basis\_\allowbreak{}aux, exists\_\allowbreak{}symplectic\_\allowbreak{}basis}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{ALA.31}; pseudo-Euclidean spaces; Sylvester]\label{thm:sylv}
+Let $V$ be a real vector space, $\dim V=n<\infty$, with a symmetric nondegenerate $g$.
+\begin{enumerate}[label=(\roman*)]
+\item There is a pseudo-orthonormal basis: $g(e_\mu,e_\nu)=\eta_\mu\delta_{\mu\nu}$, $\eta_\mu=\pm1$.
+\item The number $p$ of $\eta_\mu=+1$ (hence also $q:=n-p$) is the same for all pseudo-orthonormal bases.
+\end{enumerate}
+The pair $(p,q)$ is the signature of $g$.
+\src{\cite[\S8 \bg{д)}]{NN}.}
+\uses{\cidref{ALA.29}}
+\lean{exists\_\allowbreak{}pseudoOrthonormal\_\allowbreak{}basis, card\_\allowbreak{}pos\_\allowbreak{}eq\_\allowbreak{}sigPos (tool), card\_\allowbreak{}pos\_\allowbreak{}basis\_\allowbreak{}indep}
+\status{proved (the signature is defined by counting, as in the synopsis; Mathlib's signature is used only inside the proof).}
+\end{theorem}
+
+\begin{exercise}[\cid{ALA.32}]\label{ex:trform}
+On $\Mat_n(\R):=\End(\R^n)$ let $(A,B)\mapsto\tr(AB)$ ($\tr$ from \S5). This scalar product is symmetric and
+nondegenerate, and in every pseudo-orthonormal basis the numbers of $\eta=+1$ and $\eta=-1$ are
+$p=n(n+1)/2$ and $q=n(n-1)/2$ ($p+q=n^2$). Along the way: $M=S+A$ with $S=(M+M^T)/2$ symmetric and
+$A=(M-M^T)/2$ antisymmetric, $\tr(SA)=0$, $\tr(S^2)>0$ for $S\ne0$, $\tr(A^2)<0$ for $A\ne0$, and the spaces of symmetric
+and antisymmetric matrices have dimensions $n(n+1)/2$ and $n(n-1)/2$.
+\src{\cite[\S8, ``\bg{Задача.}'']{NN}.}
+\uses{\cidref{ALA.17}, \cidref{ALA.31}}
+\lean{traceForm, traceForm\_\allowbreak{}apply, traceForm\_\allowbreak{}apply\_\allowbreak{}tr, traceForm\_\allowbreak{}isSymm, trace\_\allowbreak{}mul\_\allowbreak{}transpose\_\allowbreak{}self, eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}trace\_\allowbreak{}mul\_\allowbreak{}transpose\_\allowbreak{}self, traceForm\_\allowbreak{}nondegenerate, symMat, skewMat, mem\_\allowbreak{}symMat, mem\_\allowbreak{}skewMat, symMatEquiv, finrank\_\allowbreak{}symMat, traceForm\_\allowbreak{}symMat\_\allowbreak{}skewMat, symMat\_\allowbreak{}sup\_\allowbreak{}skewMat, symMat\_\allowbreak{}inf\_\allowbreak{}skewMat, finrank\_\allowbreak{}symMat\_\allowbreak{}add\_\allowbreak{}skewMat, triangle\_\allowbreak{}add\_\allowbreak{}triangle, finrank\_\allowbreak{}skewMat, Qtr, Qtr\_\allowbreak{}apply, Qtr\_\allowbreak{}sym, Qtr\_\allowbreak{}skew, trace\_\allowbreak{}mul\_\allowbreak{}transpose\_\allowbreak{}nonneg, trace\_\allowbreak{}mul\_\allowbreak{}transpose\_\allowbreak{}pos, posDef\_\allowbreak{}symMat, negDef\_\allowbreak{}skewMat, traceForm\_\allowbreak{}sigPos\_\allowbreak{}sigNeg (tool), traceForm\_\allowbreak{}signature}
+\status{proved.}
+\end{exercise}
+
+%======================================================================
+\section{Tensor product}
+
+\begin{definition}[\cid{ALA.33}; by the universal property]\label{def:tpuniv}
+A tensor product of $V$ and $W$ is a space $V\otimes W$ with a bilinear $\otimes\colon V\times W\to V\otimes W$ such that for
+every space $L$ and every bilinear $\Psi\colon V\times W\to L$ there is a unique linear $\tilde\Psi\colon V\otimes W\to L$ with
+$\Psi=\tilde\Psi\circ\otimes$. It gives a natural isomorphism $\BiLin(V,W;L)\cong\Hom(V\otimes W,L)$, $\Psi\mapsto\tilde\Psi$.
+\src{\cite[\S9 \bg{а)}]{NN}.}
+\uses{\cidref{ALA.08}}
+\lean{tmul\_\allowbreak{}bilinear, tmul\_\allowbreak{}bilinear', tensor\_\allowbreak{}universal, biLinEquivHomTensor, biLinEquivHomTensor'}
+\status{Lean uses Mathlib's tensor product and proves that it has this property and gives this isomorphism.}
+\end{definition}
+
+\begin{proposition}[\cid{ALA.35}; by bases]\label{prop:tpbasis}
+\begin{enumerate}[label=(\roman*)]
+\item If $\{e_\mu\}$, $\{f_\nu\}$ are bases of $V$, $W$, then $\{e_\mu\otimes f_\nu\}$ is a basis of $V\otimes W$.
+\item Conversely, if $\beta\colon V\times W\to T$ is bilinear and $\{\beta(e_\mu,f_\nu)\}$ is a basis of $T$ for \emph{one} pair of
+bases, then the linear map $V\otimes W\to T$, $v\otimes w\mapsto\beta(v,w)$, is an isomorphism; consequently
+$\{\beta(e'_\mu,f'_\nu)\}$ is a basis of $T$ for every pair of bases.
+\end{enumerate}
+\src{\cite[\S9 \bg{б)} and its ``\bg{Теорема}'']{NN}.}
+\uses{\cidref{ALA.09}, \cidref{ALA.33}}
+\lean{tensorBasis, tensorBasis\_\allowbreak{}apply, tensor\_\allowbreak{}char, tensor\_\allowbreak{}char\_\allowbreak{}any\_\allowbreak{}basis}
+\status{proved (for bases of any cardinality).}
+\end{proposition}
+
+\begin{definition}[\cid{ALA.34}; construction]\label{def:tpconstr}
+$V\otimes W:=\K^{(V\times W)}/\mathrm{BiLin}$, where $\mathrm{BiLin}$ is the span of all
+$\chi_{(\alpha_1v_1+\alpha_2v_2,w)}-\alpha_1\chi_{(v_1,w)}-\alpha_2\chi_{(v_2,w)}$ and
+$\chi_{(v,\alpha_1w_1+\alpha_2w_2)}-\alpha_1\chi_{(v,w_1)}-\alpha_2\chi_{(v,w_2)}$, and $v\otimes w:=[\chi_{(v,w)}]$.
+\src{\cite[\S9 \bg{в)}]{NN}.}
+\uses{\cidref{ALA.05}, \cidref{ALA.19}}
+\lean{bilinGenerators, bilinRel, TensorConstr, tmulC, tmulC\_\allowbreak{}left, tmulC\_\allowbreak{}right, mkC, toTensor, bilinRel\_\allowbreak{}le\_\allowbreak{}ker, tensorConstrEquiv, tensorConstrEquiv\_\allowbreak{}tmulC}
+\status{definition; proved: $\otimes$ is bilinear, and the construction is isomorphic to Mathlib's tensor product by
+$[\chi_{(v,w)}]\mapsto v\otimes w$.}
+\end{definition}
+
+\begin{theorem}[\cid{ALA.35a}; correspondence with Mathlib]\label{thm:tpmathlib}
+Each of the three definitions \ref{def:tpuniv}, \ref{prop:tpbasis}, \ref{def:tpconstr} determines $V\otimes W$ up to a unique
+isomorphism compatible with $\otimes$, and Mathlib's tensor product is one of them:
+\begin{enumerate}[label=(\roman*)]
+\item Mathlib's $V\otimes W$ has the universal property of Definition~\ref{def:tpuniv}; and if $(T,\beta)$ has that property, then
+$v\otimes w\mapsto\beta(v,w)$ is an isomorphism $V\otimes W\cong T$.
+\item Mathlib's $V\otimes W$ has the basis property of Proposition~\ref{prop:tpbasis}; and if $(T,\beta)$ has it for one pair of
+bases, then $v\otimes w\mapsto\beta(v,w)$ is an isomorphism $V\otimes W\cong T$.
+\item The construction of Definition~\ref{def:tpconstr} is isomorphic to Mathlib's $V\otimes W$ by $v\otimes w\mapsto v\otimes w$.
+\end{enumerate}
+The isomorphisms are unique, because a linear map on $V\otimes W$ is determined by its values on the $v\otimes w$.
+\src{\cite[\S9 \bg{а)}--\bg{в)}]{NN}; the comparison was requested by the author.}
+\uses{\cidref{ALA.33}--\cidref{ALA.35}}
+\lean{tensor\_\allowbreak{}universal, tensor\_\allowbreak{}unique\_\allowbreak{}of\_\allowbreak{}universal, tensorEquivOfUniversal, tensorEquivOfUniversal\_\allowbreak{}tmul, tensorBasis, tensor\_\allowbreak{}char, tensorConstrEquiv, tensorConstrEquiv\_\allowbreak{}tmulC, tensor\_\allowbreak{}lift\_\allowbreak{}unique}
+\status{proved. (In (i) the universal property is assumed for all spaces $L$ of a large enough universe; this is a
+technical condition of Lean without mathematical content.)}
+\end{theorem}
+
+\begin{definition}[\cid{ALA.36}]\label{def:opr}
+For $A_1\in\Hom(V_1,W_1)$, $A_2\in\Hom(V_2,W_2)$: $A_1\opr A_2\in\Hom(V_1\otimes V_2,W_1\otimes W_2)$,
+$(A_1\opr A_2)(v_1\otimes v_2):=A_1(v_1)\otimes A_2(v_2)$.
+\src{\cite[\S9 \bg{г)}]{NN}.}
+\uses{\cidref{ALA.33}}
+\lean{oprTensor, oprTensor\_\allowbreak{}tmul, oprTensor\_\allowbreak{}unique}
+\status{definition (Mathlib's tensor product of maps); proved: it satisfies the formula and is the only linear map that does
+(``\bg{защо е достатъчно за определение?}'').}
+\end{definition}
+
+\begin{proposition}[\cid{ALA.36}]\label{prop:oprcomp}
+$(A_1\opr A_2)\circ(B_1\opr B_2)=(A_1\circ B_1)\opr(A_2\circ B_2)$.
+\src{\cite[\S9 \bg{г)}]{NN}.}
+\uses{\cidref{ALA.33}}
+\lean{oprTensor\_\allowbreak{}comp}
+\status{proved.}
+\end{proposition}
+
+\begin{proposition}[\cid{ALA.37}]\label{prop:field}
+$V\otimes_\K W$ depends on the field: $\dim_\CC(\CC\otimes_\CC\CC)=1$, $\dim_\CC(\CC\otimes_\R\CC)=2$, so there is no
+$\CC$-linear isomorphism $\CC\otimes_\CC\CC\cong\CC\otimes_\R\CC$.
+\src{\cite[\S9 \bg{д)}]{NN}.}
+\uses{\cidref{ALA.33}}
+\lean{finrank\_\allowbreak{}tensor\_\allowbreak{}CC, finrank\_\allowbreak{}tensor\_\allowbreak{}CR, tensor\_\allowbreak{}field\_\allowbreak{}matters}
+\status{proved.}
+\end{proposition}
+
+\begin{proposition}[\cid{ALA.37}; complexification]\label{prop:cx}
+For a real space $V$, $V_\CC:=\CC\otimes_\R V$ is a complex vector space; if $\dim V<\infty$ then
+$\dim_\CC V_\CC=\dim_\R V$ and $\dim_\R V_\CC=2\dim_\R V$; as real spaces $V_\CC\cong V\oplus V$ ($=V\oplus iV$) by
+$(a+ib)\otimes v\mapsto(av,bv)$.
+\src{\cite[\S9 \bg{е)}]{NN}.}
+\uses{\cidref{ALA.33}}
+\lean{complexification, finrank\_\allowbreak{}complexification, finrank\_\allowbreak{}real\_\allowbreak{}complexification, complexificationEquivProd, complexificationEquivProd\_\allowbreak{}tmul}
+\status{definition and proved.}
+\end{proposition}
+
+%======================================================================
+\section{Natural isomorphisms (finite-dimensional case; some are general)}
+
+\begin{proposition}[\cid{ALA.38}, \cid{ALA.39}, \cid{ALA.40}, \cid{ALA.41}, \cid{ALA.42}]\label{prop:natiso}
+The following isomorphisms exist, with the stated formulas on generators:
+\begin{enumerate}[label=(\alph*)]
+\item $\K\otimes\K\cong\K$, $a\otimes b\mapsto ab$;
+\item $(V\otimes W)\otimes L\cong V\otimes(W\otimes L)$, $(v\otimes w)\otimes l\mapsto v\otimes(w\otimes l)$;
+\item $\tau_{V,W}\colon V\otimes W\cong W\otimes V$, $v\otimes w\mapsto w\otimes v$;
+\item ($\dim V<\infty$) $\Hom(V,W)\cong V^*\otimes W$, with $\varphi\otimes w\mapsto M_{\varphi,w}$, $M_{\varphi,w}(v):=\varphi(v)\,w$;
+in a finite basis $1_V\leftrightarrow e^\mu\otimes e_\mu$ and $A\leftrightarrow A^\mu_\nu\,e^\nu\otimes e_\mu$;
+\item ($\dim V,\dim W<\infty$) $V^*\otimes W^*\cong(V\otimes W)^*$, $\varphi\otimes\psi\mapsto\varphi\opr\psi$ (followed by
+$\K\otimes\K\cong\K$); $(V\oplus W)^*\cong V^*\oplus W^*$, $\varphi\mapsto(\varphi\circ i_V,\varphi\circ i_W)$;
+($\dim V_1,\dim V_2<\infty$) $\Hom(V_1,W_1)\otimes\Hom(V_2,W_2)\cong\Hom(V_1\otimes V_2,W_1\otimes W_2)$, $A_1\otimes A_2\mapsto A_1\opr A_2$;
+\item[(g)] $(V\oplus W)\otimes L\cong V\otimes L\oplus W\otimes L$, $(v,w)\otimes l\mapsto(v\otimes l,w\otimes l)$.
+\end{enumerate}
+(a), (b), (c), the second iso of (e) and (g) hold without finiteness assumptions.
+\src{\cite[\S10 \bg{а)}--\bg{д)}, \bg{ж)}]{NN}.}
+\uses{\cidref{ALA.33}, \cidref{ALA.23}, \cidref{ALA.07}, \cidref{ALA.36}}
+\lean{tensorSelf, tensorSelf\_\allowbreak{}tmul, tensorAssoc, tensorAssoc\_\allowbreak{}tmul, tau, tau\_\allowbreak{}tmul, dualTensorHom\_\allowbreak{}tmul, homEquivDualTensor, homEquivDualTensor\_\allowbreak{}symm\_\allowbreak{}tmul, dualTensorHom\_\allowbreak{}identity, dualTensorHom\_\allowbreak{}matrix, oprDual, dualDistrib\_\allowbreak{}eq\_\allowbreak{}oprDual, dualTensorEquiv, dualTensorEquiv\_\allowbreak{}tmul, dualProdEquiv, dualProdEquiv\_\allowbreak{}apply, homTensorEquiv, homTensorEquiv\_\allowbreak{}tmul, tensorProdLeft, tensorProdLeft\_\allowbreak{}tmul}
+\status{proved (the isomorphisms are Mathlib's; their formulas are proved).}
+\end{proposition}
+
+\begin{proposition}[\cid{ALA.43}]\label{prop:diagram}
+Under the isomorphisms of (c) and (d) the diagram of \S10 \bg{е)} commutes: for $\varphi\in V^*$, $w\in W$,
+$(M_{\varphi,w})^*=M_{j_W(w),\varphi}$, i.e.\ transposition $\Hom(V,W)\to\Hom(W^*,V^*)$ corresponds to
+$(j_W\otimes1_{V^*})\circ\tau_{V^*,W}$.
+\src{\cite[\S10 \bg{е)}]{NN}.}
+\uses{\cidref{ALA.14}, \cidref{ALA.40}}
+\lean{dualMap\_\allowbreak{}dualTensorHom, conj\_\allowbreak{}dualTensorHom}
+\status{proved (in any dimension).}
+\end{proposition}
+
+%======================================================================
+\section{The tensor algebra}
+
+\begin{definition}[\cid{ALA.44}, \cid{ALA.45}]\label{def:TV}
+$V^{\otimes n}=V\otimes\cdots\otimes V$ ($n$ times), $V^{\otimes0}=\K$, and
+$T(V):=\K\oplus V\oplus V\otimes V\oplus\cdots=\bigoplus_{n\ge0}V^{\otimes n}$, with the product induced by
+$\otimes\colon V^{\otimes n}\times V^{\otimes m}\to V^{\otimes(n+m)}$ and unit $1\in\K=V^{\otimes0}$; $V=V^{\otimes1}\subset T(V)$.
+\src{\cite[\S11]{NN}.}
+\uses{\cidref{ALA.33}, \cidref{ALA.23}}
+\lean{tensorPowerZero, tensorPowerMul, tensorPowerMul\_\allowbreak{}tprod, TV, TV\_\allowbreak{}of\_\allowbreak{}mul\_\allowbreak{}of, TV\_\allowbreak{}one, tv$\iota$, tv$\iota$\_\allowbreak{}apply}
+\status{definition. $V^{\otimes n}$ is Mathlib's $n$-fold tensor power (Proposition~\ref{prop:iter}); proved: the product of
+homogeneous elements is $\otimes$, i.e.\ $(v_1\otimes\cdots\otimes v_n)(w_1\otimes\cdots\otimes w_m)=v_1\otimes\cdots\otimes v_n\otimes w_1\otimes\cdots\otimes w_m$,
+and the unit is $1\in\K$.}
+\end{definition}
+
+\begin{proposition}[\cid{ALA.44a}; $V^{\otimes n}$ as an iterated tensor product]\label{prop:iter}
+Let $V^{\otimes_2n}$ be the iterated binary tensor product: $V^{\otimes_20}=\K$, $V^{\otimes_21}=V$,
+$V^{\otimes_2(n+1)}=V^{\otimes_2n}\otimes V$ for $n\ge1$ (brackets to the left). There is an isomorphism
+$V^{\otimes_2n}\cong V^{\otimes n}$ (Mathlib's $n$-fold tensor power) with
+$(\cdots(v_1\otimes v_2)\otimes\cdots)\otimes v_n\mapsto v_1\otimes\cdots\otimes v_n$ (and $1\mapsto1$ for $n=0$).
+\src{\cite[\S11 (``$V^{\otimes n}=V\otimes\cdots\otimes V$, $n$ \bg{пъти}'')]{NN}; the comparison was requested by the author.}
+\uses{\cidref{ALA.33}, \cidref{ALA.44}}
+\lean{iterTensorPower, iterTmul, iterTensorPowerEquiv, iterTensorPowerEquiv\_\allowbreak{}tmul}
+\status{proved. (Lean requires $\K$ and $V$ to lie in the same universe here --- no mathematical restriction.)}
+\end{proposition}
+
+\begin{proposition}[\cid{ALA.45}]\label{prop:TVassoc}
+$T(V)$ is an associative algebra with $1$.
+\src{\cite[\S11, ``(\bg{защо?})'']{NN}.}
+\uses{\cidref{ALA.23}, \cidref{ALA.44}}
+\lean{TV\_\allowbreak{}mul\_\allowbreak{}assoc}
+\status{proved.}
+\end{proposition}
+
+\begin{theorem}[\cid{ALA.45}]\label{thm:TVuniv}
+For every associative $\K$-algebra $\mathscr A$ with $1$ and every linear $\varphi\colon V\to\mathscr A$ there is a unique morphism of
+associative algebras with $1$, $\tilde\varphi\colon T(V)\to\mathscr A$, with $\tilde\varphi|_V=\varphi$.
+\src{\cite[\S11, ``\bg{Теорема.}'']{NN}.}
+\uses{\cidref{ALA.23}, \cidref{ALA.44}}
+\lean{TV\_\allowbreak{}universal}
+\status{proved.}
+\end{theorem}
+
+\begin{bpremark}[\cid{ALA.45}; tool]\label{rem:TVtool}
+Mathlib's tensor algebra (a quotient of the free algebra) is isomorphic to $T(V)$ as an algebra with $1$, by an isomorphism
+that is the identity on $V$; it is used only inside the proof of Theorem~\ref{thm:TVuniv}.
+\uses{\cidref{ALA.23}, \cidref{ALA.44}}
+\lean{tensorAlgebraEquivDirectSum, tensorAlgebraEquivDirectSum\_\allowbreak{}$\iota$, tensorAlgebra\_\allowbreak{}universal}
+\status{proved.}
+\end{bpremark}
+
+%======================================================================
+\section{Symmetric and antisymmetric power}
+
+\subsection*{Conventions for \S12}
+
+\begin{convention}
+Throughout, $\K$ is a field of characteristic $0$ (synopsis, \S12, at the top), and
+$V$ is a vector space over $\K$. For $n\ge 0$, $V^{\otimes n}$ is the $n$-fold tensor power of $V$,
+with $V^{\otimes 0}=\K$; for $v_1,\dots,v_n\in V$ we write $v_1\otimes\cdots\otimes v_n\in V^{\otimes n}$.
+$T(V)=\bigoplus_{n\ge0}V^{\otimes n}$ is the tensor algebra (\S11), with multiplication induced by
+$V^{\otimes n}\times V^{\otimes m}\to V^{\otimes(n+m)}$,
+\begin{multline*}
+(v_1\otimes\cdots\otimes v_n,\ w_1\otimes\cdots\otimes w_m)\\
+\mapsto v_1\otimes\cdots\otimes v_n\otimes w_1\otimes\cdots\otimes w_m.
+\end{multline*}
+$\Sym_n$ is the symmetric group on $\{1,\dots,n\}$ and $\sgn(\sigma)\in\{\pm1\}$ the sign.
+\lean{TV, TensorPower.\allowbreak{}mulEquiv}
+\end{convention}
+
+\begin{bpremark}[how the conventions appear in Lean]\label{rem:conv}
+(1) Lean numbers the tensor positions $0,\dots,n-1$ instead of $1,\dots,n$; this is only a renaming.
+(2) The definitions of $P_s$, $P_a$, $S^n(V)$, $\Lambda^n(V)$, $\K[x^1,\dots,x^N]$ and $\Lambda_\K[\theta^1,\dots,\theta^M]$
+are written in Lean for an arbitrary field; every \emph{statement} about them below assumes
+characteristic $0$, as the synopsis does.
+(3) The formula of Definition~\ref{def:perm} makes $\sigma\mapsto\sigma$ a right action:
+the map of $\sigma\tau$ is the map of $\tau$ followed by the map of $\sigma$. This is exactly the
+formula of the synopsis; it does not affect $P_s$, $P_a$, which sum over all of $\Sym_n$.
+\end{bpremark}
+
+\subsection*{a) The projectors}
+
+\begin{definition}[\cid{ALA.46}; action of $\Sym_n$]\label{def:perm}
+For $\sigma\in\Sym_n$ the linear map $\sigma\colon V^{\otimes n}\to V^{\otimes n}$ is determined by
+\[
+\sigma(v_1\otimes\cdots\otimes v_n)=v_{\sigma(1)}\otimes\cdots\otimes v_{\sigma(n)} .
+\]
+\src{\cite[\S12 a) (implicit in the formulas for $P_s$, $P_a$)]{NN}.}
+\uses{\cidref{ALA.44}}
+\lean{permAct, permAct\_\allowbreak{}tprod}
+\status{definition; the displayed formula is proved.}
+\end{definition}
+
+\begin{definition}[\cid{ALA.47}; symmetrizer and antisymmetrizer]\label{def:proj}
+On $V^{\otimes n}$:
+\[
+P_s:=\frac1{n!}\sum_{\sigma\in\Sym_n}\sigma,\qquad
+P_a:=\frac1{n!}\sum_{\sigma\in\Sym_n}\sgn(\sigma)\,\sigma ,
+\]
+so that $P_s(v_1\otimes\cdots\otimes v_n)=\frac1{n!}\sum_\sigma v_{\sigma(1)}\otimes\cdots\otimes v_{\sigma(n)}$ and
+$P_a(v_1\otimes\cdots\otimes v_n)=\frac1{n!}\sum_\sigma \sgn(\sigma)\,v_{\sigma(1)}\otimes\cdots\otimes v_{\sigma(n)}$.
+Both are extended degree by degree (i.e.\ by linearity) to $P_\chi\colon T(V)\to T(V)$, $\chi\in\{s,a\}$.
+\src{\cite[\S12 a), the two displayed formulas and ``\bg{разпространяват се еднозначно по линейност върху} $T(V)$'']{NN}.}
+\uses{\cidref{ALA.46}}
+\lean{Ps, Pa, Ps\_\allowbreak{}tprod, Pa\_\allowbreak{}tprod, Ptot}
+\status{definition.}
+\end{definition}
+
+\begin{lemma}[\cid{ALA.47a}]\label{lem:proj}
+For $\chi\in\{s,a\}$:
+\begin{enumerate}[label=(\roman*)]
+\item $P_\chi^2=P_\chi$;
+\item for all $k\ge 0$ and $\omega_1,\dots,\omega_k\in T(V)$:
+\(
+P_\chi\big(P_\chi(\omega_1)\otimes\cdots\otimes P_\chi(\omega_k)\big)=P_\chi(\omega_1\otimes\cdots\otimes\omega_k).
+\)
+\end{enumerate}
+\src{\cite[\S12 a), ``\bg{Лема.}'', first and second equality]{NN}.}
+\uses{\cidref{ALA.47}}
+\lean{Ps\_\allowbreak{}idem, Pa\_\allowbreak{}idem, IsSymmetrizer.\allowbreak{}idem, IsSymmetrizer.\allowbreak{}Ptot\_\allowbreak{}prod (applied to isSymmetrizer\_\allowbreak{}s, isSymmetrizer\_\allowbreak{}a)}
+\status{proved.}
+\end{lemma}
+
+\subsection*{b) Symmetric and exterior powers and algebras}
+
+\begin{definition}[\cid{ALA.48}, \cid{ALA.49}]\label{def:powers}
+\[
+S^n(V):=P_s(V^{\otimes n}),\quad \Lambda^n(V):=P_a(V^{\otimes n})\quad(\text{subspaces of }V^{\otimes n}),
+\]
+\[
+S(V)\equiv S^\bullet(V):=\bigoplus_{n\ge0}S^n(V),\qquad
+\Lambda(V)\equiv\Lambda^\bullet(V):=\bigoplus_{n\ge0}\Lambda^n(V).
+\]
+\src{\cite[\S12 b), the four displayed definitions]{NN}.}
+\uses{\cidref{ALA.47}}
+\lean{SymPow, AltPow, SymPowAll, AltPowAll}
+\status{definition.}
+\end{definition}
+
+\begin{bpremark}[\cid{ALA.49a}]\label{rem:sum}
+The synopsis writes $S(V):=P_s(T(V))=\bigoplus_n P_s(V^{\otimes n})$ and likewise for $\Lambda(V)$;
+the formalization takes the right-hand side (the direct sum of the homogeneous pieces) as the
+definition, and proves that it is canonically isomorphic to $P_\chi(T(V))\subseteq T(V)$; the
+isomorphism is induced by the inclusions
+\[
+P_\chi(V^{\otimes n})\subseteq V^{\otimes n}\subseteq T(V).
+\]
+\uses{\cidref{ALA.48}, \cidref{ALA.49}}
+\lean{IsSymmetrizer.\allowbreak{}rangeEquiv, IsSymmetrizer.\allowbreak{}rangeEquiv\_\allowbreak{}apply}
+\status{proved.}
+\end{bpremark}
+
+\begin{proposition}[\cid{ALA.48}, \cid{ALA.49}]\label{prop:low}
+\begin{enumerate}[label=(\roman*)]
+\item $S^0(V)=V^{\otimes0}=\Lambda^0(V)$, and $V^{\otimes 0}\cong\K$.
+\item If $\dim V<\infty$ and $n>\dim V$, then $\Lambda^n(V)=0$.
+\item If $\dim V=n<\infty$, then $\dim\Lambda^n(V)=1$, i.e.\ $\Lambda^n(V)\cong\K$.
+\end{enumerate}
+\src{\cite[\S12 b), ``\bg{Забележете}: $S^0(V)=\K=\Lambda^0(V)$; \bg{също (при} $\dim V<\infty$) \dots'']{NN}.}
+\uses{\cidref{ALA.47}}
+\lean{symPow\_\allowbreak{}zero, altPow\_\allowbreak{}zero, tensorPowerZeroEquiv, altPow\_\allowbreak{}eq\_\allowbreak{}bot, altPow\_\allowbreak{}finrank\_\allowbreak{}top}
+\status{proved.}
+\end{proposition}
+
+\begin{definition}[\cid{ALA.50}; products]\label{def:odotwedge}
+For $\omega_1\in S^n(V)$, $\omega_2\in S^m(V)$, resp.\ $\omega_1\in\Lambda^n(V)$, $\omega_2\in\Lambda^m(V)$:
+\begin{gather*}
+\omega_1\odot\omega_2:=P_s(\omega_1\otimes\omega_2)\in S^{n+m}(V),\\
+\omega_1\wedge\omega_2:=P_a(\omega_1\otimes\omega_2)\in\Lambda^{n+m}(V),
+\end{gather*}
+extended bilinearly to $S(V)$, resp.\ $\Lambda(V)$. The unit is $1\in\K=S^0(V)=\Lambda^0(V)$.
+\src{\cite[\S12 b), the definitions of $\omega_1\odot\omega_2$ and $\omega_1\wedge\omega_2$]{NN}.}
+\uses{\cidref{ALA.47a}}
+\lean{gMulP, IsSymmetrizer.\allowbreak{}gOneP, symPow\_\allowbreak{}of\_\allowbreak{}mul\_\allowbreak{}of, altPow\_\allowbreak{}of\_\allowbreak{}mul\_\allowbreak{}of}
+\status{definition; the formulas for the product of homogeneous elements are proved.}
+\end{definition}
+
+\begin{theorem}[\cid{ALA.51}]\label{thm:alg}
+\begin{enumerate}[label=(\alph*)]
+\item $S(V)$ with $\odot$ is a commutative associative $\K$-algebra with $1$, graded by
+$S^n(V)\odot S^m(V)\subseteq S^{n+m}(V)$.
+\item $\Lambda(V)$ with $\wedge$ is an associative $\K$-algebra with $1$, graded by
+$\Lambda^n(V)\wedge\Lambda^m(V)\subseteq\Lambda^{n+m}(V)$, and graded-commutative:
+$\omega_1\wedge\omega_2=(-1)^{nm}\,\omega_2\wedge\omega_1$ for $\omega_1\in\Lambda^n(V)$, $\omega_2\in\Lambda^m(V)$.
+\end{enumerate}
+\src{\cite[\S12 b), ``\bg{Теорема.}'' a) and b)]{NN}.}
+\uses{\cidref{ALA.50}}
+\lean{instGCommRingSymPow, instGAlgebraSymPow, instGRingAltPow, instGAlgebraAltPow, altPow\_\allowbreak{}gradedComm}
+\status{proved.}
+\end{theorem}
+
+\begin{proposition}[\cid{ALA.52}; \emph{auxiliary}: universal properties]\label{prop:univ}
+Identify $V=S^1(V)\subseteq S(V)$ and $V=\Lambda^1(V)\subseteq\Lambda(V)$.
+\begin{enumerate}[label=(\roman*)]
+\item For every commutative associative $\K$-algebra $B$ with $1$ and every linear map
+$\varphi\colon V\to B$ there is a unique morphism of $\K$-algebras with $1$, $\tilde\varphi\colon S(V)\to B$,
+with $\tilde\varphi|_V=\varphi$.
+\item For every associative $\K$-algebra $B$ with $1$ and every linear map $\varphi\colon V\to B$ with
+$\varphi(v)^2=0$ for all $v\in V$ there is a unique morphism of $\K$-algebras with $1$,
+$\tilde\varphi\colon \Lambda(V)\to B$, with $\tilde\varphi|_V=\varphi$.
+\end{enumerate}
+\src{not stated separately in \cite{NN}; special cases of Theorem~\ref{thm:com} ($V$ purely even, resp.\ purely odd).}
+\uses{\cidref{ALA.51}}
+\lean{$\iota$S, $\iota$A, symPowAll\_\allowbreak{}universal, altPowAll\_\allowbreak{}universal}
+\status{proved.}
+\end{proposition}
+
+\begin{definition}[\cid{ALA.53}]\label{def:com}
+Let $V=V_0\oplus V_1$ be a $\Z_2$-graded vector space ($V_0$ even, $V_1$ odd).
+\[
+\Com(V):=S(V_0)\otimes\Lambda(V_1)
+\]
+with the graded tensor product of algebras, $(a\otimes b)(a'\otimes b')=(-1)^{|b||a'|}\,aa'\otimes bb'$.
+Since $V_0$ is even, every element of $S(V_0)$ is even ($|a'|=0$), so the sign is $+1$ and
+$\Com(V)$ is the tensor product of the algebras $S(V_0)$ and $\Lambda(V_1)$.
+$\Com(V)_p$ ($p\in\Z_2$) is the span of all $a\otimes b$ with $a\in S(V_0)$, $b\in\Lambda^m(V_1)$, $m\equiv p\pmod 2$; and
+$V\to\Com(V)$ is $(v_0,v_1)\mapsto v_0\otimes1+1\otimes v_1$.
+\src{\cite[\S12 b), second ``\bg{Теорема.}'', definition of $\Com(V)$]{NN}.}
+\uses{\cidref{ALA.52}}
+\lean{Com, comGrade, com$\iota$, com$\iota$\_\allowbreak{}apply}
+\status{definition.}
+\end{definition}
+
+\begin{proposition}[\cid{ALA.53}]\label{prop:comgraded}
+\begin{enumerate}[label=(\roman*)]
+\item $\Com(V)=\Com(V)_0\oplus\Com(V)_1$, $1\in\Com(V)_0$ and
+\[
+\Com(V)_i\,\Com(V)_j\subseteq\Com(V)_{i+j},
+\]
+i.e.\ $\Com(V)$ is a $\Z_2$-graded associative algebra with $1$.
+\item $\Com(V)$ is graded-commutative: $xy=(-1)^{|x||y|}yx$ for homogeneous $x,y$.
+\item The map $V\to\Com(V)$ is graded: $V_0\to\Com(V)_0$, $V_1\to\Com(V)_1$.
+\end{enumerate}
+\src{\cite[\S12 b), second ``\bg{Теорема.}'' (presupposed there: $\Com(V)$ is a graded-commutative algebra and $V\to\Com(V)$ is graded)]{NN}.}
+\uses{\cidref{ALA.52}}
+\lean{comDecompAux, comDecomp, comDecomp\_\allowbreak{}tmul\_\allowbreak{}of, comDecomp\_\allowbreak{}of\_\allowbreak{}mem, comDecomp\_\allowbreak{}left, comDecomp\_\allowbreak{}right, com\_\allowbreak{}tmul\_\allowbreak{}mul\_\allowbreak{}tmul, com\_\allowbreak{}one, comGradedMonoid, neg\_\allowbreak{}one\_\allowbreak{}pow\_\allowbreak{}zmod\_\allowbreak{}two, comGradedAlgebra, comGrade\_\allowbreak{}mul\_\allowbreak{}mem, one\_\allowbreak{}mem\_\allowbreak{}comGrade, com\_\allowbreak{}gradedComm, com$\iota$\_\allowbreak{}mem\_\allowbreak{}zero, com$\iota$\_\allowbreak{}mem\_\allowbreak{}one}
+\status{proved (added after the back-translation check, see Appendix~C).}
+\end{proposition}
+
+\begin{theorem}[\cid{ALA.53}]\label{thm:com}
+For every $\Z_2$-graded, graded-commutative associative $\K$-algebra $\mathscr A$ with $1$
+(i.e.\ $ab=(-1)^{|a||b|}ba$ for homogeneous $a,b$) and every graded linear map
+$\varphi\colon V\to\mathscr A$ (i.e.\ $\varphi(V_0)\subseteq\mathscr A_0$, $\varphi(V_1)\subseteq\mathscr A_1$)
+there exists a unique morphism of graded-commutative associative algebras with $1$,
+$\tilde\varphi\colon\Com(V)\to\mathscr A$, extending $\varphi$.
+(Uniqueness holds even among all morphisms of algebras with $1$ extending $\varphi$.)
+\src{\cite[\S12 b), second ``\bg{Теорема.}'']{NN}.}
+\uses{\cidref{ALA.52}}
+\lean{com\_\allowbreak{}universal, com\_\allowbreak{}algHom\_\allowbreak{}ext}
+\status{proved.}
+\end{theorem}
+
+\subsection*{c) Polynomial algebra and symmetric algebra}
+
+\begin{definition}[\cid{ALA.54}]\label{def:poly}
+$\K[x^1,\dots,x^N]$ is the free commutative associative $\K$-algebra with $1$ generated by
+$x^1,\dots,x^N$, i.e.\ the associative $\K$-algebra with $1$ generated by $x^1,\dots,x^N$ subject to
+the relations $x^ix^j=x^jx^i$.
+\src{\cite[\S12 c) (``\bg{алгебрата на полиноми}'')]{NN}; definition given by the author.}
+\uses{---}
+\lean{CommRel, PolyAlg, xgen, polyAlg\_\allowbreak{}mul\_\allowbreak{}comm}
+\status{definition; commutativity is proved.}
+\end{definition}
+
+\begin{theorem}[\cid{ALA.56a}]\label{thm:poly}
+Let $e_1,\dots,e_N$ be a basis of $V$ (so $x=x^1e_1+\dots+x^Ne_N$). Then there exists a unique
+isomorphism of commutative associative algebras with $1$
+\(
+S(V)\cong\K[x^1,\dots,x^N]
+\)
+such that $e_j\mapsto x^j$ for all $j$.
+\src{\cite[\S12 c), ``\bg{Теорема.}'']{NN}.}
+\uses{\cidref{ALA.52}--\cidref{ALA.55a}}
+\lean{symPowAll\_\allowbreak{}equiv\_\allowbreak{}polyAlg}
+\status{proved (for a basis indexed by an arbitrary set).}
+\end{theorem}
+
+\begin{definition}[\cid{ALA.55a}; Grassmann algebra]\label{def:grass}
+\headbreak
+$\Lambda_\K[\theta^1,\dots,\theta^M]$ is the associative $\K$-algebra with $1$ generated by
+$\theta^1,\dots,\theta^M$ subject to the relations $\theta^k\theta^l=-\theta^l\theta^k$.
+\src{\cite[\S12 c), after ``\bg{Обобщение.}'']{NN}.}
+\uses{---}
+\lean{GrassmannRel, Grassmann, $\theta$}
+\status{definition.}
+\end{definition}
+
+\begin{proposition}[\cid{ALA.56a}]\label{prop:grass}
+Let $f_1,\dots,f_M$ be a basis of $V$. Then there exists a unique isomorphism of algebras with $1$
+$\Lambda(V)\cong\Lambda_\K[\theta^1,\dots,\theta^M]$ with $f_k\mapsto\theta^k$.
+\src{\cite[\S12 d) (``\bg{при изоморфизма} $\Lambda(V)\cong\Lambda_\K\lbrack{}\theta^1,\dots,\theta^N\rbrack{}$, $e_\mu\mapsto\theta^\mu$'')]{NN}; used in ``\bg{Обобщение.}''.}
+\uses{\cidref{ALA.52}--\cidref{ALA.55a}}
+\lean{altPowAll\_\allowbreak{}equiv\_\allowbreak{}grassmann}
+\status{proved.}
+\end{proposition}
+
+\begin{theorem}[\cid{ALA.56a}]\label{thm:gen}
+Let $V=V_0\oplus V_1$, $e_1,\dots,e_N$ a basis of $V_0$ and $f_1,\dots,f_M$ a basis of $V_1$. Then
+\[
+\Com(V)\cong\K[x^1,\dots,x^N]\otimes\Lambda_\K[\theta^1,\dots,\theta^M]
+\]
+(isomorphism of algebras with $1$; it exists and is unique), induced by $e_j\mapsto x^j$, $f_k\mapsto\theta^k$, i.e.\ mapping
+$e_j\otimes1\mapsto x^j\otimes1$ and $1\otimes f_k\mapsto1\otimes\theta^k$.
+\src{\cite[\S12 c), ``\bg{Обобщение.}'']{NN}.}
+\uses{\cidref{ALA.52}--\cidref{ALA.55a}}
+\lean{com\_\allowbreak{}equiv, com\_\allowbreak{}algHom\_\allowbreak{}ext\_\allowbreak{}basis}
+\status{proved.}
+\end{theorem}
+
+\subsection*{d) Bases}
+
+\begin{theorem}[\cid{ALA.57a}]\label{thm:bases}
+Let $\{e_\mu\}_{\mu=1}^N$ be a basis of $V$. Write
+$e_{\mu_1}\odot\cdots\odot e_{\mu_n}$ and $e_{\mu_1}\wedge\cdots\wedge e_{\mu_n}$ for the iterated products in
+$S(V)$, resp.\ $\Lambda(V)$; they are equal to $P_s(e_{\mu_1}\otimes\cdots\otimes e_{\mu_n})$, resp.\
+$P_a(e_{\mu_1}\otimes\cdots\otimes e_{\mu_n})$ (and the same holds for arbitrary $v_1,\dots,v_n\in V$).
+\begin{enumerate}[label=(\roman*)]
+\item The vectors $e_{\mu_1}\odot\cdots\odot e_{\mu_n}$ with $1\le\mu_1\le\cdots\le\mu_n\le N$ form a basis of $S^n(V)$.
+\item The vectors $e_{\mu_1}\wedge\cdots\wedge e_{\mu_n}$ with $1\le\mu_1<\cdots<\mu_n\le N$ form a basis of $\Lambda^n(V)$.
+\item Under the isomorphism of Theorem~\ref{thm:poly},
+$e_{\mu_1}\odot\cdots\odot e_{\mu_n}\mapsto x^{\mu_1}\cdots x^{\mu_n}=(x^1)^{r_1}\cdots(x^N)^{r_N}$, where
+$r_j:=\#\{i\mid\mu_i=j\}$.
+\item Under the isomorphism of Proposition~\ref{prop:grass} (with $f_\mu=e_\mu$),
+$e_{\mu_1}\wedge\cdots\wedge e_{\mu_n}\mapsto\theta^{\mu_1}\cdots\theta^{\mu_n}$.
+\end{enumerate}
+\src{\cite[\S12 d)]{NN}.}
+\uses{\cidref{ALA.56a}}
+\lean{symPow\_\allowbreak{}of\_\allowbreak{}tprod, altPow\_\allowbreak{}of\_\allowbreak{}tprod, symPowBasis, symPowBasis\_\allowbreak{}apply, altPowBasis, altPowBasis\_\allowbreak{}apply' (in S13\_\allowbreak{}Induced), symPowAll\_\allowbreak{}equiv\_\allowbreak{}polyAlg\_\allowbreak{}tprod, list\_\allowbreak{}prod\_\allowbreak{}xgen, altPowAll\_\allowbreak{}equiv\_\allowbreak{}grassmann\_\allowbreak{}tprod}
+\status{proved (in (iii) and (iv) for every isomorphism with $e_j\mapsto x^j$, resp.\ $e_\mu\mapsto\theta^\mu$; these isomorphisms are unique).}
+\end{theorem}
+
+\begin{exercise}[\cid{ALA.58a}]\label{ex:theta}
+Let $V=\R^3$ with standard basis $e_1,e_2,e_3$, and let $e^1,e^2,e^3$ be the dual basis of $V^*$.
+Under Theorem~\ref{thm:poly} for $V^*$ (with $e^1\mapsto x$, $e^2\mapsto y$, $e^3\mapsto z$):
+\begin{enumerate}[label=(\roman*)]
+\item the polynomial $x^3+yz^2$ corresponds to
+$\theta=e^1\odot e^1\odot e^1+e^2\odot e^3\odot e^3\in S^3(V^*)$;
+\item viewing $(V^*)^{\otimes3}$ as $3$-linear forms on $V$ via
+$(\xi_1\otimes\xi_2\otimes\xi_3)(u,v,w)=\xi_1(u)\xi_2(v)\xi_3(w)$,
+\begin{multline*}
+\theta(x_1,y_1,z_1;\,x_2,y_2,z_2;\,x_3,y_3,z_3)\\
+=x_1x_2x_3+\tfrac13\big(y_1z_2z_3+z_1y_2z_3+z_1z_2y_3\big);
+\end{multline*}
+\item relation to the polynomial: $\theta(x,y,z;\,x,y,z;\,x,y,z)=x^3+yz^2$, and $\theta$ is recovered from
+$p(x,y,z)=x^3+yz^2$ by polarization:
+$6\,\theta(u,v,w)=p(u+v+w)-p(u+v)-p(u+w)-p(v+w)+p(u)+p(v)+p(w)$.
+\end{enumerate}
+\src{\cite[\S12, ``\bg{Задача.}'']{NN}.}
+\uses{\cidref{ALA.56a}}
+\lean{thetaTensor, thetaTensor\_\allowbreak{}corresponds, thetaTensor\_\allowbreak{}form, thetaForm, thetaForm\_\allowbreak{}diag, thetaForm\_\allowbreak{}polarization}
+\status{proved.}
+\end{exercise}
+
+\subsection*{e) Fock spaces}
+
+\begin{definition}[\cid{ALA.59a}]\label{def:fock}
+$\Fock(V):=\Com(V)$ is the Fock space over $V=V_0\oplus V_1$; $S^n(V)$ and $\Lambda^n(V)$ are the
+$n$-particle subspaces.
+\src{\cite[\S12 e)]{NN}.}
+\uses{\cidref{ALA.53}}
+\lean{Fock}
+\status{definition.}
+\end{definition}
+
+\begin{proposition}[\cid{ALA.59a}]\label{prop:fock}
+If $V$ is purely even ($V_1=0$), then $\Fock(V)\cong S(V_0)$ (bosonic Fock space).
+If $V$ is purely odd ($V_0=0$), then $\Fock(V)\cong\Lambda(V_1)$ (fermionic Fock space).
+(Isomorphisms of algebras with $1$.)
+\src{\cite[\S12 e)]{NN}.}
+\uses{\cidref{ALA.53}}
+\lean{fockEquivBosonic, fockEquivFermionic}
+\status{proved.}
+\end{proposition}
+
+\begin{bpremark}[\cid{ALA.59a}]
+Not formalized: the remarks of \S12 e) on the Hilbert (Hermitian) scalar product on $S(V)$, $\Lambda(V)$
+and on the completion in the infinite-dimensional case; they go beyond the algebraic setting of the synopsis.
+\uses{\cidref{ALA.53}}
+\end{bpremark}
+
+\begin{definition}[\cid{ALA.46}, \cid{ALA.47}; \emph{auxiliary}: the common framework for $P_s$ and $P_a$]\label{def:issym}
+For functions $\chi_n\colon\Sym_n\to\K$ and endomorphisms $P_n$ of $V^{\otimes n}$ ($n\ge0$), ``$(\chi,P)$ is a symmetrizer'' means:
+$P_n=\frac1{n!}\sum_{\sigma\in\Sym_n}\chi_n(\sigma)\,\sigma$; $\chi_n(\sigma\tau)=\chi_n(\sigma)\chi_n(\tau)$; $\chi_n(\sigma)^2=1$; and
+$\chi_{n+m}$ restricted to permutations acting only on the first $n$ (resp.\ last $m$) positions is $\chi_n$ (resp.\ $\chi_m$).
+Both $(1,P_s)$ and $(\sgn,P_a)$ are symmetrizers; all statements of \S12 a)--b) are proved once for a symmetrizer.
+\src{not in \cite{NN} (organisation of the proofs).}
+\uses{\cidref{ALA.44}}
+\lean{IsSymmetrizer, isSymmetrizer\_\allowbreak{}s, isSymmetrizer\_\allowbreak{}a, blockL, blockR, sign\_\allowbreak{}blockL, sign\_\allowbreak{}blockR, sgnK, sgnK\_\allowbreak{}mul, sgnK\_\allowbreak{}mul\_\allowbreak{}self}
+\status{definition; the two instances are proved.}
+\end{definition}
+
+\begin{bpremark}[auxiliary declarations of \S12]
+The following Lean declarations are used only inside the proofs of the items of this section.
+\lean{IsSymmetrizer.\allowbreak{}P\_\allowbreak{}coe, IsSymmetrizer.\allowbreak{}Ptot\_\allowbreak{}mul\_\allowbreak{}left, IsSymmetrizer.\allowbreak{}Ptot\_\allowbreak{}mul\_\allowbreak{}right, IsSymmetrizer.\allowbreak{}algHom\_\allowbreak{}ext, IsSymmetrizer.\allowbreak{}apply, IsSymmetrizer.\allowbreak{}apply\_\allowbreak{}one, IsSymmetrizer.\allowbreak{}apply\_\allowbreak{}permAct, IsSymmetrizer.\allowbreak{}apply\_\allowbreak{}tprod\_\allowbreak{}comp, IsSymmetrizer.\allowbreak{}apply\_\allowbreak{}zero, IsSymmetrizer.\allowbreak{}cast\_\allowbreak{}comm, IsSymmetrizer.\allowbreak{}chi\_\allowbreak{}one, IsSymmetrizer.\allowbreak{}comp\_\allowbreak{}apply\_\allowbreak{}eq, IsSymmetrizer.\allowbreak{}galgebra, IsSymmetrizer.\allowbreak{}gring, IsSymmetrizer.\allowbreak{}gsemiring, IsSymmetrizer.\allowbreak{}liftAlg, IsSymmetrizer.\allowbreak{}liftAlg\_\allowbreak{}of, IsSymmetrizer.\allowbreak{}liftAlg\_\allowbreak{}$\iota$, IsSymmetrizer.\allowbreak{}mem\_\allowbreak{}range\_\allowbreak{}iff, IsSymmetrizer.\allowbreak{}mulEquiv\_\allowbreak{}left, IsSymmetrizer.\allowbreak{}mulEquiv\_\allowbreak{}right, IsSymmetrizer.\allowbreak{}mul\_\allowbreak{}permAct, IsSymmetrizer.\allowbreak{}mul\_\allowbreak{}scalar\_\allowbreak{}eq, IsSymmetrizer.\allowbreak{}of\_\allowbreak{}tprod, IsSymmetrizer.\allowbreak{}repr\_\allowbreak{}tprod, IsSymmetrizer.\allowbreak{}scalar, IsSymmetrizer.\allowbreak{}scalar\_\allowbreak{}mul\_\allowbreak{}eq, IsSymmetrizer.\allowbreak{}$\iota$, IsSymmetrizer.\allowbreak{}$\iota$\_\allowbreak{}apply, Pa\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}lt, Pa\_\allowbreak{}mul\_\allowbreak{}permAct, Pa\_\allowbreak{}tprod\_\allowbreak{}eq\_\allowbreak{}zero, Pa\_\allowbreak{}zero, Ps\_\allowbreak{}zero, Ptot\_\allowbreak{}of, TensorPower.\allowbreak{}cast\_\allowbreak{}comm, append\_\allowbreak{}blockL, append\_\allowbreak{}blockR, append\_\allowbreak{}finRotate\_\allowbreak{}pow, cast\_\allowbreak{}mulEquiv\_\allowbreak{}comm, cast\_\allowbreak{}mul\_\allowbreak{}assoc, cast\_\allowbreak{}mul\_\allowbreak{}one, cast\_\allowbreak{}one\_\allowbreak{}mul, eq\_\allowbreak{}of\_\allowbreak{}monotone\_\allowbreak{}comp\_\allowbreak{}perm, eq\_\allowbreak{}of\_\allowbreak{}strictMono\_\allowbreak{}comp\_\allowbreak{}perm, factorial\_\allowbreak{}inv\_\allowbreak{}smul\_\allowbreak{}sum\_\allowbreak{}perm, gradedMonoid\_\allowbreak{}ext, gradedMonoid\_\allowbreak{}ext', mem\_\allowbreak{}altPow\_\allowbreak{}iff, mem\_\allowbreak{}symPow\_\allowbreak{}iff, mulEquiv\_\allowbreak{}tprod, paAlt, paAlt\_\allowbreak{}apply, permAct\_\allowbreak{}mul, permAct\_\allowbreak{}mulEquiv\_\allowbreak{}left, permAct\_\allowbreak{}mulEquiv\_\allowbreak{}right, permAct\_\allowbreak{}one', polyAlg\_\allowbreak{}induction, prodMap, prodMap\_\allowbreak{}mem\_\allowbreak{}graded, prodMap\_\allowbreak{}mulEquiv, prodMap\_\allowbreak{}permAct\_\allowbreak{}alt, prodMap\_\allowbreak{}permAct\_\allowbreak{}comm, prodMap\_\allowbreak{}permAct\_\allowbreak{}of\_\allowbreak{}commute, prodMap\_\allowbreak{}tprod, repr\_\allowbreak{}tprod\_\allowbreak{}basis, sign\_\allowbreak{}finRotate\_\allowbreak{}pow, sq\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}$\theta$, sum\_\allowbreak{}boole\_\allowbreak{}ne\_\allowbreak{}zero, sum\_\allowbreak{}permAct\_\allowbreak{}mul\_\allowbreak{}sum, sum\_\allowbreak{}perm\_\allowbreak{}fin\_\allowbreak{}three, sum\_\allowbreak{}sgn\_\allowbreak{}boole\_\allowbreak{}eq\_\allowbreak{}one, sum\_\allowbreak{}sgn\_\allowbreak{}permAct\_\allowbreak{}mul\_\allowbreak{}sum, tOne, val\_\allowbreak{}finRotate\_\allowbreak{}pow, xgen\_\allowbreak{}comm, $\theta$\_\allowbreak{}anticomm, $\iota$A\_\allowbreak{}anticomm, univ\_\allowbreak{}perm\_\allowbreak{}fin\_\allowbreak{}three, univ\_\allowbreak{}perm\_\allowbreak{}fin\_\allowbreak{}two, R3, eDual, eDual\_\allowbreak{}apply, thetaForm\_\allowbreak{}linear, thetaForm\_\allowbreak{}symm$_{12}$, thetaForm\_\allowbreak{}symm$_{23}$, thetaTensor\_\allowbreak{}mem, altPowAll\_\allowbreak{}equiv\_\allowbreak{}of\_\allowbreak{}subsingleton, symPowAll\_\allowbreak{}equiv\_\allowbreak{}of\_\allowbreak{}subsingleton}
+\end{bpremark}
+
+\subsection*{Checkable examples}
+
+The following concrete statements can be verified by hand; they are proved in Lean, in the file
+S12\_Examples.lean. A wrong formalization of the definitions above would make some of
+them false.
+
+\begin{proposition}[\cid{ALA.59b}]\label{prop:examples}
+Let $v,w\in V$.
+\begin{enumerate}[label=(\roman*)]
+\item $P_s(v\otimes w)=\tfrac12\,(v\otimes w+w\otimes v)$ and $P_a(v\otimes w)=\tfrac12\,(v\otimes w-w\otimes v)$.
+\item In $S(V)$: $v\odot w=w\odot v$. In $\Lambda(V)$: $v\wedge w=-\,w\wedge v$ and $v\wedge v=0$.
+\item $\dim S^2(\R^2)=3$, $\dim S^3(\R^2)=4$,\\ $\dim\Lambda^2(\R^3)=3$, $\dim\Lambda^3(\R^3)=1$.
+\end{enumerate}
+\uses{\cidref{ALA.47}--\cidref{ALA.57a}}
+\lean{example\_\allowbreak{}Ps\_\allowbreak{}two, example\_\allowbreak{}Pa\_\allowbreak{}two, example\_\allowbreak{}odot\_\allowbreak{}comm, example\_\allowbreak{}wedge\_\allowbreak{}anticomm, example\_\allowbreak{}wedge\_\allowbreak{}self, example\_\allowbreak{}dim\_\allowbreak{}S2\_\allowbreak{}R2, example\_\allowbreak{}dim\_\allowbreak{}S3\_\allowbreak{}R2, example\_\allowbreak{}dim\_\allowbreak{}L2\_\allowbreak{}R3, example\_\allowbreak{}dim\_\allowbreak{}L3\_\allowbreak{}R3}
+\status{proved.}
+\end{proposition}
+
+
+
+%======================================================================
+\section{Induced structures}
+
+\begin{definition}[\cid{ALA.55}]\label{def:dualform}
+Let $\dim V<\infty$ and $g$ nondegenerate. On $V^*$: $\tilde g:=g\circ(\hat g^{-1}\times\hat g^{-1})$, i.e.\
+$\tilde g(\varphi,\psi)=g(\hat g^{-1}\varphi,\hat g^{-1}\psi)$; equivalently $\tilde g(\hat gv,\hat gw)=g(v,w)$.
+\src{\cite[\S13 \bg{а)}]{NN}.}
+\uses{\cidref{ALA.26}}
+\lean{dualForm, dualForm\_\allowbreak{}apply, dualForm\_\allowbreak{}hat}
+\status{definition.}
+\end{definition}
+
+\begin{proposition}[\cid{ALA.55}]\label{prop:dualform}
+$\tilde g$ is nondegenerate, and it is symmetric (antisymmetric) if $g$ is.
+\src{\cite[\S13 \bg{а)}]{NN}.}
+\uses{\cidref{ALA.26}}
+\lean{dualForm\_\allowbreak{}nondegenerate, dualForm\_\allowbreak{}isSymm, dualForm\_\allowbreak{}isAntisymm}
+\status{proved.}
+\end{proposition}
+
+\begin{definition}[\cid{ALA.56}]\label{def:sumtensorform}
+For scalar products $g_1$ on $V_1$ and $g_2$ on $V_2$:
+$(g_1\oplus g_2)(v_1\oplus v_2,w_1\oplus w_2):=g_1(v_1,w_1)+g_2(v_2,w_2)$ on $V_1\oplus V_2$, and
+$(g_1\otimes g_2)(v_1\otimes v_2,w_1\otimes w_2):=g_1(v_1,w_1)\,g_2(v_2,w_2)$, extended bilinearly to $V_1\otimes V_2$.
+\src{\cite[\S13 \bg{б)}]{NN}.}
+\uses{\cidref{ALA.24}, \cidref{ALA.33}}
+\lean{sumForm, sumForm\_\allowbreak{}apply, tensorForm, tensorForm\_\allowbreak{}tmul, tensorForm\_\allowbreak{}flip}
+\status{definition ($g_1\otimes g_2$ is Mathlib's tensor product of bilinear forms; the formula is proved).}
+\end{definition}
+
+\begin{proposition}[\cid{ALA.56}]\label{prop:sumtensorform}
+(1) If $g_1,g_2$ are nondegenerate, so are $g_1\oplus g_2$ and $g_1\otimes g_2$.
+(2) If $g_1,g_2$ are symmetric, so are $g_1\oplus g_2$ and $g_1\otimes g_2$.
+(3) If $g_1,g_2$ are antisymmetric, $g_1\oplus g_2$ is antisymmetric and $g_1\otimes g_2$ is symmetric.
+(4) If $g_1$ is symmetric and $g_2$ antisymmetric, $g_1\otimes g_2$ is antisymmetric.
+\src{\cite[\S13 \bg{б)}, (1)--(4)]{NN}.}
+\uses{\cidref{ALA.24}, \cidref{ALA.33}}
+\lean{sumForm\_\allowbreak{}nondegenerate, tensorForm\_\allowbreak{}separatingLeft, tensorForm\_\allowbreak{}nondegenerate, sumForm\_\allowbreak{}isSymm, tensorForm\_\allowbreak{}isSymm, sumForm\_\allowbreak{}isAntisymm, tensorForm\_\allowbreak{}isSymm\_\allowbreak{}of\_\allowbreak{}antisymm, tensorForm\_\allowbreak{}isAntisymm}
+\status{proved, without assumptions on the dimensions.}
+\end{proposition}
+
+\begin{definition}[\cid{ALA.57}]\label{def:tensortype}
+$V^{\otimes r}\otimes V^{*\otimes s}$ is the space of tensors of type $(r,s)$. For a scalar product $g$ on $V$:
+$g^{\otimes r}$ on $V^{\otimes r}$, $g^{\otimes r}(v_1\otimes\cdots\otimes v_r,w_1\otimes\cdots\otimes w_r)=\prod_ig(v_i,w_i)$; for
+$\dim V<\infty$ and $g$ nondegenerate, the induced scalar product on $V^{\otimes r}\otimes V^{*\otimes s}$ is
+$g^{\otimes r}\otimes\tilde g^{\otimes s}$.
+\src{\cite[\S13 \bg{в)}]{NN}.}
+\uses{\cidref{ALA.44}, \cidref{ALA.55}, \cidref{ALA.56}}
+\lean{TensorType, tensorPowerForm, tensorPowerForm\_\allowbreak{}tprod, tensorTypeForm, tensorPowerForm\_\allowbreak{}flip}
+\status{definition.}
+\end{definition}
+
+\begin{proposition}[\cid{ALA.57}]\label{prop:tpfnondeg}
+If $g$ is nondegenerate, so is $g^{\otimes r}$ (any dimension); if $g$ is symmetric, so is $g^{\otimes r}$.
+\src{\cite[\S13 \bg{в)} and \bg{ж)} (``\bg{също симетрично и неизродено}'')]{NN}.}
+\uses{\cidref{ALA.44}, \cidref{ALA.55}, \cidref{ALA.56}}
+\lean{tensorPowerSuccEquiv, tensorPowerSuccEquiv\_\allowbreak{}tmul, tensorPowerForm\_\allowbreak{}succEquiv, tensorPowerForm\_\allowbreak{}separatingLeft, tensorPowerForm\_\allowbreak{}nondegenerate, tensorPowerForm\_\allowbreak{}isSymm}
+\status{proved (by induction on $r$ via $V^{\otimes(r+1)}\cong V^{\otimes r}\otimes V$ and Proposition~\ref{prop:sumtensorform}).}
+\end{proposition}
+
+\begin{definition}[\cid{ALA.58}]\label{def:indmaps}
+A linear $A\colon V\to W$ induces $A^{\otimes r}\colon V^{\otimes r}\to W^{\otimes r}$,
+$v_1\otimes\cdots\otimes v_r\mapsto Av_1\otimes\cdots\otimes Av_r$, and $A^{*\otimes s}\colon W^{*\otimes s}\to V^{*\otimes s}$ (opposite
+direction). If $A$ is invertible: $A^{\otimes r}\otimes((A^{-1})^*)^{\otimes s}\colon V^{\otimes r}\otimes V^{*\otimes s}\to W^{\otimes r}\otimes W^{*\otimes s}$.
+\src{\cite[\S13 \bg{г)}]{NN}.}
+\uses{\cidref{ALA.36}, \cidref{ALA.47}}
+\lean{tensorPowerMap, tensorPowerMap\_\allowbreak{}tprod, dualTensorPowerMap, tensorTypeMap}
+\status{definition. (The remark that there is no natural map without $A^{-1}$ is not formalized.)}
+\end{definition}
+
+\begin{proposition}[\cid{ALA.58}]\label{prop:commproj}
+$A^{\otimes r}$ commutes with the action of every $\sigma\in\Sym_r$ and with $P_s$ and $P_a$; hence it restricts to
+$A^{\odot r}:=A^{\otimes r}|_{S^r(V)}\colon S^r(V)\to S^r(W)$ and $A^{\wedge r}:=A^{\otimes r}|_{\Lambda^r(V)}\colon\Lambda^r(V)\to\Lambda^r(W)$.
+\src{\cite[\S13 \bg{д)}]{NN}.}
+\uses{\cidref{ALA.36}, \cidref{ALA.47}}
+\lean{tensorPowerMap\_\allowbreak{}permAct, tensorPowerMap\_\allowbreak{}Ps, tensorPowerMap\_\allowbreak{}Pa, symPowMap, altPowMap}
+\status{proved; $A^{\odot r}$, $A^{\wedge r}$ are definitions.}
+\end{proposition}
+
+\begin{theorem}[\cid{ALA.49}, \cid{ALA.59}]\label{thm:det}
+Let $\charop\K=0$, $\dim V=r<\infty$ and $A\in\End(V)$. Then $\dim\Lambda^r(V)=1$ and $A^{\wedge r}=\det A\cdot1_{\Lambda^r(V)}$;
+i.e.\ the number $A^{\wedge r}$ is the determinant of $A$.
+\src{\cite[\S13 \bg{е)} (``\bg{Какъв е смисълът на това число?}'')]{NN}.}
+\uses{\cidref{ALA.47}, \cidref{ALA.58}}
+\lean{alternating\_\allowbreak{}comp\_\allowbreak{}eq\_\allowbreak{}det\_\allowbreak{}smul, alternating\_\allowbreak{}eq\_\allowbreak{}det\_\allowbreak{}smul, Pa\_\allowbreak{}top\_\allowbreak{}eq, Pa\_\allowbreak{}tprod\_\allowbreak{}basis\_\allowbreak{}ne\_\allowbreak{}zero, altPow\_\allowbreak{}finrank\_\allowbreak{}top, tensorPowerMap\_\allowbreak{}Pa\_\allowbreak{}top, altPowMap\_\allowbreak{}top\_\allowbreak{}eq\_\allowbreak{}det}
+\status{proved (the determinant is Mathlib's, Appendix A).}
+\end{theorem}
+
+\begin{exercise}[\cid{ALA.59}]\label{ex:minors}
+Let $\charop\K=0$, $\{e_\mu\}_{\mu=1}^N$ a basis of $V$ and $Ae_\mu=A^\nu_\mu e_\nu$. In the basis
+$e_{\mu_1}\wedge\cdots\wedge e_{\mu_r}$ ($\mu_1<\dots<\mu_r$) of $\Lambda^r(V)$ the matrix of $A^{\wedge r}$ consists of the minors of
+$(A^\nu_\mu)$: the coefficient of $e_{\nu_1}\wedge\cdots\wedge e_{\nu_r}$ in $A^{\wedge r}(e_{\mu_1}\wedge\cdots\wedge e_{\mu_r})$ is
+$\det\big(A^{\nu_i}_{\mu_k}\big)_{i,k=1}^r$.
+\src{\cite[\S13 \bg{е)}, ``\bg{Задача.}'']{NN}.}
+\uses{\cidref{ALA.49}, \cidref{ALA.58}}
+\lean{altPowBasis\_\allowbreak{}repr, altPowMap\_\allowbreak{}matrix}
+\status{proved.}
+\end{exercise}
+
+\begin{proposition}[\cid{ALA.60}; Gram matrices]\label{prop:gram}
+Let $\charop\K=0$ and let $\{e_\mu\}$ be (pseudo)orthonormal: $g(e_i,e_j)=\eta_i\delta_{ij}$. Put
+$\eta_{\mu}:=\eta_{\mu_1}\cdots\eta_{\mu_r}$ and $r_j:=\#\{i\mid\mu_i=j\}$. Then
+\begin{gather*}
+g^{\otimes r}(e_{\mu_1}\wedge\cdots\wedge e_{\mu_r},\,e_{\nu_1}\wedge\cdots\wedge e_{\nu_r})=\delta_{\mu\nu}\,\eta_\mu/r!\\
+(\mu_1<\dots<\mu_r,\ \nu_1<\dots<\nu_r),\\[4pt]
+g^{\otimes r}(e_{\mu_1}\odot\cdots\odot e_{\mu_r},\,e_{\nu_1}\odot\cdots\odot e_{\nu_r})\\
+=\delta_{\mu\nu}\,\eta_\mu\,r_1!\cdots r_N!/r!\quad(\mu_1\le\dots\le\mu_r,\ \nu_1\le\dots\le\nu_r).
+\end{gather*}
+In particular the absolute values on the diagonal are $1/r!$ and $r_1!\cdots r_N!/r!$.
+\src{\cite[\S13 \bg{ж)}]{NN}.}
+\uses{\cidref{ALA.57}, \cidref{ALA.57a}}
+\lean{prod\_\allowbreak{}ite\_\allowbreak{}perm, gram\_\allowbreak{}tprod, comp\_\allowbreak{}perm\_\allowbreak{}of\_\allowbreak{}eq, gram\_\allowbreak{}wedge, card\_\allowbreak{}perm\_\allowbreak{}comp\_\allowbreak{}eq, gram\_\allowbreak{}odot, norm\_\allowbreak{}wedge\_\allowbreak{}basis}
+\status{proved.}
+\end{proposition}
+
+\begin{definition}[\cid{ALA.60}]\label{def:wedgeform}
+Let $\charop\K=0$.
+$g^{\wedge r}:=r!\,g^{\otimes r}|_{\Lambda^r(V)}$; the invariant $g^{\odot r}:=r!\,g^{\otimes r}|_{S^r(V)}$; and the basis-dependent
+form ``for convenience'' $g^{\odot r}|_{e_\mu\odot}:=\frac{r!}{r_1!\cdots r_N!}\,g^{\otimes r}|_{e_\mu\odot}$, i.e.\ the form whose matrix in the
+basis $e_{\mu_1}\odot\cdots\odot e_{\mu_r}$ is $\frac{r!}{r_1!\cdots r_N!}\,g^{\otimes r}(e_\mu\odot,e_\nu\odot)$ ($r_j$ computed from the row index $\mu$).
+\src{\cite[\S13 \bg{ж)} and its ``\bg{Уточнение}'']{NN}.}
+\uses{\cidref{ALA.57}, \cidref{ALA.57a}}
+\lean{wedgeForm, odotForm, odotFormBasis}
+\status{definition.}
+\end{definition}
+
+\begin{proposition}[\cid{ALA.60}]\label{prop:orthonormal}
+With $\{e_\mu\}$ as in Proposition~\ref{prop:gram}:
+$g^{\wedge r}(e_\mu\wedge,e_\nu\wedge)=\delta_{\mu\nu}\eta_\mu$ and $g^{\odot r}|_{e_\mu\odot}(e_\mu\odot,e_\nu\odot)=\delta_{\mu\nu}\eta_\mu$, so these
+bases are (pseudo)orthonormal; for the invariant form, $g^{\odot r}(e_\mu\odot,e_\nu\odot)=\delta_{\mu\nu}\eta_\mu\,r_1!\cdots r_N!$, so
+the vectors $(r_1!\cdots r_N!)^{-1/2}e_\mu\odot$ are (pseudo)orthonormal.
+\src{\cite[\S13 \bg{ж)}]{NN}.}
+\uses{\cidref{ALA.57}, \cidref{ALA.57a}}
+\lean{altPowBasis\_\allowbreak{}apply', wedgeForm\_\allowbreak{}basis, odotFormBasis\_\allowbreak{}basis, odotForm\_\allowbreak{}basis}
+\status{proved.}
+\end{proposition}
+
+%======================================================================
+\appendix
+\section{Foundations dossier: notions taken from Mathlib}
+
+By decision of the author, the standard notions of linear algebra are not rebuilt but taken from
+Mathlib \cite{Mathlib} (version v4.37.0, pinned). Below, every such notion used in the formalization is listed with its
+meaning \emph{as defined in Mathlib}, a textbook where the same definition is given, and the place where the formalization
+proves that it agrees with the synopsis. Textbook references were checked against the published tables of contents:
+\cite{Lang} is cited by chapter and section, \cite{BourbakiE} and \cite{MacLane} by chapter.
+
+{\raggedright\begin{description}[leftmargin=0pt,itemsep=4pt,font=\normalfont\bfseries]
+\item[Field.] \emph{Mathlib:} \texttt{Field}, \texttt{CharZero}.\newline
+\emph{Meaning:} commutative ring with $0\ne1$ in which every nonzero element is invertible; $n\cdot1\ne0$ for $n\ge1$.\newline
+\emph{Textbook:} [L] II.1; [B] I.\newline \emph{In this project:} ---.
+
+\item[Vector space.] \emph{Mathlib:} \texttt{Module K V}.\newline
+\emph{Meaning:} abelian group with a scalar multiplication satisfying the four axioms of \S1.\newline
+\emph{Textbook:} [L] III.1, III.5.\newline \emph{In this project:} equivalent to \S1, Definition~\ref{def:vs}.
+
+\item[Subspace, linear map.] \emph{Mathlib:} \texttt{Submodule}, \texttt{LinearMap}, \texttt{Module.End}.\newline
+\emph{Meaning:} as in \S1; $\End(V)=\Hom(V,V)$ with composition as product.\newline
+\emph{Textbook:} [L] III.1--2.\newline \emph{In this project:} equivalent to Definitions~\ref{def:subsp}, \ref{def:lin}.
+
+\item[Function spaces.] \emph{Mathlib:} \texttt{Pi.module}, \texttt{Finsupp}.\newline
+\emph{Meaning:} $S\to V$ with pointwise operations; finitely supported functions.\newline
+\emph{Textbook:} [L] III.3--4.\newline \emph{In this project:} Proposition~\ref{prop:VS}; isomorphic to $V^{(S)}$ (Definition~\ref{def:finsupp}).
+
+\item[Dual space.] \emph{Mathlib:} \texttt{Module.Dual}, \texttt{LinearMap.dualMap}, \texttt{Module.Dual.eval}.\newline
+\emph{Meaning:} $V^*=\Hom(V,\K)$; dual map $A^*\psi=\psi\circ A$; evaluation $v\mapsto(\psi\mapsto\psi(v))$.\newline
+\emph{Textbook:} [L] III.6, XIII.5.\newline \emph{In this project:} Definitions~\ref{def:dual}, \ref{def:conj}, \ref{def:jV}.
+
+\item[Bilinear maps.] \emph{Mathlib:} linear maps $L_1\to\Hom(L_2,V)$.\newline
+\emph{Meaning:} a bilinear map, written in curried form.\newline
+\emph{Textbook:} [L] XVI.1.\newline \emph{In this project:} isomorphic to $\BiLin(L_1,L_2;V)$ (Definition~\ref{def:bilin}).
+
+\item[Basis, dimension.] \emph{Mathlib:} \texttt{Module.Basis}, \texttt{Module.rank}, \texttt{Module.finrank},
+\texttt{Module.Basis.dualBasis}.\newline
+\emph{Meaning:} a basis is a linear isomorphism $V\cong\K^{(S)}$; the rank is the cardinality of a basis; the dual basis of a
+finite basis consists of the coordinate functionals.\newline
+\emph{Textbook:} [L] III.4--6; cardinals: [L] Appendix~2.\newline
+\emph{In this project:} Proposition~\ref{prop:basisiso}, Theorem~\ref{thm:dim}, Proposition~\ref{prop:dualbasis}.
+
+\item[Matrices.] \emph{Mathlib:} \texttt{LinearMap.toMatrix}, \texttt{Matrix}, \texttt{Matrix.trace}.\newline
+\emph{Meaning:} the matrix $A^\nu_\mu$ of $A$ in given bases; matrices with entrywise operations.\newline
+\emph{Textbook:} [L] XIII.1, XIII.3.\newline \emph{In this project:} defining equation proved (Definition~\ref{def:mat}).
+
+\item[Polynomials, power series.] \emph{Mathlib:} \texttt{Polynomial}, \texttt{PowerSeries}.\newline
+\emph{Textbook:} [L] IV.1, IV.9.\newline \emph{In this project:} used in Exercise~\ref{ex:poly}.
+
+\item[Categories.] \emph{Mathlib:} \texttt{CategoryTheory.Functor},
+\texttt{CategoryTheory.NatTrans}, \texttt{ModuleCat}.\newline
+\emph{Meaning:} category, functor, natural transformation; the category of vector spaces.\newline\emph{Textbook:} [ML] Ch.~I; [L] I.11.\newline \emph{In this project:} Proposition~\ref{prop:jV}(iv).
+
+\item[Quotient space.] \emph{Mathlib:} quotient by a subspace $V/L$, \texttt{Submodule.dualAnnihilator}.\newline
+\emph{Meaning:} the quotient by the relation $v_1\sim v_2$ iff $v_1-v_2\in L$; annihilator: the functionals vanishing on $L$.\newline
+\emph{Textbook:} [L] III.1, III.6.\newline \emph{In this project:} equivalent to Definition~\ref{def:quot}; Proposition~\ref{prop:annih}.
+
+\item[Product and direct sum.] \emph{Mathlib:} \texttt{Prod}, \texttt{DirectSum}.\newline
+\emph{Meaning:} pairs (families) with componentwise operations; families with finitely many nonzero entries.\newline
+\emph{Textbook:} [L] III.3.\newline \emph{In this project:} Definition~\ref{def:prod}, Theorem~\ref{thm:infprod}.
+
+\item[Bilinear forms.] \emph{Mathlib:} \texttt{LinearMap.BilinForm},
+\texttt{IsSymm}, \texttt{Nondegenerate}, \texttt{restrict}, \texttt{orthogonal}.\newline
+\emph{Meaning:} bilinear forms; symmetric, nondegenerate (separating on both sides), restriction, orthogonal complement, as in \S8.\newline
+\emph{Textbook:} [L] XIII.6, XV.1.\newline
+\emph{In this project:} proved equal to Definition~\ref{def:sp}; orthogonal compared in Definition~\ref{def:orth}.
+
+\item[Signature (tool only).] \emph{Mathlib:} \texttt{QuadraticForm}, \texttt{sigPos}, \texttt{sigNeg}.\newline
+\emph{Meaning:} quadratic forms; maximal dimension of a positive (negative) definite subspace.\newline
+\emph{Textbook:} [L] XV.2, XV.4.\newline \emph{In this project:} only inside proofs (Theorem~\ref{thm:sylv}, Exercise~\ref{ex:trform}).
+
+\item[Trace (tool only).] \emph{Mathlib:} \texttt{LinearMap.trace}.\newline
+\emph{Textbook:} [B] III.\newline \emph{In this project:} only inside proofs; the trace of \S5 is the synopsis's own.
+
+\item[Tensor product.] \emph{Mathlib:} \texttt{TensorProduct}, \texttt{TensorProduct.map}.\newline
+\emph{Meaning:} the tensor product characterised by the universal property for bilinear maps; $A_1\otimes A_2$ on pure tensors.\newline
+\emph{Textbook:} [L] XVI.1--2.\newline
+\emph{In this project:} proved to agree with all three definitions of \S9 (Theorem~\ref{thm:tpmathlib}); Definition~\ref{def:opr}.
+
+\item[Extension of scalars.] \emph{Mathlib:} \texttt{Complex}, tensor product over $\R$.\newline
+\emph{Textbook:} [L] XVI.4.\newline \emph{In this project:} Proposition~\ref{prop:cx}.
+
+\item[Isomorphisms of \S10.] \emph{Mathlib:} \texttt{TensorProduct.lid}, \texttt{assoc}, \texttt{comm},
+\texttt{dualTensorHomEquiv}, \texttt{dualDistribEquiv}, \texttt{Module.dualProdDualEquivDual}, \texttt{homTensorHomEquiv},
+\texttt{TensorProduct.prodLeft}.\newline
+\emph{Textbook:} [L] XVI.2, XVI.5.\newline \emph{In this project:} their formulas are proved (Proposition~\ref{prop:natiso}).
+
+\item[Tensor powers.] \emph{Mathlib:} \texttt{PiTensorProduct} (notation $\bigotimes[K]^nV$),
+\texttt{TensorPower.mulEquiv}.\newline
+\emph{Meaning:} the tensor product of $n$ copies of $V$, characterised by the universal property for $n$-linear maps;
+$V^{\otimes0}=\K$; concatenation of pure tensors.\newline
+\emph{Textbook:} [L] XVI.1, XVI.7.\newline
+\emph{In this project:} isomorphic to the iterated $V\otimes\cdots\otimes V$ (Proposition~\ref{prop:iter}); concatenation formula
+in Definition~\ref{def:TV}.
+
+\item[Graded algebras.] \emph{Mathlib:} \texttt{DirectSum.GSemiring}, \texttt{TensorPower.gsemiring},
+\texttt{GradedAlgebra}.\newline
+\emph{Meaning:} an algebra structure on $\bigoplus_nA_n$ given by products $A_n\times A_m\to A_{n+m}$; a $\Z_2$-grading by subspaces.\newline
+\emph{Textbook:} [B] II--III.\newline \emph{In this project:} product formulas proved (Definitions~\ref{def:TV}, \ref{def:odotwedge}).
+
+\item[Tensor algebra (tool only).] \emph{Mathlib:} \texttt{TensorAlgebra}.\newline
+\emph{Textbook:} [L] XVI.7; [B] III.\newline \emph{In this project:} Remark~\ref{rem:TVtool}.
+
+\item[Permutations.] \emph{Mathlib:} \texttt{Equiv.Perm}, \texttt{Equiv.Perm.sign}.\newline
+\emph{Textbook:} [L] XIII.4 (used for determinants).\newline \emph{In this project:} ---.
+
+\item[Algebras.] \emph{Mathlib:} \texttt{Algebra},
+\texttt{AlgHom}, \texttt{Algebra.TensorProduct}, \texttt{FreeAlgebra}, \texttt{RingQuot}.\newline
+\emph{Meaning:} an associative algebra with $1$ is a ring $A$ with a ring morphism $\K\to A$ into the centre; tensor product of algebras: $(a\otimes b)(a'\otimes b')=aa'\otimes bb'$; generators and relations: the free
+algebra divided by the two-sided ideal generated by the relations.\newline
+\emph{Textbook:} [B] III; [L] XVI.6.\newline \emph{In this project:} ---.
+
+\item[Determinant.] \emph{Mathlib:} \texttt{LinearMap.det}, \texttt{Matrix.det}, \texttt{AlternatingMap}.\newline
+\emph{Textbook:} [L] XIII.4, XIX.1.\newline \emph{In this project:} the synopsis does not define the determinant; it is used as given
+(Theorem~\ref{thm:det}, Exercise~\ref{ex:minors}).
+\end{description}\par}
+
+\noindent\textbf{Not taken from Mathlib} (defined exactly as in the synopsis): the trace (\S5), the signature (\S8~\bg{д)}),
+$V^{(S)}$, $\Hom(L,V)$, $\BiLin$ as subspaces (\S2), the construction of the tensor product (\S9~\bg{в)}), the iterated
+$V\otimes\cdots\otimes V$ and $T(V)$ (\S11), all notions of \S12, and the induced forms and maps of \S13.
+
+%======================================================================
+\section{Register of duplicate notions (synopsis \texorpdfstring{$\leftrightarrow$}{<->} Mathlib)}
+
+The register is also a Lean file, \texttt{Duplicates.lean}: Lean checks at compile time that every name in it exists.
+Relation types: \textbf{(T)} taken from Mathlib, the synopsis's definition proved; \textbf{(D)} own name defined as a Mathlib
+object, the synopsis's formula proved; \textbf{(C)} own definition, comparison proved (on instruction); \textbf{(C-tool)}
+own definition, comparison proved and used only in proofs; \textbf{(N)} own definition, Mathlib counterpart \emph{not}
+compared (comparison only on the author's instruction).
+
+{\raggedright\small
+\begin{description}[leftmargin=0pt,itemsep=2pt,font=\normalfont\bfseries]
+\item[(T)] vector space, subspace, linear map (\S1); $V^S$ (\S2~\bg{а)}); basis, dimension, dual basis, $\R[t]$, $\R[\![t]\!]$ (\S3);
+category, functor, natural transformation (\S4); $\End(V)$ (\S5); $V/L$, $\sim_L$, $\pi_L$ (\S6); $L\times W$, $\prod$, $\bigoplus$ (\S7);
+symmetric, nondegenerate (\S8); determinant (\S13).
+\item[(D)] $V^*$ (\texttt{dualSpace}); matrix $A^\nu_\mu$ (\texttt{mat}); $A^*$ (\texttt{conj}); $j_V$ (\texttt{jV}); $L^\perp$
+(\texttt{annihilator}); $\Ker g$ (\texttt{kerForm}); $A_1\opr A_2$ (\texttt{oprTensor}); $V_\CC$ (\texttt{complexification});
+the isomorphisms of \S10; the action of $\Sym_n$ (\texttt{permAct}, via Mathlib's reindexing); $g_1\otimes g_2$
+(\texttt{tensorForm}); $A^{\otimes r}$ (\texttt{tensorPowerMap}).
+\item[(C)] $V^{(S)}$ vs.\ \texttt{Finsupp}; $\Hom(L,V)$ vs.\ \texttt{LinearMap}; $\BiLin$ vs.\ curried bilinear maps (\S2);
+scalar product vs.\ \texttt{BilinForm}; $W^{\perp_g}$ vs.\ \texttt{orthogonal} (\S8); \textbf{tensor product $V\otimes W$} vs.\
+\texttt{TensorProduct} (\S9, Theorem~\ref{thm:tpmathlib}, on the author's instruction); $\varphi\opr\psi$ vs.\
+\texttt{dualDistrib} (\S10); \textbf{iterated $V\otimes\cdots\otimes V$} vs.\ \texttt{PiTensorProduct} (\S11, Proposition~\ref{prop:iter},
+on the author's instruction).
+\item[(C-tool)] trace (\S5) vs.\ \texttt{LinearMap.trace}; signature (\S8) vs.\ \texttt{sigPos}; $T(V)$ (\S11) vs.\ \texttt{TensorAlgebra}.
+\item[(N)] antisymmetric (\S8) vs.\ \texttt{BilinForm.IsAlt} (they differ when $\charop\K=2$); $S^n(V)$ vs.\
+\texttt{SymmetricPower} (a quotient in Mathlib); $\Lambda^n(V)$ vs.\ \texttt{exteriorPower}; $S(V)$ vs.\ \texttt{SymmetricAlgebra};
+$\Lambda(V)$ vs.\ \texttt{ExteriorAlgebra} (whose universal property is used only inside proofs); $\Com(V)$ vs.\
+\texttt{GradedTensorProduct}; $\K[x^1,\dots,x^N]$ vs.\ \texttt{MvPolynomial}; $\Lambda_\K[\theta]$ vs.\ \texttt{ExteriorAlgebra};
+the basis $e_\mu\wedge$ vs.\ \texttt{Basis.exteriorPower} (\S12); $A^{\wedge r}$ vs.\ \texttt{exteriorPower.map}; $g^{\wedge r}$ vs.\
+\texttt{BilinForm.exteriorPower} (\S13).
+\item[Internal duplicate.] $V^{\otimes0}\cong\K$ appears twice: \texttt{tensorPowerZero} (\S11) and
+\texttt{tensorPowerZeroEquiv} (\S12).
+\end{description}\par}
+
+%======================================================================
+\section{Independent back-translation: result}
+
+Separate agents, which had not seen the synopsis, this blueprint or the project's notes, received only the Lean statements
+and definitions (proofs and comments removed) and translated them into mathematical English, marking every doubtful
+point with ``NOTE''. Their texts were compared item by item with this blueprint. Rounds: \S12 (70 + 25 declarations);
+\S1--\S8 (167); \S9--\S11, \S13 (122); declarations added afterwards (19). Result:
+
+\begin{enumerate}[label=(\arabic*),leftmargin=1.5em]
+\item \textbf{Agreement.} For every item of \S\S1--13 the back-translation states the same definition or statement as this
+blueprint, after the revisions below (up to numbering positions from $0$).
+\item \textbf{Revised in \S11.} $T(V)$ had been identified with Mathlib's tensor algebra; it is now the synopsis's
+$\bigoplus_nV^{\otimes n}$ with the product induced by $\otimes$, and the universal property is proved for it (found while preparing
+this blueprint).
+\item \textbf{Revised in \S13.} Nondegeneracy of $g_1\otimes g_2$ and of $g^{\otimes r}$ had been proved only for finite
+dimension, which the synopsis does not assume; both are now proved in general (Propositions~\ref{prop:sumtensorform},
+\ref{prop:tpfnondeg}).
+\item \textbf{Revised in \S11.} The first version of the iterated tensor power started from $\K\otimes V$ instead of $V$; now
+$V^{\otimes_21}=V$, as in the synopsis.
+\item \textbf{Gap closed in \S12.} $\Com(V)$ is now proved to be a $\Z_2$-graded, graded-commutative algebra
+(Proposition~\ref{prop:comgraded}); the isomorphism of \S12~\bg{в)} ``\bg{Обобщение.}'' is proved unique; the canonical
+isomorphism of Remark~\ref{rem:sum} is proved to be induced by the inclusions.
+\item \textbf{Made explicit.} Formulas for four isomorphisms of \S10; uniqueness of the isomorphisms in
+Theorem~\ref{thm:tpmathlib} (\texttt{tensor\_lift\_unique}); the types hidden in six existence statements of \S12 were checked
+(morphisms, resp.\ isomorphisms, of $\K$-algebras with $1$).
+\item \textbf{Harmless points.} Some Lean statements carry hypotheses that their proofs do not need (e.g.\ $\charop\K=0$, finite
+dimension of both factors in \S10~\bg{д)}); natural-number division in \S8 is exact; ``finite'' in
+Proposition~\ref{prop:homfin}(i) means finitely many elements; the counting in Theorem~\ref{thm:sylv} is stated for $p$, and
+$q=n-p$; the action of $\Sym_n$ is a right action (exactly the synopsis's formula); in Definition~\ref{def:wedgeform} the form
+``for convenience'' depends on the basis, as the synopsis says.
+\end{enumerate}
+
+%======================================================================
+\section{Register of concepts}\label{app:register}
+
+Every concept of \cite{NN} has an identifier ALA.$n$ from the project's register of concepts. It stands in parentheses after the number of each item that defines or states the concept (for example Definition~2.3 (ALA.06)), and the Uses line of an item lists the concepts on which it depends. The table lists the concepts in the order in which \cite{NN} introduces them. \emph{Items}: the items of this blueprint that carry the identifier; \emph{Mathlib}: the corresponding Mathlib notions recorded in the register (tool: used only inside proofs; foundation: standard linear algebra taken from Mathlib; D, as in Appendix~B: own name for a Mathlib object). The relation of each notion to Mathlib is described in Appendices~A and~B; by the author's rule an own definition is not identified with a Mathlib notion without the author's instruction.
+
+{\footnotesize\setlength{\tabcolsep}{2.5pt}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.125\linewidth}>{\raggedright\arraybackslash}p{0.075\linewidth}>{\raggedright\arraybackslash}p{0.125\linewidth}>{\raggedright\arraybackslash}p{0.205\linewidth}@{}}
+\toprule
+ID & Concept & Source & Items & Uses & Mathlib\\\midrule\endhead
+\conceptgroup{1}{Vector space, subspace, linear map --- definitions}
+\conceptrow{ALA.01}{vector (linear) space over a field $\K$}{\cite[\S1]{NN}}{\citem{1.1}}{---}{\texttt{Module K V}}
+\conceptrow{ALA.02}{subspace; criterion}{\cite[\S1]{NN}}{\citem{1.2}}{\cidref{ALA.01}}{\texttt{Submodule}}
+\conceptrow{ALA.03}{linear map; criterion}{\cite[\S1]{NN}}{\citem{1.3}}{\cidref{ALA.01}}{\texttt{LinearMap}}
+\conceptgroup{2}{Some derived constructions of vector spaces}
+\conceptrow{ALA.04}{the function space $V^S$}{\cite[\S2~\bg{а)}]{NN}}{\citem{2.1}}{\cidref{ALA.01}}{\texttt{Pi.\allowbreak{}module}}
+\conceptrow{ALA.05}{finitely supported functions $V^{(S)}$}{\cite[\S2~\bg{б)}]{NN}}{\citem{2.2}}{\cidref{ALA.04}}{\texttt{Finsupp}}
+\conceptrow{ALA.06}{$\Hom(L,V)$ as a subspace of $V^L$}{\cite[\S2~\bg{в)}]{NN}}{\citem{2.3}, \citem{2.4}}{\cidref{ALA.03}, \cidref{ALA.04}}{\texttt{LinearMap}}
+\conceptrow{ALA.07}{the dual space $V^*$}{\cite[\S2~\bg{г)}]{NN}}{\citem{2.5}}{\cidref{ALA.06}}{\texttt{Module.\allowbreak{}Dual}}
+\conceptrow{ALA.08}{bilinear maps $\BiLin(L_1,L_2;V)$}{\cite[\S2~\bg{д)}]{NN}}{\citem{2.6}}{\cidref{ALA.03}}{curried linear maps, \texttt{LinearMap.\allowbreak{}mk$_2$}}
+\conceptgroup{3}{Bases and matrices}
+\conceptrow{ALA.09}{(Hamel) basis; $V\cong\K^{(S)}$}{\cite[\S3~\bg{а)}, \bg{б)}]{NN}}{\citem{3.1}, \citem{3.3}}{\cidref{ALA.05}}{\texttt{Module.\allowbreak{}Basis}, \texttt{Basis.\allowbreak{}of\allowbreak{}Vector\allowbreak{}Space}}
+\conceptrow{ALA.10}{dimension (all bases have the same cardinality)}{\cite[\S3~\bg{б)}]{NN}}{\citem{3.2}}{\cidref{ALA.09}}{\texttt{Module.\allowbreak{}rank}, \texttt{Module.\allowbreak{}finrank}}
+\conceptrow{ALA.11}{examples: $\R[t]$, $\R[\![t]\!]\cong\R[t]^*$}{\cite[\S3~\bg{в)}]{NN}}{\citem{3.4}}{\cidref{ALA.09}, \cidref{ALA.07}}{\texttt{Polynomial.\allowbreak{}basis\allowbreak{}Monomials}, \texttt{PowerSeries}}
+\conceptrow{ALA.12}{matrix of a linear map}{\cite[\S3~\bg{г)}]{NN}}{\citem{3.5}, \citem{3.6}}{\cidref{ALA.09}, \cidref{ALA.03}}{\texttt{Linear\allowbreak{}Map.\allowbreak{}to\allowbreak{}Matrix}}
+\conceptrow{ALA.13}{coordinate functionals, dual basis (finite-dimensional case only)}{\cite[\S3~\bg{д)}]{NN}}{\citem{3.6}}{\cidref{ALA.07}, \cidref{ALA.09}}{\texttt{Basis.\allowbreak{}coord}, \texttt{Basis.\allowbreak{}dual\allowbreak{}Basis}}
+\conceptgroup{4}{Dualization}
+\conceptrow{ALA.14}{conjugate (transpose) map $A^*$; its matrix is the transposed matrix}{\cite[\S4~\bg{а)}]{NN}}{\citem{4.1}, \citem{4.2}}{\cidref{ALA.07}, \cidref{ALA.12}}{\texttt{Linear\allowbreak{}Map.\allowbreak{}dual\allowbreak{}Map}, \texttt{Linear\allowbreak{}Map.\allowbreak{}to\allowbreak{}Matrix\_\allowbreak{}transpose}}
+\conceptrow{ALA.15}{canonical map $j_V\colon V\to V^{**}$; an isomorphism if $\dim V<\infty$}{\cite[\S4~\bg{б)}]{NN}}{\citem{4.3}, \citem{4.4}}{\cidref{ALA.07}}{\texttt{Module.\allowbreak{}Dual.\allowbreak{}eval}, \texttt{Module.\allowbreak{}eval\allowbreak{}Equiv}}
+\conceptrow{ALA.16}{naturality of $j$ (the functor ${}^{**}$, a natural transformation)}{\cite[\S4~\bg{б)}]{NN}}{\citem{4.4}}{\cidref{ALA.14}, \cidref{ALA.15}}{\texttt{Category\allowbreak{}Theory.\allowbreak{}Nat\allowbreak{}Trans}, \texttt{ModuleCat}}
+\conceptgroup{5}{Trace of endomorphisms of finite-dimensional spaces}
+\conceptrow{ALA.17}{trace $\tr(A):=e^\mu(Ae_\mu)=A^\mu_\mu$; it does not depend on the basis}{\cite[\S5]{NN}}{\citem{5.1}, \citem{5.2}, \citem{5.3}}{\cidref{ALA.12}, \cidref{ALA.13}}{\texttt{Linear\allowbreak{}Map.\allowbreak{}trace} (tool)}
+\conceptrow{ALA.18}{$\tr(AB)=\tr(BA)$, $\tr(1_V)=\dim V$, $\tr_W(AB)=\tr_V(BA)$}{\cite[\S5]{NN}}{\citem{5.4}}{\cidref{ALA.17}}{tool}
+\conceptgroup{6}{Quotient space}
+\conceptrow{ALA.19}{quotient space $V/L$ (classes of equivalence)}{\cite[\S6~\bg{а)}]{NN}}{\citem{6.1}}{\cidref{ALA.02}}{\texttt{Submodule.\allowbreak{}Quotient}, \texttt{Submodule.\allowbreak{}mk\allowbreak{}Q}}
+\conceptrow{ALA.20}{universal property; an epimorphism with kernel $L$}{\cite[\S6~\bg{б)}]{NN}}{\citem{6.2}, \citem{6.3}}{\cidref{ALA.19}}{\texttt{Submodule.\allowbreak{}lift\allowbreak{}Q}, \texttt{Linear\allowbreak{}Map.\allowbreak{}quot\allowbreak{}Ker\allowbreak{}Equiv\allowbreak{}Of\allowbreak{}Surjective}}
+\conceptrow{ALA.21}{annihilator $L^\perp\subseteq V^*$; $(V/L)^*\cong L^\perp$}{\cite[\S6~\bg{в)}]{NN}}{\citem{6.4}}{\cidref{ALA.07}, \cidref{ALA.19}}{\texttt{Submodule.\allowbreak{}dual\allowbreak{}Annihilator}, \texttt{Submodule.\allowbreak{}dual\allowbreak{}Quot\allowbreak{}Equiv\allowbreak{}Dual\allowbreak{}Annihilator}}
+\conceptgroup{7}{Direct sum, direct complements}
+\conceptrow{ALA.22}{sum of subspaces; internal direct sum, direct complement}{\cite[\S7~\bg{б)}]{NN}}{\citem{7.2}}{\cidref{ALA.02}}{\texttt{IsCompl}, \texttt{Submodule.\allowbreak{}prod\allowbreak{}Equiv\allowbreak{}Of\allowbreak{}Is\allowbreak{}Compl}}
+\conceptrow{ALA.23}{external direct sum and product; universal properties}{\cite[\S7~\bg{а)}, \bg{в)}, \bg{г)}]{NN}}{\citem{7.1}, \citem{7.3}, \citem{7.4}}{\cidref{ALA.01}, \cidref{ALA.05}}{\texttt{Linear\allowbreak{}Map.\allowbreak{}prod}, \texttt{Linear\allowbreak{}Map.\allowbreak{}coprod}, \texttt{Linear\allowbreak{}Map.\allowbreak{}pi}, \texttt{Direct\allowbreak{}Sum.\allowbreak{}to\allowbreak{}Module}}
+\conceptgroup{8}{Scalar products}
+\conceptrow{ALA.24}{scalar product (bilinear form)}{\cite[\S8~\bg{а)}]{NN}}{\citem{8.1}}{\cidref{ALA.08}}{\texttt{Linear\allowbreak{}Map.\allowbreak{}Bilin\allowbreak{}Form}}
+\conceptrow{ALA.25}{symmetric and antisymmetric scalar products}{\cite[\S8~\bg{а)}, \bg{в)}]{NN}}{\citem{8.1}, \citem{8.4}}{\cidref{ALA.24}}{\texttt{Linear\allowbreak{}Map.\allowbreak{}Is\allowbreak{}Symm}, \texttt{Linear\allowbreak{}Map.\allowbreak{}Is\allowbreak{}Refl}}
+\conceptrow{ALA.26}{$\hat g\colon V\to V^*$; nondegeneracy}{\cite[\S8~\bg{а)}--\bg{в)}]{NN}}{\citem{8.1}, \citem{8.2}, \citem{8.3}, \citem{8.4}}{\cidref{ALA.24}, \cidref{ALA.07}}{\texttt{Linear\allowbreak{}Map.\allowbreak{}Bilin\allowbreak{}Form.\allowbreak{}to\allowbreak{}Dual}, \texttt{Linear\allowbreak{}Map.\allowbreak{}Non\allowbreak{}degenerate}}
+\conceptrow{ALA.27}{kernel of the form; the induced nondegenerate form on $V/\Ker g$}{\cite[\S8~\bg{в)}]{NN}}{\citem{8.5}}{\cidref{ALA.19}, \cidref{ALA.26}}{\texttt{Submodule.\allowbreak{}lift\allowbreak{}Q}}
+\conceptrow{ALA.28}{nondegenerate and isotropic subspaces; orthogonal complement; $V=W\oplus W^{\perp_g}$ if $\dim W<\infty$}{\cite[\S8~\bg{г)}]{NN}}{\citem{8.6}, \citem{8.7}}{\cidref{ALA.26}}{\texttt{Linear\allowbreak{}Map.\allowbreak{}Bilin\allowbreak{}Form.\allowbreak{}orthogonal}, \texttt{Linear\allowbreak{}Map.\allowbreak{}Bilin\allowbreak{}Form.\allowbreak{}restrict}}
+\conceptrow{ALA.29}{orthogonal basis (symmetric $g$, $\charop\K\ne2$)}{\cite[\S8~\bg{г)}]{NN}}{\citem{8.8}}{\cidref{ALA.25}, \cidref{ALA.28}}{\texttt{Linear\allowbreak{}Map.\allowbreak{}Bilin\allowbreak{}Form.\allowbreak{}exists\_\allowbreak{}orthogonal\_\allowbreak{}basis}}
+\conceptrow{ALA.30}{canonical form of an antisymmetric form: the linear Darboux theorem ($\dim V<\infty$, $\charop\K\ne2$)}{\cite[\S8~\bg{г)}]{NN}}{\citem{8.8}}{\cidref{ALA.25}, \cidref{ALA.28}}{---}
+\conceptrow{ALA.31}{pseudo-orthonormal basis over $\R$; Sylvester's law of inertia}{\cite[\S8~\bg{д)}]{NN}}{\citem{8.9}}{\cidref{ALA.29}}{\texttt{Quadratic\allowbreak{}Form.\allowbreak{}isometry\allowbreak{}Equiv\allowbreak{}Weighted\allowbreak{}Sum\allowbreak{}Squares}, \texttt{sigPos}, \texttt{sigNeg}}
+\conceptrow{ALA.32}{exercise: $(A,B)\mapsto\tr(AB)$ on $\Mat_n(\R)$ is symmetric and nondegenerate, of signature $(n(n+1)/2,\,n(n-1)/2)$; $M=S+A$, $\tr(SA)=0$}{\cite[\S8, ``\bg{Задача.}'']{NN}}{\citem{8.10}}{\cidref{ALA.17}, \cidref{ALA.31}}{\texttt{sigPos} (tool)}
+\conceptgroup{9}{Tensor product}
+\conceptrow{ALA.33}{tensor product $V\otimes W$; universal property}{\cite[\S9~\bg{а)}]{NN}}{\citem{9.1}}{\cidref{ALA.08}}{\texttt{Tensor\allowbreak{}Product}, \texttt{Tensor\allowbreak{}Product.\allowbreak{}lift}}
+\conceptrow{ALA.34}{construction: the free space modulo the bilinear relations}{\cite[\S9~\bg{в)}]{NN}}{\citem{9.3}}{\cidref{ALA.05}, \cidref{ALA.19}}{\texttt{Tensor\allowbreak{}Product} (via \texttt{AddCon})}
+\conceptrow{ALA.35}{basis $\{e_\mu\otimes f_\nu\}$; characterization of $V\otimes W$}{\cite[\S9~\bg{б)}]{NN}}{\citem{9.2}}{\cidref{ALA.09}, \cidref{ALA.33}}{\texttt{Basis.\allowbreak{}tensor\allowbreak{}Product}}
+\conceptrow{ALA.35a}{correspondence with Mathlib (on the author's instruction): each of the three definitions determines $V\otimes W$ up to a unique isomorphism compatible with $\otimes$, and Mathlib's tensor product is one of them}{\cite[\S9~\bg{а)}--\bg{в)}]{NN}}{\citem{9.4}}{\cidref{ALA.33}--\cidref{ALA.35}}{\texttt{Tensor\allowbreak{}Product}}
+\conceptrow{ALA.36}{tensor product of maps $A_1\opr A_2$}{\cite[\S9~\bg{г)}]{NN}}{\citem{9.5}, \citem{9.6}}{\cidref{ALA.33}}{\texttt{Tensor\allowbreak{}Product.\allowbreak{}map}}
+\conceptrow{ALA.37}{dependence on the field ($\CC\otimes_\CC\CC$ and $\CC\otimes_\R\CC$); complexification}{\cite[\S9~\bg{д)}, \bg{е)}]{NN}}{\citem{9.7}, \citem{9.8}}{\cidref{ALA.33}}{\texttt{Module.\allowbreak{}finrank\_\allowbreak{}tensor\allowbreak{}Product}, \texttt{Algebra.\allowbreak{}Tensor\allowbreak{}Product}}
+\conceptgroup{10}{Natural isomorphisms (finite-dimensional case; some are general)}
+\conceptrow{ALA.38}{$\K\otimes V\cong V$, associativity, $\tau\colon V\otimes W\cong W\otimes V$}{\cite[\S10]{NN}}{\citem{10.1}}{\cidref{ALA.33}}{\texttt{Tensor\allowbreak{}Product.\allowbreak{}lid}, \texttt{Tensor\allowbreak{}Product.\allowbreak{}assoc}, \texttt{Tensor\allowbreak{}Product.\allowbreak{}comm}}
+\conceptrow{ALA.39}{$(V\oplus W)^*\cong V^*\oplus W^*$; $(U\oplus V)\otimes W\cong U\otimes W\oplus V\otimes W$}{\cite[\S10]{NN}}{\citem{10.1}}{\cidref{ALA.23}, \cidref{ALA.33}}{\texttt{Module.\allowbreak{}dual\allowbreak{}Prod\allowbreak{}Dual\allowbreak{}Equiv\allowbreak{}Dual}, \texttt{Tensor\allowbreak{}Product.\allowbreak{}prod\allowbreak{}Left}}
+\conceptrow{ALA.40}{$V^*\otimes W\cong\Hom(V,W)$ ($\dim V<\infty$)}{\cite[\S10]{NN}}{\citem{10.1}}{\cidref{ALA.07}, \cidref{ALA.33}}{\texttt{dual\allowbreak{}Tensor\allowbreak{}Hom}, \texttt{dual\allowbreak{}Tensor\allowbreak{}Hom\allowbreak{}Equiv}}
+\conceptrow{ALA.41}{$V^*\otimes W^*\cong(V\otimes W)^*$}{\cite[\S10]{NN}}{\citem{10.1}}{\cidref{ALA.07}, \cidref{ALA.33}}{\texttt{Tensor\allowbreak{}Product.\allowbreak{}dual\allowbreak{}Distrib}, \texttt{Tensor\allowbreak{}Product.\allowbreak{}dual\allowbreak{}Distrib\allowbreak{}Equiv}}
+\conceptrow{ALA.42}{$\Hom(V,W)\otimes\Hom(V',W')\cong\Hom(V\otimes V',W\otimes W')$}{\cite[\S10]{NN}}{\citem{10.1}}{\cidref{ALA.36}}{\texttt{hom\allowbreak{}Tensor\allowbreak{}Hom\allowbreak{}Equiv}}
+\conceptrow{ALA.43}{commutative diagram: naturality of $V^*\otimes W\cong\Hom(V,W)$}{\cite[\S10~\bg{е)}]{NN}}{\citem{10.2}}{\cidref{ALA.14}, \cidref{ALA.40}}{\texttt{Linear\allowbreak{}Map.\allowbreak{}dual\allowbreak{}Map}}
+\conceptgroup{11}{The tensor algebra}
+\conceptrow{ALA.44}{tensor power $V^{\otimes n}$; $V^{\otimes0}=\K$, $V^{\otimes n}\otimes V^{\otimes m}\cong V^{\otimes(n+m)}$ (concatenation)}{\cite[\S11]{NN}}{\citem{11.1}}{\cidref{ALA.33}}{\texttt{TensorPower}, \texttt{Tensor\allowbreak{}Power.\allowbreak{}mul\allowbreak{}Equiv}}
+\conceptrow{ALA.44a}{correspondence (on the author's instruction): the iterated $V\otimes\cdots\otimes V$ ($V^{\otimes0}=\K$, $V^{\otimes1}=V$, $V^{\otimes(n+1)}=V^{\otimes n}\otimes V$) is isomorphic to Mathlib's tensor power}{\cite[\S11]{NN}}{\citem{11.2}}{\cidref{ALA.33}, \cidref{ALA.44}}{\texttt{Pi\allowbreak{}Tensor\allowbreak{}Product}}
+\conceptrow{ALA.45}{tensor algebra $T(V):=\bigoplus_nV^{\otimes n}$ (the synopsis's definition; product $\otimes$, unit $1\in\K$); associativity; ``Theorem'' (universal property)}{\cite[\S11]{NN}}{\citem{11.1}, \citem{11.3}, \citem{11.4}, \citem{11.5}}{\cidref{ALA.23}, \cidref{ALA.44}}{\texttt{Tensor\allowbreak{}Algebra} (tool only)}
+\conceptgroup{12}{Symmetric and antisymmetric power}
+\conceptrow{ALA.46}{action of $\Sym_n$ on $V^{\otimes n}$; $\sgn$; the embeddings $\Sym_n,\Sym_m\hookrightarrow\Sym_{n+m}$}{\cite[\S12 a)]{NN}}{\citem{12.3}, \citem{12.25}}{\cidref{ALA.44}}{tool}
+\conceptrow{ALA.47}{the projectors $P_s$, $P_a$ on $V^{\otimes n}$ and on $T(V)=\bigoplus_nV^{\otimes n}$; the common framework $P_\chi$}{\cite[\S12 a)]{NN}}{\citem{12.4}, \citem{12.25}}{\cidref{ALA.46}}{---}
+\conceptrow{ALA.47a}{``Lemma'': $P_\chi^2=P_\chi$; $P_\chi(P_\chi(\omega_1)\otimes\cdots\otimes P_\chi(\omega_k))=P_\chi(\omega_1\otimes\cdots\otimes\omega_k)$ in $T(V)$}{\cite[\S12 a)]{NN}}{\citem{12.5}}{\cidref{ALA.47}}{---}
+\conceptrow{ALA.48}{$S^n(V):=P_s(V^{\otimes n})$, $S(V):=\bigoplus_nS^n(V)$; $S^0(V)=\K$}{\cite[\S12 b)]{NN}}{\citem{12.6}, \citem{12.8}}{\cidref{ALA.47}}{---}
+\conceptrow{ALA.49}{$\Lambda^n(V):=P_a(V^{\otimes n})$, $\Lambda(V):=\bigoplus_n\Lambda^n(V)$; $\Lambda^n(V)=0$ for $n>\dim V$; $\Lambda^{\dim V}(V)\cong\K$}{\cite[\S12 b)]{NN}; \cite[\S13~\bg{е)}]{NN}}{\citem{12.6}, \citem{12.8}, \citem{13.9}}{\cidref{ALA.47}}{---}
+\conceptrow{ALA.49a}{remark: $S(V):=P_s(T(V))=\bigoplus_nP_s(V^{\otimes n})$; the formalization takes the right-hand side as the definition and proves a canonical isomorphism with $P_\chi(T(V))\subseteq T(V)$}{\cite[\S12 b)]{NN}}{\citem{12.7}}{\cidref{ALA.48}, \cidref{ALA.49}}{---}
+\conceptrow{ALA.50}{$\omega_1\odot\omega_2:=P_s(\omega_1\otimes\omega_2)$, $\omega_1\wedge\omega_2:=P_a(\omega_1\otimes\omega_2)$}{\cite[\S12 b)]{NN}}{\citem{12.9}}{\cidref{ALA.47a}}{---}
+\conceptrow{ALA.51}{``Theorem'': a) $S(V)$ with $\odot$ is a commutative associative graded algebra with $1$; b) $\Lambda(V)$ with $\wedge$ is an associative graded, graded-commutative algebra with $1$}{\cite[\S12 b)]{NN}}{\citem{12.10}}{\cidref{ALA.50}}{\texttt{DirectSum} (tool)}
+\conceptrow{ALA.52}{universal properties of $S(V)$ (among commutative algebras) and of $\Lambda(V)$ (for $\varphi(v)^2=0$)}{\cite[\S12 b)]{NN} (special cases)}{\citem{12.11}}{\cidref{ALA.51}}{---}
+\conceptrow{ALA.53}{$\Com(V):=S(V_0)\otimes\Lambda(V_1)$; $\Com(V)$ is a $\Z_2$-graded, graded-commutative algebra with $1$ and $V\to\Com(V)$ is graded; ``Theorem'': the universal property among graded-commutative algebras}{\cite[\S12 b)]{NN}}{\citem{12.12}, \citem{12.13}, \citem{12.14}}{\cidref{ALA.52}}{---}
+\conceptrow{ALA.54}{$\K[x^1,\dots,x^N]$, the free commutative associative algebra with $1$ generated by the $x^j$}{\cite[\S12 c)]{NN} (the author's definition)}{\citem{12.15}}{---}{\texttt{FreeAlgebra}, \texttt{RingQuot} (tool)}
+\conceptrow{ALA.55a}{$\Lambda_\K[\theta^1,\dots,\theta^M]$, generated by the $\theta^k$ with $\theta^k\theta^l=-\theta^l\theta^k$ (Grassmann algebra)}{\cite[\S12 c)]{NN}}{\citem{12.17}}{---}{\texttt{FreeAlgebra}, \texttt{RingQuot} (tool)}
+\conceptrow{ALA.56a}{``Theorem'': a unique isomorphism $S(V)\cong\K[x^1,\dots,x^N]$, $e_j\mapsto x^j$; $\Lambda(V)\cong\Lambda_\K[\theta]$; ``Generalization'': a unique isomorphism $\Com(V)\cong\K[x]\otimes\Lambda_\K[\theta]$}{\cite[\S12 c)]{NN}}{\citem{12.16}, \citem{12.18}, \citem{12.19}}{\cidref{ALA.52}--\cidref{ALA.55a}}{---}
+\conceptrow{ALA.57a}{bases: $e_{\mu_1}\odot\cdots\odot e_{\mu_n}$ ($\mu_1\le\cdots\le\mu_n$) of $S^n(V)$, $e_{\mu_1}\wedge\cdots\wedge e_{\mu_n}$ ($\mu_1<\cdots<\mu_n$) of $\Lambda^n(V)$; the correspondence with $x^{\mu_1}\cdots x^{\mu_n}$ and $\theta^{\mu_1}\cdots\theta^{\mu_n}$}{\cite[\S12 d)]{NN}}{\citem{12.20}}{\cidref{ALA.56a}}{tool}
+\conceptrow{ALA.58a}{``Exercise'': $x^3+yz^2$ corresponds to $\theta=e^1\odot e^1\odot e^1+e^2\odot e^3\odot e^3\in S^3(V^*)$; $\theta$ as a $3$-linear form; polarization}{\cite[\S12, ``\bg{Задача.}'']{NN}}{\citem{12.21}}{\cidref{ALA.56a}}{---}
+\conceptrow{ALA.59a}{$\Fock(V):=\Com(V)$; bosonic ($V$ purely even): $\cong S(V_0)$; fermionic ($V$ purely odd): $\cong\Lambda(V_1)$ (without the remarks on the Hilbert scalar product)}{\cite[\S12 e)]{NN}}{\citem{12.22}, \citem{12.23}, \citem{12.24}}{\cidref{ALA.53}}{---}
+\conceptrow{ALA.59b}{checkable examples: $P_s(v\otimes w)$, $P_a(v\otimes w)$; $v\odot w=w\odot v$, $v\wedge w=-w\wedge v$, $v\wedge v=0$; $\dim S^2(\R^2)=3$, $\dim S^3(\R^2)=4$, $\dim\Lambda^2(\R^3)=3$, $\dim\Lambda^3(\R^3)=1$}{\cite[\S12]{NN} (check)}{\citem{12.27}}{\cidref{ALA.47}--\cidref{ALA.57a}}{---}
+\conceptgroup{13}{Induced structures}
+\conceptrow{ALA.55}{the induced scalar product $\tilde g$ on $V^*$}{\cite[\S13~\bg{а)}]{NN}}{\citem{13.1}, \citem{13.2}}{\cidref{ALA.26}}{tool}
+\conceptrow{ALA.56}{$g_1\oplus g_2$ and $g_1\otimes g_2$; properties (1)--(4)}{\cite[\S13~\bg{б)}]{NN}}{\citem{13.3}, \citem{13.4}}{\cidref{ALA.24}, \cidref{ALA.33}}{tool}
+\conceptrow{ALA.57}{tensors of type $(r,s)$; $g^{\otimes r}$ and the induced scalar product; $g^{\otimes r}$ is nondegenerate and symmetric}{\cite[\S13~\bg{в)}, \bg{ж)}]{NN}}{\citem{13.5}, \citem{13.6}}{\cidref{ALA.44}, \cidref{ALA.55}, \cidref{ALA.56}}{tool}
+\conceptrow{ALA.58}{$A^{\otimes r}$, $A^{*\otimes s}$, $A^{\otimes r}\otimes((A^{-1})^*)^{\otimes s}$; $A^{\odot r}$, $A^{\wedge r}$; they commute with $P_s$ and $P_a$}{\cite[\S13~\bg{г)}, \bg{д)}]{NN}}{\citem{13.7}, \citem{13.8}}{\cidref{ALA.36}, \cidref{ALA.47}}{tool}
+\conceptrow{ALA.59}{$A^{\wedge n}=\det A\cdot1$ for $n=\dim V$; ``Exercise'': the matrix of $A^{\wedge r}$ in the basis $e_\mu\wedge$ consists of the minors of $A$}{\cite[\S13~\bg{е)}]{NN}}{\citem{13.9}, \citem{13.10}}{\cidref{ALA.49}, \cidref{ALA.58}}{\texttt{Linear\allowbreak{}Map.\allowbreak{}det} (tool)}
+\conceptrow{ALA.60}{Gram matrices of $g^{\otimes r}$ on the bases $e_\mu\wedge$ and $e_\mu\odot$; $g^{\wedge r}:=r!\,g^{\otimes r}|_{\Lambda^r(V)}$ and $g^{\odot r}$; (pseudo)\allowbreak{}orthonormality of the bases}{\cite[\S13~\bg{ж)}]{NN}}{\citem{13.11}, \citem{13.12}, \citem{13.13}}{\cidref{ALA.57}, \cidref{ALA.57a}}{tool}
+\bottomrule
+\end{longtable}}
+
+%======================================================================
+\begin{thebibliography}{Mathlib}
+\addcontentsline{toc}{section}{References}
+
+\bibitem[NN]{NN} \href{https://drive.google.com/file/d/1m0uJ_0GIHfugZ09Lnc2rhkAl9Y5rGY_J/view}{\bg{Конспект по линейна алгебра за напреднали}} (\emph{Synopsis of Advanced Linear Algebra}), typeset of \href{https://drive.google.com/file/d/12DfGvh3Cy4U84gLBuhBIHKdOrX_RizOk/view}{handwritten notes} (\href{https://drive.google.com/file/d/12DfGvh3Cy4U84gLBuhBIHKdOrX_RizOk/view}{part~1}, \href{https://drive.google.com/file/d/1-Vs0JD0D84P1JZwcSz7yAwYLNvctZaj0/view}{part~2}).
+
+\bibitem[L]{Lang} S.~Lang, \emph{Algebra}, revised third edition, Graduate Texts in Mathematics 211, Springer, New York, 2002.
+DOI: \href{https://doi.org/10.1007/978-1-4613-0041-0}{10.1007/978-1-4613-0041-0}.
+
+\bibitem[B]{BourbakiE} N.~Bourbaki, \emph{Algebra I, Chapters 1--3}, Elements of Mathematics, Springer, Berlin, 1989 (English
+translation of 1974); the French second edition \cite{BourbakiF} has the same chapters.
+
+\bibitem[BF]{BourbakiF} N.~Bourbaki, \emph{Alg\`ebre, Chapitres 1 \`a 3}, 2nd ed., Springer, Berlin, 2007.
+DOI: \href{https://doi.org/10.1007/978-3-540-33850-5}{10.1007/978-3-540-33850-5}.
+
+\bibitem[ML]{MacLane} S.~Mac~Lane, \emph{Categories for the Working Mathematician}, 2nd ed., Graduate Texts in Mathematics 5,
+Springer, New York, 1998.
+DOI: \href{https://doi.org/10.1007/978-1-4757-4721-8}{10.1007/978-1-4757-4721-8}.
+
+\bibitem[Mathlib]{Mathlib} The mathlib Community, The Lean mathematical library, in: \emph{Proceedings of the 9th ACM SIGPLAN International
+Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, pp.~367--381.
+DOI: \href{https://doi.org/10.1145/3372885.3373824}{10.1145/3372885.3373824}. Version used: Mathlib v4.37.0 (pinned in the project).
+
+\bibitem[Lean4]{Lean4} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in: \emph{Automated Deduction --
+CADE~28}, Lecture Notes in Computer Science, Springer, 2021, pp.~625--635.
+DOI: \href{https://doi.org/10.1007/978-3-030-79876-5_37}{10.1007/978-3-030-79876-5\_37}. Version used: Lean v4.37.0.
+\end{thebibliography}
+
+\end{document}

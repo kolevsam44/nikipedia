@@ -1,0 +1,873 @@
+\documentclass[12pt]{article}
+
+% STYLE
+\usepackage[T2A,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,bulgarian]{babel}
+%\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{indentfirst}
+
+%%% ДА СЕ БЛОКИРА ЗА A4-формат:
+\geometry{paperwidth=120mm,paperheight=251.75mm,left=8pt,right=8pt,top=8pt,bottom=8pt,heightrounded}\setstretch{1.2}
+
+%%% Включи за препратки:
+\usepackage[unicode=true,pdfencoding=auto,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\usepackage{amsmath, amssymb, amsfonts, amsthm, mathtools}
+\numberwithin{equation}{section}
+
+\usepackage{textcomp}
+
+\usepackage{mathrsfs}
+
+\usepackage{tikz}
+\usetikzlibrary{
+arrows.meta,
+calc,
+decorations.pathreplacing,
+matrix,
+positioning
+}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Забележка}[section]
+%%% ------------------------------------------------------------------
+%%% ДОБАВКИ КЪМ ШАПКАТА (за този документ)
+%%% ------------------------------------------------------------------
+\usepackage{xcolor}
+\usepackage{enumitem}
+\newcommand{\bg}[1]{\foreignlanguage{bulgarian}{#1}}
+
+% Означения (както в конспекта)
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\A}{\mathscr{A}}
+\newcommand{\vx}{\vec{\mathrm{x}}}
+\newcommand{\vy}{\vec{\mathrm{y}}}
+\newcommand{\vz}{\vec{\mathrm{z}}}
+\newcommand{\xp}{\vx_{\parallel}}
+\newcommand{\xo}{\vx_{\perp}}
+\newcommand{\sq}{\mathbin{\square}}
+\DeclareMathOperator{\End}{End}
+\usepackage{stmaryrd}
+\newcommand{\ps}[1]{[\![#1]\!]}
+\newcommand{\pd}{\partial}
+\newcommand{\g}{\mathfrak{g}}
+\DeclareMathOperator{\Ker}{Ker}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Com}{Com}
+\DeclareMathOperator{\Fock}{Fock}
+\newcommand{\Sym}{\mathscr{S}}            % симетрична група
+
+% Редове „Source / Lean / Status“
+\definecolor{leangreen}{RGB}{0,110,50}
+\definecolor{srcblue}{RGB}{0,60,140}
+\newcommand{\src}[1]{\par\noindent{\raggedright\small\color{srcblue}\textbf{Source:} #1\par}}
+\newcommand{\lean}[1]{\par\noindent{\raggedright\small\color{leangreen}\textbf{Lean:} \texttt{#1}\par}}
+\newcommand{\status}[1]{\par\noindent{\raggedright\small\textbf{Status:} #1\par}}
+
+% тесен формат: позволява по-разредени редове вместо препълване
+\setlength{\emergencystretch}{3em}
+
+% Теоремни среди на английски (средата remark от шапката е „Забележка“)
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{convention}[definition]{Convention}
+\newtheorem{bpremark}[definition]{Remark}
+\theoremstyle{plain}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{exercise}[definition]{Exercise}
+
+
+
+\usepackage{longtable,booktabs,array}
+%%% ------------------------------------------------------------------
+%%% Concept identifiers (BlueprintRules B-ids): \cid in item headings (the first occurrence of an
+%%% identifier is the target of its links), \cidref / \cidx in Uses lines (\cidx: identifier of the
+%%% other blueprint), \uses, and the rows of the register of concepts.
+\makeatletter
+\newcommand{\cid}[1]{\@ifundefined{cid@#1}{\global\@namedef{cid@#1}{}\hypertarget{cid:#1}{#1}}{#1}}
+\makeatother
+\newcommand{\cidref}[1]{\hyperlink{cid:#1}{#1}}
+\newcommand{\cidx}[1]{#1}
+\newcommand{\citem}[1]{#1}
+\newcommand{\headbreak}{\leavevmode\par}
+\newcommand{\uses}[1]{\par\noindent{\raggedright\small\textbf{Uses:} #1\par}}
+\newcommand{\conceptgroup}[2]{\multicolumn{6}{@{}p{\linewidth}@{}}{\rule{0pt}{2.6ex}\textbf{\S#1\ #2}}\\[1pt]}
+\newcommand{\conceptrow}[6]{\cidref{#1} & #2 & #3 & #4 & #5 & #6\\}
+
+\title{Blueprint PLOC of the formalization:\\[2pt]
+\emph{polynomial localizations, the exponential of $\vy\cdot\pd$ and two sets of variables}\\[2pt]
+\large --- definitions and statements only}
+\author{PersonalBasicMath /\\ Polynomial Localizations}
+\date{19 December 2026}
+
+\begin{document}
+\selectlanguage{english}
+\maketitle
+
+\noindent This document lists every definition and statement of points 1)--7) of the author's manuscript \cite{NL1} as
+formalized in Lean~4 \cite{Lean4} with Mathlib \cite{Mathlib}, in mathematical English and without proofs. Each item has four lines:
+\textbf{Source} (the place in \cite{NL1}, cited as \cite[\emph{place}]{NL1}), \textbf{Uses} (the concepts on which the
+item depends), \textbf{Lean} (the names of the Lean declarations, namespace \texttt{PersonalBasicMath.PolyLoc}, files
+\texttt{L01}--\texttt{L10}) and
+\textbf{Status}. An identifier in parentheses after the number of an item, such as (PLOC.01), names the concept of the
+manuscript that the item defines or states; Appendix~D is the register of these concepts (identifiers ALA.$n$, ALG.$n$,
+DIF.$n$, POL.$n$ and PSR.$n$ refer to the blueprints of \cite{NN}, \cite{NMN}, \cite{NMM}, \cite{NP1} and \cite{NP2}). The
+second part of \cite{NL1} (expansions) is the subject of the blueprint EXPN.
+
+\tableofcontents
+
+\section*{Conventions}
+\addcontentsline{toc}{section}{Conventions}
+
+\begin{itemize}[leftmargin=1.2em]
+\item $\K$ is an arbitrary field, $\Gamma$ an arbitrary additive abelian group with decidable equality, $N\in\N$, and
+$\vx=(x_1,\dots,x_N)$. Multi-indices are elements $\alpha\in\N^N$; $|\alpha|:=\alpha_1+\dots+\alpha_N$,
+$\alpha!:=\alpha_1!\cdots\alpha_N!$, $e_j$ is the $j$-th unit multi-index, and $\binom{\alpha}{\beta}:=\prod_j\binom{\alpha_j}{\beta_j}$.
+\item $\K[\vx]$ is the free commutative associative unital algebra on $x_1,\dots,x_N$ (POL.01); $V[\vx]$ and $V\ps{\vx}$
+are the polynomials and the formal power series with coefficients in a vector space $V$ (POL.03, PSR.01); $\hat f$ is the
+product of polynomials or series induced by a bilinear map $f$ (PSR.02), in particular $r\cdot P$ for $r\in\K[\vx]$;
+$\pd_{x_j}$ is the formal derivative (PSR.10, PSR.11). ``$\Gamma$-graded'', ``graded algebra'', the types of an algebra
+and graded modules are the notions of \cite{NMN} (ALG.04, ALG.11--ALG.14); graded derivations of degree $0$ are those of
+\cite{NMM} (DIF.07).
+\item For $V\ps{\vx}$ the author names three alternatives for the grading (PSR.05--PSR.07): (I) the subspaces
+$V^\gamma\ps{\vx}$ in the whole $V\ps{\vx}$; (II) the graded series $\bigoplus_\gamma V^\gamma\ps{\vx}$; (III) finitely many
+$V^\gamma\ne0$. By the author's rule, all possibilities of a choice are formalized as named alternatives;
+for the division by $k!$ in $e^{\vy\cdot\pd_{\vx}}$ these are (E1) $\mathrm{char}\,\K=0$ and (E2) Hasse derivatives
+$\pd^{(\beta)}$ in every characteristic. Every later use states in which alternative it works.
+\item ``Proved'' means that Lean has checked the proof completely: no \texttt{sorry}, and only the three standard axioms
+of Lean (propositional extensionality, choice, quotient soundness).
+\item The author's definitions are the definitions in Lean. They are \emph{not} identified with Mathlib notions: Mathlib's localizations, derivations, Hasse derivatives and exponential series are not used.
+\item Standard linear algebra (vector spaces, linear and bilinear maps, subspaces, quotients, finitely supported
+functions) is taken from Mathlib by the author's permission; Appendix~A lists these notions with textbook references and
+the Mathlib facts used as tools inside proofs.
+\item Every Lean declaration of the namespace from the files \texttt{L01}--\texttt{L10} and \texttt{Duplicates} appears in
+some \textbf{Lean} line (checked by a script), except the recursors, the constructor lemmas of structures, the unnamed
+instances and the lemmas generated automatically by Lean.
+\item Appendix~B is the register of notions that exist both in the manuscript and in Mathlib; Appendix~C reports the
+independent back-translation of the Lean code.
+\item Appendix~D is the register of the concepts of the manuscript with their identifiers PLOC.$n$.
+\end{itemize}
+
+%======================================================================
+\section{Fractions by a linear operator}
+
+\begin{definition}[\cid{PLOC.01}; fractions $m/T^n$]\label{def:loc}
+Let $M$ be a vector space and $T\colon M\to M$ linear. On $M\times\N$ put $(m,n)\sim(m',n')$ iff
+$T^{k+n'}m=T^{k+n}m'$ for some $k\in\N$; this is an equivalence relation. $\mathrm{Loc}\,T:=(M\times\N)/{\sim}$, and the
+class of $(m,n)$ is written $m/T^n$. Every element is some $m/T^n$, and
+$m/T^n=m'/T^{n'}\iff\exists k,\ T^{k+n'}m=T^{k+n}m'$.
+\src{\cite[point 1), \bg{,,Да се въведе $\K$-алгебрата на частни $\K[\vx]_{r(\vx)}:=\{\frac{p(\vx)}{r(\vx)^n}\mid p(\vx)\in\K[\vx],\ n\in\{0,1,\dots\}\}$``}]{NL1}; the general form for an operator.}
+\uses{\cidx{ALA.01}, \cidx{ALA.03}, \cidx{ALA.19}}
+\lean{LocRel, locRel\_\allowbreak{}equivalence, locSetoid, Loc, mk, mk\_\allowbreak{}eq\_\allowbreak{}mk\_\allowbreak{}iff, Loc.\allowbreak{}ind, Loc.\allowbreak{}exists\_\allowbreak{}mk}
+\status{definition; the equivalence and the criterion are proved.}
+\end{definition}
+
+\begin{lemma}[iterates]\label{lem:powhelp}
+$T^{a+b}=T^a\circ T^b$, $T^{a+1}m=T^a(Tm)=T(T^am)$, and $T^a$ and $T^b$ commute.
+\src{\cite[point 1)]{NL1}; a tool.}
+\lean{pow\_\allowbreak{}apply\_\allowbreak{}add, pow\_\allowbreak{}succ\_\allowbreak{}apply, pow\_\allowbreak{}succ\_\allowbreak{}apply', pow\_\allowbreak{}apply\_\allowbreak{}T, pow\_\allowbreak{}comm\_\allowbreak{}apply}
+\status{proved.}
+\end{lemma}
+
+\begin{proposition}[\cid{PLOC.01}; expanding a fraction; descent]\label{prop:mkT}
+$Tm/T^{n+1}=m/T^n$, hence $T^jm/T^{n+j}=m/T^n$. A function $F(m,n)$ with $F(Tm,n+1)=F(m,n)$ for all $m,n$ descends to
+$\mathrm{Loc}\,T$ by $m/T^n\mapsto F(m,n)$.
+\src{\cite[point 1)]{NL1}.}
+\uses{\cidx{ALA.01}, \cidx{ALA.03}, \cidx{ALA.19}}
+\lean{mk\_\allowbreak{}T, mk\_\allowbreak{}pow, mk\_\allowbreak{}pow', mk\_\allowbreak{}eq\_\allowbreak{}shift, lift, lift\_\allowbreak{}mk}
+\status{proved; definition of the descent.}
+\end{proposition}
+
+\begin{definition}[\cid{PLOC.01}; linear structure]\label{def:loclin}
+$m/T^n+m'/T^{n'}:=(T^{n'}m+T^nm')/T^{n+n'}$, $c\cdot(m/T^n):=(cm)/T^n$, $0:=0/T^0$; these are well defined and make
+$\mathrm{Loc}\,T$ a vector space; $m/T^n+m'/T^n=(m+m')/T^n$; for each $n$, $m\mapsto m/T^n$ is linear.
+\src{\cite[point 1)]{NL1}.}
+\uses{\cidx{ALA.01}, \cidx{ALA.03}, \cidx{ALA.19}}
+\lean{addFun, mk\_\allowbreak{}add\_\allowbreak{}mk, neg\_\allowbreak{}mk, smul\_\allowbreak{}mk, zero\_\allowbreak{}def, mk\_\allowbreak{}zero, mk\_\allowbreak{}add\_\allowbreak{}mk\_\allowbreak{}same, mkL, mkL\_\allowbreak{}apply, mk\_\allowbreak{}sub\_\allowbreak{}mk\_\allowbreak{}same}
+\status{definition; the axioms of a vector space are proved.}
+\end{definition}
+
+\begin{proposition}[\cid{PLOC.01}; zero; $M\to\mathrm{Loc}\,T$]\label{prop:locker}
+$m/T^n=0\iff T^km=0$ for some $k$. The map $m\mapsto m/1$ is linear, and injective if $T$ is injective.
+\src{\cite[point 1)]{NL1}.}
+\uses{\cidx{ALA.01}, \cidx{ALA.03}, \cidx{ALA.19}}
+\lean{mk\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}iff, ofM, ofM\_\allowbreak{}injective\_\allowbreak{}of\_\allowbreak{}injective}
+\status{proved.}
+\end{proposition}
+
+%======================================================================
+\section{Structures on fractions}
+
+\begin{proposition}[\cid{PLOC.02}; $T$ becomes invertible]\label{prop:Tinv}
+$m/T^n\mapsto Tm/T^n$ and $m/T^n\mapsto m/T^{n+1}$ are well defined linear maps, inverse to each other; the first extends
+$T$.
+\src{\cite[point 1)]{NL1}.}
+\uses{\cidref{PLOC.01}, \cidx{ALA.08}, \cidx{ALG.12}, \cidx{ALG.14}, \cidx{DIF.05}}
+\lean{Tloc, Tinv, Tloc\_\allowbreak{}mk, Tinv\_\allowbreak{}mk, Tloc\_\allowbreak{}Tinv, Tinv\_\allowbreak{}Tloc, Tloc\_\allowbreak{}ofM}
+\status{proved.}
+\end{proposition}
+
+\begin{definition}[\cid{PLOC.02}; transport of linear and bilinear maps]\label{def:locmap}
+For $g\colon M\to M'$ linear with $g\circ T=T'\circ g$, $m/T^n\mapsto g(m)/T'^n$ is a well defined linear map. For a
+bilinear $f\colon U\times W\to Z$ that is \emph{compatible} with $T_U,T_W,T_Z$, i.e.\ $f(T_Uu,w)=T_Zf(u,w)=f(u,T_Ww)$,
+$(u/T_U^n,w/T_W^{n'})\mapsto f(u,w)/T_Z^{n+n'}$ is a well defined bilinear map.
+\src{\cite[points 3), 4)]{NL1}.}
+\uses{\cidref{PLOC.01}, \cidx{ALA.08}, \cidx{ALG.12}, \cidx{ALG.14}, \cidx{DIF.05}}
+\lean{locMap, locMap\_\allowbreak{}mk, Compat, Compat.\allowbreak{}left\_\allowbreak{}pow, locBilinFun, locBilinFun\_\allowbreak{}mk, locBilin, locBilin\_\allowbreak{}mk}
+\status{definition; well-definedness and (bi)linearity are proved.}
+\end{definition}
+
+\begin{definition}[\cid{PLOC.02}; the grading carried by the numerator]\label{def:locfam}
+For a family $(M^\gamma)_\gamma$ of subspaces, $(\mathrm{Loc}\,T)^\gamma$ is the span of $\{m/T^n\mid m\in M^\gamma\}$.
+If $T$ preserves every $M^\gamma$, then $(\mathrm{Loc}\,T)^\gamma=\{m/T^n\mid m\in M^\gamma\}$; if the $M^\gamma$ are
+independent, so are the $(\mathrm{Loc}\,T)^\gamma$; if $M=\bigoplus_\gamma M^\gamma$, then
+$\mathrm{Loc}\,T=\bigoplus_\gamma(\mathrm{Loc}\,T)^\gamma$.
+\src{\cite[point 2), \bg{,,като градуировката да се носи от $p(\vx)$``}]{NL1}.}
+\uses{\cidref{PLOC.01}, \cidx{ALA.08}, \cidx{ALG.12}, \cidx{ALG.14}, \cidx{DIF.05}}
+\lean{locFam, Preserves, Preserves.\allowbreak{}pow, mk\_\allowbreak{}mem\_\allowbreak{}locFam, mem\_\allowbreak{}locFam, locFam\_\allowbreak{}iSupIndep, locFam\_\allowbreak{}isGraded}
+\status{definition; the three statements are proved.}
+\end{definition}
+
+\begin{theorem}[\cid{PLOC.02}; algebras and modules on fractions; the type is preserved]\label{thm:localg}
+Let $(\A,\sq)$ be an algebra and $S\colon\A\to\A$ linear with $S(a\sq b)=S(a)\sq b=a\sq S(b)$. Then
+$(a/S^n)\sq(b/S^{n'}):=(a\sq b)/S^{n+n'}$ is an algebra on $\mathrm{Loc}\,S$; it is associative, commutative, has the unit
+$e/S^0$, is $\Gamma$-graded, graded commutative, graded anticommutative or a $\Gamma$-graded Lie algebra whenever $\A$ is
+(for the grading carried by the numerator, $S$ preserving it). For an $\A$-module $V$ (associative, unital) and
+$R\colon V\to V$ compatible with the action, $(a/S^n)\cdot(v/R^{n'}):=(a\cdot v)/R^{n+n'}$ makes $\mathrm{Loc}\,R$ a module
+over $\mathrm{Loc}\,S$, graded if $V$ is.
+\src{\cite[points 3), 4)]{NL1}.}
+\uses{\cidref{PLOC.01}, \cidx{ALA.08}, \cidx{ALG.12}, \cidx{ALG.14}, \cidx{DIF.05}}
+\lean{locAlg, locAlg\_\allowbreak{}mul, locAlg\_\allowbreak{}isAssoc, locAlg\_\allowbreak{}isComm, locAlg\_\allowbreak{}isUnitElem, locAlg\_\allowbreak{}isGradedAlg, locAlg\_\allowbreak{}isGradedCommAlg, locAlg\_\allowbreak{}isGradedAnticommAlg, locAlg\_\allowbreak{}isGradedLieAlg}
+\lean{locModule, locModule\_\allowbreak{}act, locModule\_\allowbreak{}isGraded}
+\status{definitions; all statements are proved.}
+\end{theorem}
+
+%======================================================================
+\section{\texorpdfstring{$\K[\vx]_{r(\vx)}$, $V[\vx]_{r(\vx)}$ and $V\ps{\vx}_{r(\vx)}$}{Localizations of polynomials and power series}}
+
+\begin{definition}[\cid{PLOC.03}; $\K{[}\vx{]}_{r(\vx)}$]\label{def:kloc}
+For $r\in\K[\vx]$, $\K[\vx]_{r(\vx)}:=\mathrm{Loc}(p\mapsto rp)$ with $(p/r^n)(q/r^{n'}):=pq/r^{n+n'}$. It is a commutative
+associative algebra with unit $1/r^0$; $p\mapsto p/1$ is multiplicative, injective if $r\ne0$; $r/1$ is invertible with
+inverse $1/r$; if $r=0$ the algebra is $0$.
+\src{\cite[point 1), \bg{,,Да се въведе $\K$-алгебрата на частни $\K[\vx]_{r(\vx)}$``}]{NL1}.}
+\uses{\cidref{PLOC.01}, \cidref{PLOC.02}, \cidx{POL.01}}
+\lean{mulR, mulR\_\allowbreak{}apply, KLoc, kAlg, kAlg\_\allowbreak{}compat, kLocAlg, kLocAlg\_\allowbreak{}mul, kLocAlg\_\allowbreak{}isComm, kLocAlg\_\allowbreak{}isAssoc, kLocAlg\_\allowbreak{}isUnitElem, ofM\_\allowbreak{}mul, r\_\allowbreak{}mul\_\allowbreak{}inv, mulR\_\allowbreak{}injective, kLoc\_\allowbreak{}ofM\_\allowbreak{}injective, kLoc\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}r\_\allowbreak{}zero}
+\status{definition; all statements are proved.}
+\end{definition}
+
+\begin{definition}[\cid{PLOC.04}; $V{[}\vx{]}_{r(\vx)}$, $V\ps{\vx}_{r(\vx)}$]\label{def:vloc}
+$V[\vx]_{r(\vx)}:=\mathrm{Loc}(p\mapsto r\cdot p)$ on $V[\vx]$ and $V\ps{\vx}_{r(\vx)}:=\mathrm{Loc}(P\mapsto r\cdot P)$ on
+$V\ps{\vx}$; the inclusion $V[\vx]\subseteq V\ps{\vx}$ is compatible with $r\cdot$. If $r\ne0$, multiplication by $r$ is
+injective on $V[\vx]$ and on $V\ps{\vx}$.
+\src{\cite[point 2), \bg{,,Ако $V$ е $\Gamma$-градуирано, полагаме $V[\vx]_{r(\vx)}:=\{\frac{p(\vx)}{r(\vx)^n}\mid p(\vx)\in V[\vx],\ n\in\{0,1,\dots\}\}$, $V\ps{\vx}_{r(\vx)}:=\{\frac{p(\vx)}{r(\vx)^n}\mid p(\vx)\in V\ps{\vx},\ n\in\{0,1,\dots\}\}$``}]{NL1}.}
+\uses{\cidref{PLOC.02}, \cidref{PLOC.03}, \cidx{POL.04}, \cidx{PSR.05}, \cidx{PSR.06}, \cidx{PSR.07}}
+\lean{mulPV, mulPS, mulPV\_\allowbreak{}apply, mulPS\_\allowbreak{}apply, ofPoly\_\allowbreak{}mulPV, VPolyLoc, VPowLoc, asMv, mulPS\_\allowbreak{}field\_\allowbreak{}eq, polyToPow\_\allowbreak{}ne\_\allowbreak{}zero, mulPS\_\allowbreak{}injective, mulPV\_\allowbreak{}injective}
+\status{definition; injectivity is proved (with the integral domain $\K\ps{\vx}$ of Mathlib as a tool).}
+\end{definition}
+
+\begin{theorem}[\cid{PLOC.04}; the grading of $V{[}\vx{]}_{r}$ and $V\ps{\vx}_{r}$]\label{thm:vgrad}
+Multiplication by $r$ preserves $V^\gamma[\vx]$ and $V^\gamma\ps{\vx}$. With the grading carried by the numerator:
+$V[\vx]_{r}=\bigoplus_\gamma V[\vx]_{r}^\gamma$; (I) the subspaces $V\ps{\vx}_{r}^\gamma$ of $V\ps{\vx}_{r}$ are independent;
+(III) if only finitely many $V^\gamma\ne0$, then $V\ps{\vx}_{r}=\bigoplus_\gamma V\ps{\vx}_{r}^\gamma$; (II) multiplication by
+$r$ preserves the graded series $V\ps{\vx}_{\mathrm{gr}}=\bigoplus_\gamma V^\gamma\ps{\vx}$, and
+$V\ps{\vx}_{\mathrm{gr},r}:=\mathrm{Loc}(r\cdot|_{V\ps{\vx}_{\mathrm{gr}}})=\bigoplus_\gamma V\ps{\vx}_{\mathrm{gr},r}^\gamma$.
+\src{\cite[point 2)]{NL1}.}
+\uses{\cidref{PLOC.02}, \cidref{PLOC.03}, \cidx{POL.04}, \cidx{PSR.05}, \cidx{PSR.06}, \cidx{PSR.07}}
+\lean{mulPV\_\allowbreak{}preserves, mulPS\_\allowbreak{}preserves, vPolyLoc\_\allowbreak{}isGraded, vPowLoc\_\allowbreak{}iSupIndep, vPowLoc\_\allowbreak{}isGraded\_\allowbreak{}of\_\allowbreak{}finite, mulPS\_\allowbreak{}mem\_\allowbreak{}powGr, mulPSgr, VPowGrLoc, vPowGrLoc\_\allowbreak{}isGraded}
+\status{proved.}
+\end{theorem}
+
+%======================================================================
+\section{Algebras and actions on fractions}
+
+\begin{lemma}[\cid{PLOC.05}, \cid{PLOC.06}; compatibility of the products with $r$]\label{lem:compat}
+For a bilinear $f$ and $c\in\K[\vx]$ (or $C\in\K\ps{\vx}$): $\hat f(cP,Q)=c\hat f(P,Q)=\hat f(P,cQ)$ for polynomials and for
+series; hence every $\hat f$ is compatible with multiplication by $r$.
+\src{\cite[points 3), 4)]{NL1}.}
+\uses{\cidref{PLOC.02}, \cidref{PLOC.04}, \cidx{POL.08}, \cidx{PSR.02}, \cidx{POL.10}, \cidx{PSR.04}}
+\lean{polyBilin\_\allowbreak{}lsmul\_\allowbreak{}left, polyBilin\_\allowbreak{}lsmul\_\allowbreak{}right, powBilin\_\allowbreak{}lsmul\_\allowbreak{}left, powBilin\_\allowbreak{}lsmul\_\allowbreak{}right, polyCompat, powCompat}
+\status{proved.}
+\end{lemma}
+
+\begin{lemma}[\cid{PLOC.05}; identities for homogeneous fractions]\label{lem:homog}
+For $\mathrm{Loc}\,S$ as in Theorem~\ref{thm:localg} with $S$ preserving the family $(\A^\gamma)$: if
+$\A^\gamma\sq\A^{\gamma'}\subseteq\A^{\gamma+\gamma'}$, the same holds for the fractions; if $a\sq b=c(\gamma,\gamma')\,b\sq a$
+(resp.\ $-c(\gamma,\gamma')\,b\sq a$, resp.\ the Jacobi identity with coefficients $c$) for homogeneous elements, the same
+holds for homogeneous fractions.
+\src{\cite[point 3)]{NL1}; for alternative (I).}
+\uses{\cidref{PLOC.02}, \cidref{PLOC.04}, \cidx{POL.08}, \cidx{PSR.02}}
+\lean{locAlg\_\allowbreak{}mul\_\allowbreak{}mem\_\allowbreak{}of, locAlg\_\allowbreak{}comm\_\allowbreak{}of, locAlg\_\allowbreak{}anticomm\_\allowbreak{}of, locAlg\_\allowbreak{}jacobi\_\allowbreak{}of}
+\status{proved.}
+\end{lemma}
+
+\begin{theorem}[\cid{PLOC.05}; $\A{[}\vx{]}_{r}$]\label{thm:apoly}
+For a $\Gamma$-graded algebra $\A$, $\A[\vx]_{r(\vx)}:=\mathrm{Loc}(r\cdot)$ with $(a/r^n)\sq(b/r^{n'})=(a\sq b)/r^{n+n'}$ is an
+algebra of the same type: associative, with unit $e/r^0$, $\Gamma$-graded, graded commutative, graded anticommutative,
+$\Gamma$-graded Lie, whenever $\A$ is.
+\src{\cite[point 3), \bg{,,Ако $\A$ е $\Gamma$-градуирана алгебра, то $\A[\vx]_{r(\vx)}$ и $\A\ps{\vx}_{r(\vx)}$ са също такива, като типа се запазва.``}]{NL1}.}
+\uses{\cidref{PLOC.02}, \cidref{PLOC.04}, \cidx{POL.08}, \cidx{PSR.02}}
+\lean{polyAlgX\_\allowbreak{}compat, aPolyLocAlg, aPolyLoc\_\allowbreak{}isAssoc, aPolyLoc\_\allowbreak{}isUnitElem, aPolyLoc\_\allowbreak{}isGradedAlg, aPolyLoc\_\allowbreak{}isGradedCommAlg, aPolyLoc\_\allowbreak{}isGradedAnticommAlg, aPolyLoc\_\allowbreak{}isGradedLieAlg}
+\status{definition; proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{PLOC.05}; $\A\ps{\vx}_{r}$ in the three alternatives]\label{thm:apow}
+$\A\ps{\vx}_{r(\vx)}:=\mathrm{Loc}(r\cdot)$ with the induced product is associative and has the unit $e/r^0$ when $\A$ has
+these properties. (I) Products of homogeneous fractions are homogeneous of the sum of the degrees, and graded
+(anti)commutativity, the Jacobi identity and graded antisymmetry hold for homogeneous fractions. (III) With finitely many
+$\A^\gamma\ne0$, $\A\ps{\vx}_{r}$ is graded of the same type. (II) The fractions of graded series
+$\A\ps{\vx}_{\mathrm{gr},r}$ form an algebra of the same type (graded; associative, unital, graded (anti)commutative, Lie).
+\src{\cite[point 3)]{NL1}.}
+\uses{\cidref{PLOC.02}, \cidref{PLOC.04}, \cidx{POL.08}, \cidx{PSR.02}}
+\lean{powAlgX\_\allowbreak{}compat, aPowLocAlg, aPowLoc\_\allowbreak{}isAssoc, aPowLoc\_\allowbreak{}isUnitElem, aPowLoc\_\allowbreak{}mul\_\allowbreak{}mem, aPowLoc\_\allowbreak{}comm, aPowLoc\_\allowbreak{}anticomm, aPowLoc\_\allowbreak{}jacobi, aPowLoc\_\allowbreak{}antisymm, aPowLoc\_\allowbreak{}isGradedAlg\_\allowbreak{}of\_\allowbreak{}finite, aPowLoc\_\allowbreak{}isGradedCommAlg\_\allowbreak{}of\_\allowbreak{}finite, aPowLoc\_\allowbreak{}isGradedAnticommAlg\_\allowbreak{}of\_\allowbreak{}finite, aPowLoc\_\allowbreak{}isGradedLieAlg\_\allowbreak{}of\_\allowbreak{}finite}
+\lean{powGrAlgX\_\allowbreak{}compat, aPowGrLocAlg, mulPSgr\_\allowbreak{}preserves, aPowGrLoc\_\allowbreak{}isGradedAlg, aPowGrLoc\_\allowbreak{}isAssoc, aPowGrLoc\_\allowbreak{}isUnitElem, aPowGrLoc\_\allowbreak{}isGradedCommAlg, aPowGrLoc\_\allowbreak{}isGradedAnticommAlg, aPowGrLoc\_\allowbreak{}isGradedLieAlg}
+\status{definitions; proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{PLOC.06}; the actions]\label{thm:mods}
+If $\A$ acts on $V$ $\Gamma$-gradedly, then $(a/r^n)\cdot(v/r^{n'}):=(a\cdot v)/r^{n+n'}$ defines actions of $\A[\vx]_{r}$ on
+$V[\vx]_{r}$ (a graded module) and of $\A\ps{\vx}_{r}$ on $V\ps{\vx}_{r}$: (I) homogeneous fractions act with addition of
+degrees; (III) graded module for finitely many nonzero components; (II) $\A\ps{\vx}_{\mathrm{gr},r}$ acts on
+$V\ps{\vx}_{\mathrm{gr},r}$ as a graded module.
+\src{\cite[point 4), \bg{,,Ако $\A$ действа върху $V$ $\Gamma$-градуирано, то $\A[\vx]_{r(\vx)}$ и $\A\ps{\vx}_{r(\vx)}$ действат така, съответно върху $V[\vx]_{r(\vx)}$ и $V\ps{\vx}_{r(\vx)}$``}]{NL1}.}
+\uses{\cidref{PLOC.05}, \cidx{POL.10}, \cidx{PSR.04}}
+\lean{polyModule\_\allowbreak{}compat, powModule\_\allowbreak{}compat, vPolyLocModule, vPowLocModule, vPolyLocModule\_\allowbreak{}isGraded, vPowLocModule\_\allowbreak{}act\_\allowbreak{}mem, vPowLocModule\_\allowbreak{}isGraded\_\allowbreak{}of\_\allowbreak{}finite, powGrModule\_\allowbreak{}compat, vPowGrLocModule, vPowGrLocModule\_\allowbreak{}isGraded}
+\status{definitions; proved.}
+\end{theorem}
+
+%======================================================================
+\section{The formal derivatives on fractions}
+
+\begin{definition}[\cid{PLOC.07}; derivations on $\mathrm{Loc}\,T$]\label{def:locder}
+A linear family $F_n\colon M\to X$ with $F_{n+1}(Tm)=F_n(m)$ descends to a linear map on $\mathrm{Loc}\,T$. For linear
+$T,D,E$ with $D\circ T=E+T\circ D$ and $E\circ T=T\circ E$,
+\[D(m/T^n):=\bigl(TDm-n\,Em\bigr)/T^{n+1}\]
+is a well defined linear map that extends $D$. If two such $D_j,D_k$ (with $E_j,E_k$) commute, $E_jE_k=E_kE_j$ and
+$D_jE_k=F+E_kD_j$, $D_kE_j=F+E_jD_k$ for a common $F$, then $D_jD_k=D_kD_j$ on $\mathrm{Loc}\,T$. If $T,D,E$ preserve a
+family of subspaces, so does $D$ on fractions. If $D$ is a derivation of a compatible bilinear $f$ and $E$ is compatible
+with $f$, the Leibniz rule holds on fractions; for an algebra this gives a graded derivation of degree $0$.
+\src{\cite[point 5)]{NL1}; the general form.}
+\uses{\cidref{PLOC.04}, \cidref{PLOC.05}, \cidref{PLOC.06}, \cidx{PSR.10}, \cidx{PSR.11}, \cidx{DIF.07}}
+\lean{liftL, liftL\_\allowbreak{}mk, LeibData, locDer, locDer\_\allowbreak{}mk, locDer\_\allowbreak{}ofM, locDer\_\allowbreak{}comm, locDer\_\allowbreak{}mem, locDer\_\allowbreak{}locBilin, locDer\_\allowbreak{}mem\_\allowbreak{}derDeg}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{theorem}[\cid{PLOC.07}; $\pd_{x_j}$ on $V{[}\vx{]}_{r}$]\label{thm:polyder}
+$\pd_{x_j}(p/r^n):=\bigl(r\,\pd_{x_j}p-n\,(\pd_{x_j}r)\,p\bigr)/r^{n+1}$ is well defined on $V[\vx]_{r}$, extends $\pd_{x_j}$
+from $V[\vx]$, preserves the degree, and $\pd_{x_j}\pd_{x_k}=\pd_{x_k}\pd_{x_j}$; on $\A[\vx]_{r}$ it is a graded derivation of
+degree $0$, and $\pd_{x_j}(a\cdot v)=\pd_{x_j}a\cdot v+a\cdot\pd_{x_j}v$ for the action.
+\src{\cite[point 5), \bg{,,Да се дефинират навсякъде формалните диференцирания $\pd_{x_j}$``}]{NL1}.}
+\uses{\cidref{PLOC.04}, \cidref{PLOC.05}, \cidref{PLOC.06}, \cidx{PSR.10}, \cidx{PSR.11}, \cidx{DIF.07}}
+\lean{polyDer\_\allowbreak{}mulPV, mulPV\_\allowbreak{}comm, polyLeib, vPolyDer, vPolyDer\_\allowbreak{}mk, vPolyDer\_\allowbreak{}ofM, vPolyDer\_\allowbreak{}comm, vPolyDer\_\allowbreak{}mem, aPolyDer\_\allowbreak{}mem\_\allowbreak{}derDeg, vPolyDer\_\allowbreak{}act}
+\status{definition; proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{PLOC.07}; $\pd_{x_j}$ on $V\ps{\vx}_{r}$]\label{thm:powder}
+The same formula defines $\pd_{x_j}$ on $V\ps{\vx}_{r}$ with the same properties: extension of $\pd_{x_j}$ from $V\ps{\vx}$,
+commutation, (I)/(III) preservation of $V\ps{\vx}_{r}^\gamma$ and graded derivation of degree $0$ on $\A\ps{\vx}_{r}$ with
+respect to the subspaces $\A\ps{\vx}_{r}^\gamma$, the Leibniz rule for the action; (II) the same on the graded fractions
+$V\ps{\vx}_{\mathrm{gr},r}$, $\A\ps{\vx}_{\mathrm{gr},r}$.
+\src{\cite[point 5)]{NL1}.}
+\uses{\cidref{PLOC.04}, \cidref{PLOC.05}, \cidref{PLOC.06}, \cidx{PSR.10}, \cidx{PSR.11}, \cidx{DIF.07}}
+\lean{powDer\_\allowbreak{}mulPS, mulPS\_\allowbreak{}comm, powLeib, vPowDer, vPowDer\_\allowbreak{}mk, vPowDer\_\allowbreak{}ofM, vPowDer\_\allowbreak{}comm, vPowDer\_\allowbreak{}mem, aPowDer\_\allowbreak{}mem\_\allowbreak{}derDeg, vPowDer\_\allowbreak{}act}
+\lean{powGrLeib, vPowGrDer, powGrDer\_\allowbreak{}preserves, vPowGrDer\_\allowbreak{}ofM, vPowGrDer\_\allowbreak{}comm, vPowGrDer\_\allowbreak{}mem, aPowGrDer\_\allowbreak{}mem\_\allowbreak{}derDeg, vPowGrDer\_\allowbreak{}act}
+\status{definitions; proved.}
+\end{theorem}
+
+%======================================================================
+\section{\texorpdfstring{The exponential $e^{\vy\cdot\pd_{\vx}}$: alternative (E1)}{The exponential, alternative E1}}
+
+\begin{definition}[\cid{PLOC.08}; multi-index notions]\label{def:multi}
+$|\beta|$, $\beta!$; $|\beta+\gamma|=|\beta|+|\gamma|$, $|e_j|=1$, $|\beta|=0\iff\beta=0$, $\beta_j\le|\beta|$; for
+$\beta_j\ge1$: $|\beta-e_j|+1=|\beta|$ and $\beta!=\beta_j\,(\beta-e_j)!$; induction over multi-indices by $0$ and
+$\beta\mapsto\beta+e_j$; $\{\beta\mid|\beta|\le d\}$ is finite.
+\src{\cite[point 6)]{NL1}; tools.}
+\uses{\cidref{PLOC.07}, \cidx{PSR.01}, \cidx{PSR.02}}
+\lean{mdeg, mfact, mdeg\_\allowbreak{}add, mdeg\_\allowbreak{}single, mdeg\_\allowbreak{}zero, mdeg\_\allowbreak{}eq\_\allowbreak{}zero, le\_\allowbreak{}mdeg, mdeg\_\allowbreak{}sub\_\allowbreak{}single, mfact\_\allowbreak{}pos, mfact\_\allowbreak{}zero, mfact\_\allowbreak{}eq, mi\_\allowbreak{}induction, finite\_\allowbreak{}mdeg\_\allowbreak{}le}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{definition}[\cid{PLOC.08}; $D^\beta$]\label{def:derpow}
+For pairwise commuting linear $D_1,\dots,D_N$, $D^\beta:=D_1^{\beta_1}\cdots D_N^{\beta_N}$; $D^0=1$, $D^{\beta+e_j}=D_jD^\beta$;
+an intertwiner $\varphi\circ D_j=D'_j\circ\varphi$ intertwines $D^\beta$ and $D'^\beta$; $D^\beta$ preserves every subspace
+preserved by all $D_j$.
+\src{\cite[point 6), \bg{,,$\vy\cdot\pd_{\vx}:=y_1\pd_{x_1}+\dots+y_N\pd_{x_N}$``}]{NL1}.}
+\uses{\cidref{PLOC.07}, \cidx{PSR.01}, \cidx{PSR.02}}
+\lean{derPow\_\allowbreak{}comm\_\allowbreak{}aux, derPow, derPow\_\allowbreak{}zero, derPow\_\allowbreak{}add\_\allowbreak{}single, derPow\_\allowbreak{}add\_\allowbreak{}single\_\allowbreak{}apply, derPow\_\allowbreak{}comp, derPow\_\allowbreak{}mem}
+\status{definition; proved.}
+\end{definition}
+
+\begin{definition}[\cid{PLOC.08}; $\vy\cdot\pd_{\vx}$ on $X\ps{\vy}$]\label{def:yop}
+On series in $\vy$ with coefficients in $X$: $D$ applied to each coefficient; multiplication by $y_j$,
+$(y_jF)_\beta=F_{\beta-e_j}$ if $\beta_j\ge1$ and $0$ otherwise; $\vy\cdot\pd_{\vx}:=\sum_jy_j\,D_j$. Multiplication by $y_j$
+commutes with every induced product, $\vy\cdot\pd_{\vx}$ is a derivation of it when the $D_j$ are, and
+$(\vy\cdot\pd)^k\hat f(F,G)=\sum_{i+l=k}\binom ki\hat f((\vy\cdot\pd)^iF,(\vy\cdot\pd)^lG)$. Constant series $x$ (coefficient
+$x$ at $\vy^0$) satisfy $\hat f(x,x')=f(x,x')$.
+\src{\cite[point 6), \bg{,,Да се дефинира $\vy\cdot\pd_{\vx}:=y_1\pd_{x_1}+\dots+y_N\pd_{x_N}$``}]{NL1}.}
+\uses{\cidref{PLOC.07}, \cidx{PSR.01}, \cidx{PSR.02}}
+\lean{coefMap, coefMap\_\allowbreak{}apply, yMul, yMul\_\allowbreak{}apply, yMul\_\allowbreak{}coefMap, yMul\_\allowbreak{}compat, coefMap\_\allowbreak{}leib, yOp, yOp\_\allowbreak{}apply, yOp\_\allowbreak{}leib, yOp\_\allowbreak{}iterate\_\allowbreak{}leib, cst, cst\_\allowbreak{}apply, cst\_\allowbreak{}bilin}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{theorem}[\cid{PLOC.08}; $\sum_k(\vy\cdot\pd)^k/k!=\sum_\beta\vy^\beta\pd^\beta/\beta!$]\label{thm:expdiv}
+In every characteristic, $\beta!\,[(\vy\cdot\pd)^kx]_\beta=k!\,D^\beta x$ if $|\beta|=k$ and $0$ otherwise. In
+$\mathrm{char}\,\K=0$: put $e^{\vy\cdot\pd}x:=\sum_\beta\vy^\beta D^\beta x/\beta!$; then at $\vy^\beta$ only $k=|\beta|$
+contributes to $\sum_k(\vy\cdot\pd)^kx/k!$, and $[e^{\vy\cdot\pd}x]_\beta=\sum_{k\le|\beta|}[(\vy\cdot\pd)^kx]_\beta/k!$. The
+coefficients stay in every subspace preserved by the $D_j$, and intertwiners pass through.
+\src{\cite[point 6), \bg{,,$e^{\vy\cdot\pd_{\vx}}\colon V\ps{\vx}_{r(\vx)}\longrightarrow(V\ps{\vx}_{r(\vx)})\ps{\vy}=:V\ps{\vx}_{r(\vx)}\ps{\vy}$``}]{NL1}; alternative (E1).}
+\uses{\cidref{PLOC.07}, \cidx{PSR.01}, \cidx{PSR.02}}
+\lean{yOp\_\allowbreak{}iterate\_\allowbreak{}cst, yOp\_\allowbreak{}iterate\_\allowbreak{}cst\_\allowbreak{}eq\_\allowbreak{}zero, yOp\_\allowbreak{}iterate\_\allowbreak{}cst\_\allowbreak{}self, expDiv, expDiv\_\allowbreak{}apply, expDiv\_\allowbreak{}eq\_\allowbreak{}sum, expDiv\_\allowbreak{}eq\_\allowbreak{}single, expDiv\_\allowbreak{}mem, expDiv\_\allowbreak{}comp}
+\status{definition; proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{PLOC.08}; multiplicativity]\label{thm:expleib}
+($\mathrm{char}\,\K=0$.) If the $D_j$ are derivations of a bilinear $f$, then
+$e^{\vy\cdot\pd}f(u,w)=\hat f(e^{\vy\cdot\pd}u,e^{\vy\cdot\pd}w)$.
+\src{\cite[point 6)]{NL1}; alternative (E1).}
+\uses{\cidref{PLOC.07}, \cidx{PSR.01}, \cidx{PSR.02}}
+\lean{expDiv\_\allowbreak{}leib}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{PLOC.08}; (E1) on $V\ps{\vx}_{r}$, $V\ps{\vx}$ and $V{[}\vx{]}$]\label{thm:e1}
+($\mathrm{char}\,\K=0$.) With $D_j=\pd_{x_j}$ on fractions, $e^{\vy\cdot\pd_{\vx}}\colon V\ps{\vx}_{r}\to V\ps{\vx}_{r}\ps{\vy}$;
+it maps $P/1$ to the series of $(e^{\vy\cdot\pd_{\vx}}P)_\beta/1$, i.e.\ $V\ps{\vx}$ into $V\ps{\vx}\ps{\vy}$.
+\src{\cite[point 6), \bg{,,което изобразява $V\ps{\vx}$ в $V\ps{\vx}\ps{\vy}$ и $V[\vx]$ в $V[\vx][\vy]$``}]{NL1}; alternative (E1).}
+\uses{\cidref{PLOC.07}, \cidx{PSR.01}, \cidx{PSR.02}}
+\lean{vPowDer\_\allowbreak{}commute, powDer\_\allowbreak{}commute, polyDer\_\allowbreak{}commute, expE1, expE1Ser, expE1PolyFun, expE1\_\allowbreak{}ofM, expE1Ser\_\allowbreak{}ofPoly}
+\status{definitions; proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{PLOC.08}; $V{[}\vx{]}$ into $V{[}\vx{]}{[}\vy{]}$]\label{thm:e1poly}
+If all monomials of $p\in V[\vx]$ have degree $\le d$, then those of $\pd_{x_j}p$ have degree $\le d-1$, and
+$\pd^\beta p=0$ for $|\beta|>d$. Hence $e^{\vy\cdot\pd_{\vx}}p$ has finitely many nonzero coefficients and is an element of
+$V[\vx][\vy]$, compatible with $V[\vx]\subseteq V\ps{\vx}\subseteq V\ps{\vx}_{r}$.
+\src{\cite[point 6)]{NL1}; alternative (E1).}
+\uses{\cidref{PLOC.07}, \cidx{PSR.01}, \cidx{PSR.02}}
+\lean{DegLE, degLE\_\allowbreak{}sup, polyDer\_\allowbreak{}degLE, polyDer\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}degLE, derPow\_\allowbreak{}polyDer\_\allowbreak{}eq\_\allowbreak{}zero, expE1PolyFun\_\allowbreak{}finite, expE1Poly, expE1Poly\_\allowbreak{}apply, expE1\_\allowbreak{}ofPoly}
+\status{definitions; proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{PLOC.08}; degree; algebra and module morphism]\label{thm:e1mult}
+($\mathrm{char}\,\K=0$.) (I) The coefficients of $e^{\vy\cdot\pd_{\vx}}X$ lie in $V\ps{\vx}_{r}^\gamma$ if $X$ does.
+$e^{\vy\cdot\pd_{\vx}}(a\sq b)=e^{\vy\cdot\pd_{\vx}}a\sq e^{\vy\cdot\pd_{\vx}}b$ in $\A\ps{\vx}_{r}\ps{\vy}$ and
+$e^{\vy\cdot\pd_{\vx}}(a\cdot X)=e^{\vy\cdot\pd_{\vx}}a\cdot e^{\vy\cdot\pd_{\vx}}X$; (II) the same on the graded fractions.
+\src{\cite[point 6)]{NL1}; alternative (E1).}
+\uses{\cidref{PLOC.07}, \cidx{PSR.01}, \cidx{PSR.02}}
+\lean{expE1\_\allowbreak{}mem, vPowDer\_\allowbreak{}mul, expE1\_\allowbreak{}mul, expE1\_\allowbreak{}act}
+\lean{vPowGrDer\_\allowbreak{}commute, powGrDer\_\allowbreak{}commute, expE1Gr, expE1SerGr, expE1Gr\_\allowbreak{}ofM, expE1Gr\_\allowbreak{}mem, vPowGrDer\_\allowbreak{}mul, expE1Gr\_\allowbreak{}mul, expE1Gr\_\allowbreak{}act}
+\status{definitions; proved.}
+\end{theorem}
+
+%======================================================================
+\section{\texorpdfstring{Hasse derivatives: alternative (E2)}{Hasse derivatives, alternative E2}}
+
+\begin{definition}[\cid{PLOC.09}; multi-index binomial coefficients]\label{def:mchoose}
+$\binom\alpha\beta=0$ unless $\beta\le\alpha$; $\binom\alpha0=1$;
+$\sum_{\gamma+\delta=\beta}\binom a\gamma\binom b\delta=\binom{a+b}\beta$ (Vandermonde);
+$\binom{a+b}b\,a!\,b!=(a+b)!$. The action of $\K$ on $V$ is a module over the algebra $\K$.
+\src{\cite[point 6)]{NL1}; alternative (E2).}
+\uses{\cidref{PLOC.08}, \cidx{PSR.02}}
+\lean{scalarModule, mchoose, mchoose\_\allowbreak{}eq\_\allowbreak{}zero, le\_\allowbreak{}of\_\allowbreak{}mchoose\_\allowbreak{}ne\_\allowbreak{}zero, mchoose\_\allowbreak{}zero\_\allowbreak{}right, mchoose\_\allowbreak{}vandermonde, mchoose\_\allowbreak{}mul\_\allowbreak{}mfact}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{definition}[\cid{PLOC.09}; Hasse derivatives; the Taylor series $\tau$]\label{def:taylor}
+$(\pd^{(\beta)}P)_\alpha:=\binom{\alpha+\beta}\beta P_{\alpha+\beta}$, i.e.\ $\pd^{(\beta)}\vx^\alpha=\binom\alpha\beta\vx^{\alpha-\beta}$, and
+$\tau(P):=\sum_\beta\vy^\beta\pd^{(\beta)}P\in V\ps{\vx}\ps{\vy}$; $\tau(P)_0=P$. Leibniz:
+$\pd^{(\beta)}\hat f(P,Q)=\sum_{\gamma+\delta=\beta}\hat f(\pd^{(\gamma)}P,\pd^{(\delta)}Q)$, i.e.\
+$\tau(\hat f(P,Q))=\hat{\hat f}(\tau P,\tau Q)$.
+\src{\cite[point 6)]{NL1}; alternative (E2).}
+\uses{\cidref{PLOC.08}, \cidx{PSR.02}}
+\lean{taylor, taylor\_\allowbreak{}apply, taylor\_\allowbreak{}zero, taylor\_\allowbreak{}powBilin}
+\status{definition; proved.}
+\end{definition}
+
+\begin{proposition}[\cid{PLOC.09}; $\tau(V{[}\vx{]})\subseteq V{[}\vx{]}{[}\vy{]}$]\label{prop:taylorpoly}
+For $p\in V[\vx]$ each $\pd^{(\beta)}p$ is a polynomial, and only finitely many are nonzero; this defines
+$\tau\colon V[\vx]\to V[\vx][\vy]$ compatible with $V[\vx]\subseteq V\ps{\vx}$.
+\src{\cite[point 6)]{NL1}; alternative (E2).}
+\uses{\cidref{PLOC.08}, \cidx{PSR.02}}
+\lean{hasseFun\_\allowbreak{}finite, hasseP, hasseP\_\allowbreak{}apply, hasseP\_\allowbreak{}finite, taylorPoly, taylorPoly\_\allowbreak{}apply, taylor\_\allowbreak{}ofPoly}
+\status{definitions; proved.}
+\end{proposition}
+
+\begin{theorem}[\cid{PLOC.09}; (E1) $=$ (E2) on $V\ps{\vx}$]\label{thm:e1taylor}
+$\alpha!\,(\pd^\beta P)_\alpha=(\alpha+\beta)!\,P_{\alpha+\beta}$; hence for $\mathrm{char}\,\K=0$, $\pd^\beta/\beta!=\pd^{(\beta)}$
+and $e^{\vy\cdot\pd_{\vx}}=\tau$ on $V\ps{\vx}$.
+\src{\cite[point 6)]{NL1}; alternatives (E1), (E2) by the author's rule.}
+\uses{\cidref{PLOC.08}, \cidx{PSR.02}}
+\lean{derPow\_\allowbreak{}powDer\_\allowbreak{}apply, expE1Ser\_\allowbreak{}eq\_\allowbreak{}taylor}
+\status{proved.}
+\end{theorem}
+
+\begin{proposition}[\cid{PLOC.10}; left inverse of a series]\label{prop:inverse}
+Let $(A,\sq)$ be associative with unit $e$. For $U\in A\ps{\vy}$ with $U_0=0$, $(U^k)_\beta=0$ for $|\beta|<k$, and
+$G_U:=\sum_kU^k$ (a finite sum at each $\vy^\beta$) satisfies $G_U\sq(1-U)=1$. If $c\sq T_0=e$, then
+$G:=G_U\sq c$ with $U:=1-c\sq T$ satisfies $G\sq T=1$.
+\src{\cite[point 6)]{NL1}; a tool for (E2) and for the expansions.}
+\uses{\cidx{PSR.02}, \cidx{ALG.04}}
+\lean{powAlgX\_\allowbreak{}mul\_\allowbreak{}apply, powAlgX\_\allowbreak{}mul\_\allowbreak{}apply\_\allowbreak{}zero, spow, spow\_\allowbreak{}eq\_\allowbreak{}zero, geomS, geomS\_\allowbreak{}mul, sinv, sinv\_\allowbreak{}mul, cst\_\allowbreak{}eq\_\allowbreak{}ofPoly}
+\status{definitions; proved.}
+\end{proposition}
+
+%======================================================================
+\section{\texorpdfstring{$e^{\vy\cdot\pd_{\vx}}$ on fractions: alternative (E2)}{The exponential on fractions, alternative E2}}
+
+\begin{proposition}[\cid{PLOC.11}; $\tau(r)$ and its inverse]\label{prop:rTaylor}
+$\K\ps{\vx}_{r}$ is commutative, associative, with unit $1/1$. $\tau(r)\in\K\ps{\vx}_{r}\ps{\vy}$ has constant term $r/1$,
+$(1/r)(r/1)=1$, and the left inverse $G:=\tau(r)^{-1}$ of $\tau(r)$ (Proposition~\ref{prop:inverse}) satisfies $G\tau(r)=\tau(r)G=1$.
+\src{\cite[point 6)]{NL1}; alternative (E2).}
+\uses{\cidref{PLOC.04}, \cidref{PLOC.09}, \cidref{PLOC.10}}
+\lean{powAlgX\_\allowbreak{}isComm, coefLin, coefLin\_\allowbreak{}apply, coefMap\_\allowbreak{}eq\_\allowbreak{}coefLin, fieldAlg\_\allowbreak{}toBilin, mulPS\_\allowbreak{}K, kPow\_\allowbreak{}isAssoc, kPow\_\allowbreak{}isUnitElem, kPow\_\allowbreak{}isComm, rTaylor, rInv, rInv\_\allowbreak{}mul, rTaylorInv, rTaylorInv\_\allowbreak{}mul, mul\_\allowbreak{}rTaylorInv}
+\status{definitions; proved.}
+\end{proposition}
+
+\begin{theorem}[\cid{PLOC.11}; the general construction]\label{thm:expgen}
+Let $Y$ be a $\K\ps{\vx}$-module with $T_Y=r\cdot$, compatible with $r$, and $\tau_Y\colon Y\to Y\ps{\vy}$ linear with
+$\tau_Y(F\cdot y)=\tau(F)\cdot\tau_Y(y)$. Then $\K\ps{\vx}_{r}$ acts on $\mathrm{Loc}\,T_Y$ and
+\[e^{\vy\cdot\pd}(y/T_Y^n):=G^n\cdot\tau_Y(y)\]
+is well defined and linear; $e^{\vy\cdot\pd}(y/1)=\tau_Y(y)$; $e^{\vy\cdot\pd}(F\cdot X)=\tau(F)\cdot e^{\vy\cdot\pd}X$ for
+$F\in\K\ps{\vx}$; and every $\Phi$ with $\Phi(y/1)=\tau_Y(y)$ and $\Phi(r\cdot X)=\tau(r)\cdot\Phi(X)$ equals $e^{\vy\cdot\pd}$.
+\src{\cite[point 6)]{NL1}; alternative (E2).}
+\uses{\cidref{PLOC.04}, \cidref{PLOC.09}, \cidref{PLOC.10}}
+\lean{locAct, serAct, coefLin\_\allowbreak{}powBilin, serAct\_\allowbreak{}comm, serAct\_\allowbreak{}inv, serAct\_\allowbreak{}inv', coefLin\_\allowbreak{}taylor\_\allowbreak{}T, e2Fam, e2Fam\_\allowbreak{}T, expGen, expGen\_\allowbreak{}mk, expGen\_\allowbreak{}ofM, locAct\_\allowbreak{}ofM\_\allowbreak{}mk, expGen\_\allowbreak{}act\_\allowbreak{}ofM, expGen\_\allowbreak{}unique}
+\status{definitions; proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{PLOC.11}; (E2) on $V\ps{\vx}_{r}$]\label{thm:e2}
+For $Y=V\ps{\vx}$, $\tau_Y=\tau$: $e^{\vy\cdot\pd_{\vx}}\colon V\ps{\vx}_{r}\to V\ps{\vx}_{r}\ps{\vy}$ in every characteristic; its
+coefficients are the Hasse derivatives $\pd^{(\beta)}X$ on fractions; $e^{\vy\cdot\pd_{\vx}}(P/1)=\tau(P)$, so $V\ps{\vx}$ goes into
+$V\ps{\vx}\ps{\vy}$ and $V[\vx]$ into $V[\vx][\vy]$; Leibniz $e^{\vy\cdot\pd_{\vx}}(F\cdot X)=\tau(F)\cdot e^{\vy\cdot\pd_{\vx}}X$.
+\src{\cite[point 6)]{NL1}; alternative (E2).}
+\uses{\cidref{PLOC.04}, \cidref{PLOC.09}, \cidref{PLOC.10}}
+\lean{mulPS\_\allowbreak{}eq\_\allowbreak{}act, taylor\_\allowbreak{}act, expE2, hasseLoc, expE2\_\allowbreak{}ofM, expE2\_\allowbreak{}ofPoly, expE2\_\allowbreak{}act\_\allowbreak{}ofM}
+\status{definitions; proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{PLOC.11}; (E1) $=$ (E2)]\label{thm:e1e2}
+For $\mathrm{char}\,\K=0$ the two exponentials on $V\ps{\vx}_{r}$ coincide, and $\pd^{(\beta)}=\pd^\beta/\beta!$ on fractions.
+\src{\cite[point 6)]{NL1}; alternatives (E1), (E2) by the author's rule.}
+\uses{\cidref{PLOC.04}, \cidref{PLOC.09}, \cidref{PLOC.10}}
+\lean{expE1\_\allowbreak{}eq\_\allowbreak{}expE2, hasseLoc\_\allowbreak{}eq}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{PLOC.11}; (II): the graded fractions]\label{thm:e2gr}
+$\K\ps{\vx}$ acts on $V\ps{\vx}_{\mathrm{gr}}$ and $\tau$ preserves it; (E2) on $V\ps{\vx}_{\mathrm{gr},r}$ extends $\tau$, and for
+$\mathrm{char}\,\K=0$ it coincides with (E1) on $V\ps{\vx}_{\mathrm{gr},r}$.
+\src{\cite[point 6)]{NL1}; alternatives (II), (E1), (E2).}
+\uses{\cidref{PLOC.04}, \cidref{PLOC.09}, \cidref{PLOC.10}}
+\lean{lsmul\_\allowbreak{}mem\_\allowbreak{}powDeg, lsmul\_\allowbreak{}mem\_\allowbreak{}powGr, taylor\_\allowbreak{}mem\_\allowbreak{}powGr, scalarGr, scalarGr\_\allowbreak{}compat, taylorGr, taylorGr\_\allowbreak{}act, mulPSgr\_\allowbreak{}eq\_\allowbreak{}act, expE2Gr, expE2Gr\_\allowbreak{}ofM, vPowGrDer\_\allowbreak{}scalar, expE1SerGr\_\allowbreak{}eq, expE1Gr\_\allowbreak{}eq\_\allowbreak{}expE2Gr}
+\status{definitions; proved.}
+\end{theorem}
+
+%======================================================================
+\section{Two sets of variables}
+
+\begin{definition}[\cid{PLOC.12}; splitting the multi-indices]\label{def:idx}
+For $\vx=(x_1,\dots,x_M)$ and $\vy=(y_1,\dots,y_L)$, the multi-indices of $(\vx,\vy)$ are the pairs $(\alpha,\beta)$:
+$\N^M\times\N^L\cong\N^{M+L}$ additively, with $(e_j,0)=e_j$, $(0,e_j)=e_{M+j}$; the antidiagonal of $(\alpha,\beta)$ is the
+product of the antidiagonals of $\alpha$ and $\beta$.
+\src{\cite[point 7), \bg{,,да се опишат експлицитно изоморфизмите``}]{NL1}.}
+\uses{\cidx{POL.03}, \cidx{PSR.01}, \cidx{PSR.02}}
+\lean{joinIdx, join, join\_\allowbreak{}castAdd, join\_\allowbreak{}natAdd, join\_\allowbreak{}add, join\_\allowbreak{}zero, join\_\allowbreak{}injective, join\_\allowbreak{}split, split\_\allowbreak{}join, join\_\allowbreak{}single\_\allowbreak{}left, join\_\allowbreak{}single\_\allowbreak{}right, sum\_\allowbreak{}antidiagonal\_\allowbreak{}join, join\_\allowbreak{}left\_\allowbreak{}injective, join\_\allowbreak{}right\_\allowbreak{}injective}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{theorem}[\cid{PLOC.12}; $V\ps{\vx,\vy}\cong V\ps{\vx}\ps{\vy}$]\label{thm:ser}
+$\sum_{\alpha,\beta}v_{\alpha\beta}\vx^\alpha\vy^\beta\mapsto\sum_\beta\bigl(\sum_\alpha v_{\alpha\beta}\vx^\alpha\bigr)\vy^\beta$ is a linear
+isomorphism, and it carries every induced product: $\hat f(P,Q)\mapsto\hat{\hat f}(P,Q)$.
+\src{\cite[point 7), \bg{,,Да се докаже, че $V[\vx][\vy]\cong V[\vx,\vy]$, $V\ps{\vx}\ps{\vy}\cong V\ps{\vx,\vy}$; да се опишат експлицитно изоморфизмите и да се ползват за отъждествяване.``}]{NL1}.}
+\uses{\cidx{POL.03}, \cidx{PSR.01}, \cidx{PSR.02}}
+\lean{serSplit, serSplit\_\allowbreak{}apply, serSplit\_\allowbreak{}symm\_\allowbreak{}apply, serSplit\_\allowbreak{}powBilin}
+\status{definition; proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{PLOC.12}; $V{[}\vx,\vy{]}\cong V{[}\vx{]}{[}\vy{]}$]\label{thm:poly}
+The same formula is a linear isomorphism of the polynomials, compatible with $V[\cdot]\subseteq V\ps{\cdot}$; for
+$M=L=N$ these are the isomorphisms of point~7).
+\src{\cite[point 7)]{NL1}.}
+\uses{\cidx{POL.03}, \cidx{PSR.01}, \cidx{PSR.02}}
+\lean{swapIdx, polySplit, polySplit\_\allowbreak{}apply, polySplit\_\allowbreak{}symm\_\allowbreak{}apply, serSplit\_\allowbreak{}ofPoly, serXY, polyXY}
+\status{definitions; proved.}
+\end{theorem}
+
+\begin{proposition}[\cid{PLOC.13}; $r(\vx)$, $s(\vy)$ in $\K{[}\vx,\vy{]}$]\label{prop:emb}
+For $r\in\K[\vx]$, $s\in\K[\vy]$, $r(\vx)$ and $s(\vy)$ are the polynomials in $(\vx,\vy)$ with coefficients
+$r_\alpha$ at $(\alpha,0)$, resp.\ $s_\beta$ at $(0,\beta)$; as series in $\vy$, $r(\vx)$ is the constant $r$, $s(\vy)$ has the
+coefficients $s_\beta\cdot1$, and $r(\vx)s(\vy)=\sum_\beta s_\beta\,r(\vx)\,\vy^\beta$.
+\src{\cite[point 7), \bg{,,$V\ps{\vx,\vy}_{r(\vx)r(\vy)}$``}]{NL1}.}
+\uses{\cidref{PLOC.04}, \cidref{PLOC.12}}
+\lean{embX, embY, polyToPow\_\allowbreak{}embX, polyToPow\_\allowbreak{}embY, serSplit\_\allowbreak{}embX, serSplit\_\allowbreak{}embY, powBilin\_\allowbreak{}cst\_\allowbreak{}left, serSplit\_\allowbreak{}prodXY}
+\status{definitions; proved.}
+\end{proposition}
+
+%======================================================================
+\section{Point 7): the embedding and the Taylor formula}
+
+\begin{theorem}[\cid{PLOC.13}; the embedding]\label{thm:embxy}
+\[\frac{P}{(r(\vx)s(\vy))^n}\longmapsto\Bigl(\sum_\beta\frac{P_\beta(\vx)}{r(\vx)^n}\vy^\beta\Bigr)\Big/s(\vy)^n\]
+is a well defined linear map $V\ps{\vx,\vy}_{r(\vx)s(\vy)}\to V\ps{\vx}_{r(\vx)}\ps{\vy}_{s(\vy)}$, injective if $r\ne0$ and
+$s\ne0$; for $M=L=N$ and $s=r$ this is the embedding $V\ps{\vx,\vy}_{r(\vx)r(\vy)}\subseteq V\ps{\vx}_{r(\vx)}\ps{\vy}_{r(\vy)}$.
+\src{\cite[point 7), \bg{,,С тях да се опишат влагания $V\ps{\vx,\vy}_{r(\vx)r(\vy)}\subseteq V\ps{\vx}_{r(\vx)}\ps{\vy}_{r(\vy)}$``}]{NL1}.}
+\uses{\cidref{PLOC.04}, \cidref{PLOC.12}}
+\lean{embFam, coefLin\_\allowbreak{}mk\_\allowbreak{}prodXY, embXY, embXY\_\allowbreak{}mk, mulPS\_\allowbreak{}pow\_\allowbreak{}injective, embXY\_\allowbreak{}injective}
+\status{definition; proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{PLOC.14}; $(\vx+\vy)^\alpha$]\label{thm:binom}
+$\tau$ transported to $\K[\vx]\to\K[\vx,\vy]$ is a morphism of algebras with $1$ with $x_j\mapsto x_j+y_j$; hence it is the
+substitution $p(\vx)\mapsto p(\vx+\vy)$, and $(\vx+\vy)^\alpha=\sum_{\beta\le\alpha}\binom\alpha\beta\vx^{\alpha-\beta}\vy^\beta$.
+\src{\cite[point 7), \bg{,,$e^{\vy\cdot\pd_{\vx}}p(\vx)=p(\vx+\vy)$ за $p(\vx)\in V[\vx]$``}]{NL1}.}
+\uses{\cidref{PLOC.08}, \cidref{PLOC.11}, \cidref{PLOC.12}, \cidx{POL.01}}
+\lean{taylorK, polyToPow\_\allowbreak{}taylorK, taylorK\_\allowbreak{}one, taylorK\_\allowbreak{}mul, taylorHom, add\_\allowbreak{}eq\_\allowbreak{}single, polyToPow\_\allowbreak{}X, mchoose\_\allowbreak{}single\_\allowbreak{}zero, mchoose\_\allowbreak{}single\_\allowbreak{}self, taylorHom\_\allowbreak{}X, substXY, taylorHom\_\allowbreak{}eq\_\allowbreak{}subst, coeff\_\allowbreak{}subst\_\allowbreak{}mono}
+\status{definitions; proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{PLOC.14}; $e^{\vy\cdot\pd_{\vx}}p(\vx)=p(\vx+\vy)$]\label{thm:taylorformula}
+For $p=\sum_\alpha v_\alpha\vx^\alpha\in V[\vx]$ put $p(\vx+\vy):=\sum_\alpha v_\alpha(\vx+\vy)^\alpha\in V[\vx,\vy]$. Under
+$V[\vx,\vy]\cong V[\vx][\vy]$, $p(\vx+\vy)=\tau(p)$; hence $e^{\vy\cdot\pd_{\vx}}(p/1)=p(\vx+\vy)$ in (E2) (every characteristic)
+and in (E1) ($\mathrm{char}\,\K=0$).
+\src{\cite[point 7), \bg{,,$e^{\vy\cdot\pd_{\vx}}p(\vx)=p(\vx+\vy)$ за $p(\vx)\in V[\vx]$``}]{NL1}.}
+\uses{\cidref{PLOC.08}, \cidref{PLOC.11}, \cidref{PLOC.12}, \cidx{POL.01}}
+\lean{substV, powBilin\_\allowbreak{}cst\_\allowbreak{}right, polyBilin\_\allowbreak{}single\_\allowbreak{}zero\_\allowbreak{}apply, polySplit\_\allowbreak{}substV, expE2\_\allowbreak{}ofPoly\_\allowbreak{}subst, expE1\_\allowbreak{}ofPoly\_\allowbreak{}subst}
+\status{definition; proved.}
+\end{theorem}
+
+\begin{definition}[register of duplicate notions]\label{def:dup}
+The register of the notions of points 1)--7) that have analogues in Mathlib (Appendix~B), with Lean-checked names.
+\src{\cite[points 1)--7)]{NL1}; the author's rules for the formalization.}
+\lean{Duplicates.\allowbreak{}registry, Duplicates.\allowbreak{}countBy}
+\status{definition.}
+\end{definition}
+
+%======================================================================
+\appendix
+\section{Foundations dossier: notions taken from Mathlib}
+
+By decision of the author, standard linear algebra and everything below it are taken from Mathlib
+\cite{Mathlib} (v4.37.0, pinned). The notions below are used in this formalization. \cite{Lang} is cited by chapter and
+section, \cite{BourbakiE} by chapter, section and subsection; the references are those checked for the earlier blueprints
+of the project.
+
+{\raggedright\begin{description}[leftmargin=0pt,itemsep=4pt,font=\normalfont\bfseries]
+\item[Field; vector space; linear maps.] \emph{Mathlib:} \texttt{Field},
+\texttt{Module}, \texttt{LinearMap}, \texttt{LinearMap.\allowbreak{}mk$_2$}, \texttt{LinearMap.\allowbreak{}lsmul}, \texttt{LinearMap.\allowbreak{}pi},
+\texttt{LinearMap.\allowbreak{}restrict}, \texttt{LinearEquiv}, \texttt{Module.\allowbreak{}End}.\newline
+\emph{Meaning:} as in \cite{NN} \S\S1--2; a bilinear map is a linear map into a space of linear maps; $c\mapsto(v\mapsto cv)$;
+a family of linear maps into a product; the restriction to subspaces mapped into each other; a bijective linear map with
+its inverse; endomorphisms with composition and powers.\newline
+\emph{Textbook:} [L] III.1--2, XVI.1.\newline
+\emph{In this project:} the multiplications by $r$, $\pd_{x_j}$, $e^{\vy\cdot\pd_{\vx}}$, the isomorphisms of point~7).
+
+\item[Quotient by an equivalence relation.] \emph{Mathlib:} \texttt{Setoid}, \texttt{Quotient}, \texttt{Quotient.\allowbreak{}lift},
+\texttt{Quotient.\allowbreak{}ind}.\newline
+\emph{Meaning:} the set of classes of an equivalence relation, with the descent of functions constant on the
+classes.\newline
+\emph{Textbook:} [B] I.6.\newline
+\emph{In this project:} the fractions $m/T^n$ (Definition~\ref{def:loc}).
+
+\item[Finite support; finite sums.] \emph{Mathlib:} \texttt{Finsupp} (with
+\texttt{Finsupp.\allowbreak{}single}, \texttt{Finsupp.\allowbreak{}mapDomain}, \texttt{Finsupp.\allowbreak{}ofSupportFinite}, \texttt{Finsupp.\allowbreak{}lsum},
+\texttt{Finsupp.\allowbreak{}domLCongr}), \texttt{Finset.\allowbreak{}sum}, \texttt{Finset.\allowbreak{}prod}, \texttt{Finset.\allowbreak{}HasAntidiagonal},
+\texttt{Finset.\allowbreak{}noncommProd}, \texttt{Fintype.\allowbreak{}piFinset}, \texttt{Fin.\allowbreak{}castAdd}, \texttt{Fin.\allowbreak{}natAdd}.\newline
+\emph{Meaning:} functions with finite support (polynomials are those $\N^N\to V$, multi-indices those $\{1,\dots,N\}\to\N$);
+finite sums and products; the pairs $(\gamma,\delta)$ with $\gamma+\delta=\beta$; the ordered product of pairwise commuting
+elements; the first $M$ and the last $L$ indices of $\{1,\dots,M+L\}$.\newline
+\emph{Textbook:} [L] I.1, III.4; [B] II.1.1.\newline
+\emph{In this project:} $V[\vx]$, $V\ps{\vx}$ and their products (\cite{NP1}, \cite{NP2}); $D^\beta$; the splitting of the
+variables.
+
+\item[Subspaces; spans; independence.] \emph{Mathlib:} \texttt{Submodule}, \texttt{Submodule.\allowbreak{}span}, \texttt{iSup},
+\texttt{iSupIndep}, \texttt{DirectSum.\allowbreak{}IsInternal}.\newline
+\emph{Meaning:} as in \cite{NN} \S\S1, 7.\newline
+\emph{Textbook:} [L] III.1, III.3; [B] II.1.6, II.1.8.\newline
+\emph{In this project:} the grading carried by the numerator (Definition~\ref{def:locfam}).
+\end{description}\par}
+
+\noindent\textbf{Tools used only inside proofs}: the multivariate power series of Mathlib without zero divisors
+(\texttt{MvPowerSeries}, instance \texttt{NoZeroDivisors}) and the duality criterion \texttt{Module.\allowbreak{}forall\_dual\_apply\_eq\_zero\_iff}
+for the injectivity of $r\cdot$ (Definition~\ref{def:vloc}); \texttt{Nat.\allowbreak{}add\_choose\_eq} and
+\texttt{Finset.\allowbreak{}prod\_univ\_sum} for the Vandermonde identity (Definition~\ref{def:mchoose});
+\texttt{Finset.\allowbreak{}sum\_antidiagonal\_choose\_succ\_nsmul} for the Leibniz formula (Definition~\ref{def:yop});
+\texttt{Finsupp.\allowbreak{}curryLinearEquiv}, \texttt{Finsupp.\allowbreak{}sumFinsuppAddEquivProdFinsupp}, \texttt{Finsupp.\allowbreak{}domCongr} and
+\texttt{finSumFinEquiv} for the isomorphisms of point~7) (Definition~\ref{def:idx}, Theorem~\ref{thm:poly});
+\texttt{AlgHom.\allowbreak{}ofLinearMap} for Theorem~\ref{thm:binom}.
+
+\noindent\textbf{Not taken from Mathlib} (defined exactly as in the manuscript or from the author's notions): the fractions
+$m/T^n$, $\K[\vx]_{r}$, $V[\vx]_{r}$, $V\ps{\vx}_{r}$, $\A[\vx]_{r}$, $\A\ps{\vx}_{r}$ and the actions, $\pd_{x_j}$ on fractions,
+$D^\beta$, $\vy\cdot\pd_{\vx}$, $e^{\vy\cdot\pd_{\vx}}$ in (E1) and (E2), Hasse derivatives, $\tau$, the inverse of a series,
+the isomorphisms and the embedding of point~7), $p(\vx+\vy)$. $\K[\vx]$, $V[\vx]$, $V\ps{\vx}$, their products and $\pd_{x_j}$
+are the author's notions of \cite{NP1}, \cite{NP2}; algebras, gradings and derivations those of \cite{NMN}, \cite{NMM}.
+
+%======================================================================
+\section{Register of duplicate notions (manuscript \texorpdfstring{$\leftrightarrow$}{<->} Mathlib)}
+
+The register is generated from the Lean file \texttt{Duplicates.\allowbreak{}lean}; every name is checked by Lean. Kinds: \textbf{T} taken from Mathlib, \textbf{D} own name
+for a Mathlib object, \textbf{C} compared on the author's instruction, \textbf{C-tool} compared only as a tool, \textbf{N}
+not compared. By the author's rule, an own definition is compared with Mathlib only on instruction; for this manuscript
+there was no such instruction.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.12\linewidth}
+>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}
+>{\raggedright\arraybackslash}p{0.07\linewidth}@{}}
+\toprule
+Place & Notion: own Lean names & Mathlib & Kind\\\midrule\endhead
+point 1 & fractions $m/T^n$: \texttt{Loc}, \texttt{mk}, \texttt{LocRel} & \texttt{LocalizedModule}, \texttt{IsLocalizedModule} (localization at a submonoid of a ring) & N\\
+point 1 & $\K[\vx]_{r(\vx)}$: \texttt{KLoc}, \texttt{kLocAlg} & \texttt{Localization.\allowbreak{}Away} & N\\
+point 2 & $V[\vx]_{r}$, $V\ps{\vx}_{r}$ and the grading: \texttt{VPolyLoc}, \texttt{VPowLoc}, \texttt{VPowGrLoc}, \texttt{locFam} & \texttt{LocalizedModule} & N\\
+points 3--4 & $\A[\vx]_{r}$, $\A\ps{\vx}_{r}$, the actions: \texttt{aPolyLocAlg}, \texttt{aPowLocAlg}, \texttt{aPowGrLocAlg}, \texttt{vPolyLocModule}, \texttt{vPowLocModule}, \texttt{vPowGrLocModule} & \texttt{Localization} & N\\
+point 5 & $\pd_{x_j}$ on fractions: \texttt{locDer}, \texttt{vPolyDer}, \texttt{vPowDer}, \texttt{vPowGrDer} & \texttt{MvPolynomial.\allowbreak{}pderiv}, \texttt{Derivation} & N\\
+point 6 (E1) & $e^{\vy\cdot\pd}$: \texttt{expDiv}, \texttt{expE1}, \texttt{expE1Poly}, \texttt{expE1Gr}, \texttt{yOp}, \texttt{derPow} & \texttt{PowerSeries.\allowbreak{}exp} & N\\
+point 6 (E2) & Hasse derivatives, $\tau$, $e^{\vy\cdot\pd}$ on fractions: \texttt{mchoose}, \texttt{taylor}, \texttt{taylorPoly}, \texttt{expE2}, \texttt{hasseLoc}, \texttt{expE2Gr} & \texttt{Polynomial.\allowbreak{}hasseDeriv}, \texttt{MvPowerSeries.\allowbreak{}invOfUnit} & N\\
+point 7 & $V[\vx][\vy]\cong V[\vx,\vy]$, $V\ps{\vx}\ps{\vy}\cong V\ps{\vx,\vy}$: \texttt{serSplit}, \texttt{polySplit}, \texttt{serXY}, \texttt{polyXY} & \texttt{MvPolynomial.\allowbreak{}sumAlgEquiv} & N\\
+point 7 & the embedding: \texttt{embXY}, \texttt{embX}, \texttt{embY} & --- & N\\
+point 7 & $p(\vx+\vy)$, $(\vx+\vy)^\alpha$: \texttt{substXY}, \texttt{substV} & \texttt{Polynomial.\allowbreak{}taylor}, \texttt{MvPolynomial.\allowbreak{}aeval} & N\\
+\bottomrule
+\end{longtable}}
+
+%======================================================================
+\section{Independent back-translation: result}
+
+An independent agent received only the outputs of \texttt{\#check} (with binder types) for all
+declarations of the namespaces \texttt{PolyLoc} and \texttt{Expansions} and the bodies of the definitions without comments
+(with the bodies of the definitions of \cite{NMN}, \cite{NMM}, \cite{NP1}, \cite{NP2} and \cite{NN} on which they rest); it
+did not see the manuscript \cite{NL1}, this document or the \texttt{.lean} files. It wrote a translation into mathematical
+English with 17 ``NOTE'' lines. All 461 names it
+received are covered (405 of them in \texttt{PolyLoc}), and it found no statement that looks false. The comparison with
+this blueprint, point by point:
+
+\begin{enumerate}[leftmargin=1.4em,label=(\arabic*)]
+\item \emph{Agreement.} The translation describes exactly the definitions and statements of \S\S1--10 above: the
+fractions $m/T^n$ of a linear operator with $m/T^n=m'/T^{n'}$ iff $T^{k+n'}m=T^{k+n}m'$ for some $k$, their linear
+structure, the induced maps, bilinear maps, gradings, algebras and modules; $\K[\vx]_r$, $V[\vx]_r$, $V\ps{\vx}_r$ and the
+localization of the graded series; the algebras $\A[\vx]_r$, $\A\ps{\vx}_r$ with the preservation of the type and the
+actions on $V[\vx]_r$, $V\ps{\vx}_r$; the derivations $\pd_{x_j}(p/r^n)=(r\,\pd_{x_j}p-n\,(\pd_{x_j}r)\,p)/r^{n+1}$; the
+operator $\vy\cdot\pd_{\vx}$ and $e^{\vy\cdot\pd_{\vx}}=\sum_\beta\vy^\beta\pd^\beta/\beta!$ in alternative (E1); the
+binomial coefficients of multi-indices, the Taylor map, the Hasse derivatives and $e^{\vy\cdot\pd_{\vx}}(P/r^n)$ in
+alternative (E2) in every characteristic, with (E1) $=$ (E2) in characteristic $0$; the isomorphisms
+$V\ps{\vx,\vy}\cong V\ps{\vx}\ps{\vy}$, $V[\vx,\vy]\cong V[\vx][\vy]$, the embedding of fractions in two groups of variables
+and $e^{\vy\cdot\pd_{\vx}}p(\vx)=p(\vx+\vy)$.
+\item \emph{Added.} The agent observed that two pairs of definitions have the same values and that no lemma relates them:
+the coefficientwise maps $X\ps{\vy}\to X\ps{\vy}$ and $X\ps{\vy}\to Y\ps{\vy}$, and the constant series $x\vy^0$ written in
+two ways. The lemmas \texttt{coefMap\_eq\_coefLin} (\S8) and \texttt{cst\_eq\_ofPoly} (Proposition~\ref{prop:inverse}) now
+state these equalities; they were added after the back-translation and are its only change in the Lean code. The build
+passes, and \texttt{\#print axioms} shows only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} for them.
+\item \emph{Hypotheses that are kept.} The abelian group structure on $\Gamma$ in Theorem~\ref{thm:vgrad} is used: the
+gradings of $V[\vx]$ and $V\ps{\vx}$ from \cite{NP1} and \cite{NP2} on which these statements rest are stated for an abelian
+group $\Gamma$ (removing it was tried and fails). The lemma \texttt{yOp\_iterate\_cst\_eq\_zero} assumes commuting
+$D_j$ and characteristic $0$; its proof specializes the general formula of Theorem~\ref{thm:expdiv}, it is used only there,
+and the statement it serves is in characteristic $0$. In Theorem~\ref{thm:embxy} injectivity is stated for $r,s\ne0$, as in
+the manuscript; for $r=0$ or $s=0$ the space of fractions is $0$. Some statements on algebras and modules of graded series
+assume associativity and a unit, inherited from the graded algebras and modules of \cite{NMN} that they use,
+where only closure is needed; they follow the earlier sections and are left as they are.
+\item \emph{Points that are as intended.} The fractions are the author's own notion: they are not identified with
+\texttt{LocalizedModule} or \texttt{Localization.Away} of Mathlib (Appendix~B; no identification without the author's
+permission), and the manuscript asks for no universal property. Zero denominators are allowed; then every space of
+fractions is $0$ (\texttt{kLoc\_eq\_zero\_of\_r\_zero}), as the manuscript says for $r=0$. $\K[\vx]_r$ of point~1 and
+$V[\vx]_r$ of point~2 for $V=\K$ are two separate definitions, as in the manuscript; no comparison between them is used.
+The definitions of alternative (E1) require characteristic $0$, as the alternative does (conventions at the beginning); the auxiliary
+formula $\sum_\beta\vy^\beta D^\beta/\beta!$ for commuting operators is defined without this guard and is used only in
+characteristic $0$. For (E2) the manuscript asks for the definition and its values on $V\ps{\vx}$ and $V[\vx]$; proved are
+the values on numerators, uniqueness, multiplicativity for factors $F/1$ with $F\in\K\ps{\vx}$ (which the
+expansions use), and in characteristic $0$ the equalities (E1) $=$ (E2) and $\pd^{(\beta)}=\pd^\beta/\beta!$ on fractions. The isomorphisms of point~7 are
+isomorphisms of vector spaces, as asked for a vector space $V$; the one of series is compatible with every product
+(Theorem~\ref{thm:ser}); the index $(\alpha,\beta)\in\N^{M+L}$ has $\vy$ as the second block, as in the manuscript. The
+left inverse of a series (Proposition~\ref{prop:inverse}) is one-sided by design; two-sided inverses are proved in the
+commutative cases where they are used (Proposition~\ref{prop:rTaylor}). The three gradings of $V\ps{\vx}_r$ are the
+alternatives of the manuscript: (I) the sum of the $V\ps{\vx}_r^\gamma$ is direct in the whole space
+(\texttt{vPowLoc\_iSupIndep}), (II) the localization of the graded series (\texttt{vPowGrLoc\_isGraded}), (III) with finitely
+many $V^\gamma\ne0$ the sum is everything (\texttt{vPowLoc\_isGraded\_of\_finite}); the family of fractions is the span of
+the $m/T^n$ and equals their set when $T$ preserves the grading, as for multiplication by $r$. The derivations
+$\pd_{x_j}$ are even of degree $0$, so their statements need no grading hypothesis. The names
+\texttt{kPow\_*} (properties of $\K\ps{\vx}_r$) and the special cases that the agent calls redundant
+(\texttt{expE1\_ofPoly} and \texttt{expE1\_ofPoly\_subst}, \texttt{expE2\_ofPoly} and \texttt{expE2\_ofPoly\_subst}) are kept:
+the second statement of each pair is the form $p(\vx+\vy)$ of point~7. In the register the column of theorems lists, as
+in the earlier registers of the project, the main theorems on the own notion, and the Mathlib column names the nearest
+Mathlib notion without identifying it.
+\end{enumerate}
+No serious discrepancy between the manuscript and the Lean code was found.
+
+%======================================================================
+\section{Register of concepts}\label{app:register}
+
+Every concept of \cite{NL1} has an identifier PLOC.$n$ from the project's register of concepts. It stands in parentheses after the number of each item that defines or states the concept (for example Definition~1.1 (PLOC.01)), and the Uses line of an item lists the concepts on which it depends; identifiers ALA.$n$, ALG.$n$, DIF.$n$, POL.$n$ and PSR.$n$ refer to the blueprints of \cite{NN}, \cite{NMN}, \cite{NMM}, \cite{NP1} and \cite{NP2}. The table lists the concepts in the order in which \cite{NL1} introduces them. \emph{Items}: the items of this blueprint that carry the identifier; \emph{Mathlib}: the corresponding Mathlib notions recorded in the register (tool: used only inside proofs; foundation: standard linear algebra taken from Mathlib; D, as in Appendix~B: own name for a Mathlib object). The relation of each notion to Mathlib is described in Appendices~A and~B; by the author's rule an own definition is not identified with a Mathlib notion without the author's instruction.
+
+{\scriptsize\setlength{\tabcolsep}{2.5pt}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.125\linewidth}>{\raggedright\arraybackslash}p{0.075\linewidth}>{\raggedright\arraybackslash}p{0.125\linewidth}>{\raggedright\arraybackslash}p{0.205\linewidth}@{}}
+\toprule
+ID & Concept & Source & Items & Uses & Mathlib\\\midrule\endhead
+\conceptgroup{1}{Fractions by a linear operator}
+\conceptrow{PLOC.01}{fractions $m/T^n$ for a linear operator $T$; linear structure; $m\mapsto m/T^n$}{\cite[point 1)]{NL1}}{\citem{1.1}, \citem{1.3}, \citem{1.4}, \citem{1.5}}{\cidx{ALA.01}, \cidx{ALA.03}, \cidx{ALA.19}}{\texttt{Localized\allowbreak{}Module} (not compared)}
+\conceptgroup{2}{Structures on fractions}
+\conceptrow{PLOC.02}{structures on fractions: $T$ invertible, transport of (bi)linear maps, grading of the numerator, algebras and modules}{\cite[points 1)--4)]{NL1}}{\citem{2.1}, \citem{2.2}, \citem{2.3}, \citem{2.4}}{\cidref{PLOC.01}, \cidx{ALA.08}, \cidx{ALG.12}, \cidx{ALG.14}, \cidx{DIF.05}}{---}
+\conceptgroup{3}{\texorpdfstring{$\K[\vx]_{r(\vx)}$, $V[\vx]_{r(\vx)}$ and $V\ps{\vx}_{r(\vx)}$}{Localizations of polynomials and power series}}
+\conceptrow{PLOC.03}{$\K[\vx]_{r(\vx)}$: commutative associative unital; $r^{-1}=1/r$; embedding for $r\ne0$}{\cite[point 1)]{NL1}}{\citem{3.1}}{\cidref{PLOC.01}, \cidref{PLOC.02}, \cidx{POL.01}}{\texttt{Localization.\allowbreak{}Away} (not compared)}
+\conceptrow{PLOC.04}{$V[\vx]_{r}$, $V\ps{\vx}_{r}$; the grading of the numerator; (I), (II), (III)}{\cite[point 2)]{NL1}}{\citem{3.2}, \citem{3.3}}{\cidref{PLOC.02}, \cidref{PLOC.03}, \cidx{POL.04}, \cidx{PSR.05}, \cidx{PSR.06}, \cidx{PSR.07}}{---}
+\conceptgroup{4}{Algebras and actions on fractions}
+\conceptrow{PLOC.05}{$\A[\vx]_{r}$, $\A\ps{\vx}_{r}$ of the same type}{\cite[point 3)]{NL1}}{\citem{4.1}, \citem{4.2}, \citem{4.3}, \citem{4.4}}{\cidref{PLOC.02}, \cidref{PLOC.04}, \cidx{POL.08}, \cidx{PSR.02}}{---}
+\conceptrow{PLOC.06}{the actions $\A[\vx]_{r}$ on $V[\vx]_{r}$, $\A\ps{\vx}_{r}$ on $V\ps{\vx}_{r}$}{\cite[point 4)]{NL1}}{\citem{4.1}, \citem{4.5}}{\cidref{PLOC.05}, \cidx{POL.10}, \cidx{PSR.04}}{---}
+\conceptgroup{5}{The formal derivatives on fractions}
+\conceptrow{PLOC.07}{$\pd_{x_j}$ on fractions: well defined, extends $\pd_{x_j}$, degree $0$, commuting, graded derivation}{\cite[point 5)]{NL1}}{\citem{5.1}, \citem{5.2}, \citem{5.3}}{\cidref{PLOC.04}, \cidref{PLOC.05}, \cidref{PLOC.06}, \cidx{PSR.10}, \cidx{PSR.11}, \cidx{DIF.07}}{\texttt{Mv\allowbreak{}Polynomial.\allowbreak{}pderiv} (not compared)}
+\conceptgroup{6}{\texorpdfstring{The exponential $e^{\vy\cdot\pd_{\vx}}$: alternative (E1)}{The exponential, alternative E1}}
+\conceptrow{PLOC.08}{(E1) $e^{\vy\cdot\pd}=\sum_k(\vy\cdot\pd)^k/k!=\sum_\beta\vy^\beta\pd^\beta/\beta!$; $V[\vx]\to V[\vx][\vy]$}{\cite[point 6)]{NL1}}{\citem{6.1}, \citem{6.2}, \citem{6.3}, \citem{6.4}, \citem{6.5}, \citem{6.6}, \citem{6.7}, \citem{6.8}}{\cidref{PLOC.07}, \cidx{PSR.01}, \cidx{PSR.02}}{\texttt{Power\allowbreak{}Series.\allowbreak{}exp} (not compared)}
+\conceptgroup{7}{\texorpdfstring{Hasse derivatives: alternative (E2)}{Hasse derivatives, alternative E2}}
+\conceptrow{PLOC.09}{(E2) $\binom\alpha\beta$, Vandermonde; Hasse derivatives; $\tau=\sum_\beta\vy^\beta\pd^{(\beta)}$}{\cite[point 6)]{NL1}}{\citem{7.1}, \citem{7.2}, \citem{7.3}, \citem{7.4}}{\cidref{PLOC.08}, \cidx{PSR.02}}{\texttt{Polynomial.\allowbreak{}hasse\allowbreak{}Deriv} (not compared)}
+\conceptrow{PLOC.10}{left inverse of a series with invertible constant term}{\cite[point 6)]{NL1}}{\citem{7.5}}{\cidx{PSR.02}, \cidx{ALG.04}}{\texttt{Mv\allowbreak{}Power\allowbreak{}Series.\allowbreak{}inv\allowbreak{}Of\allowbreak{}Unit} (not compared)}
+\conceptgroup{8}{\texorpdfstring{$e^{\vy\cdot\pd_{\vx}}$ on fractions: alternative (E2)}{The exponential on fractions, alternative E2}}
+\conceptrow{PLOC.11}{(E2) $e^{\vy\cdot\pd}(P/r^n)=\tau(r)^{-n}\tau(P)$; (E1) $=$ (E2) for $\mathrm{char}\,\K=0$}{\cite[point 6)]{NL1}}{\citem{8.1}, \citem{8.2}, \citem{8.3}, \citem{8.4}, \citem{8.5}}{\cidref{PLOC.04}, \cidref{PLOC.09}, \cidref{PLOC.10}}{---}
+\conceptgroup{9}{Two sets of variables}
+\conceptrow{PLOC.12}{$V[\vx][\vy]\cong V[\vx,\vy]$, $V\ps{\vx}\ps{\vy}\cong V\ps{\vx,\vy}$}{\cite[point 7)]{NL1}}{\citem{9.1}, \citem{9.2}, \citem{9.3}}{\cidx{POL.03}, \cidx{PSR.01}, \cidx{PSR.02}}{\texttt{Mv\allowbreak{}Polynomial.\allowbreak{}sum\allowbreak{}Alg\allowbreak{}Equiv} (not compared)}
+\conceptrow{PLOC.13}{the embedding $V\ps{\vx,\vy}_{r(\vx)s(\vy)}\to V\ps{\vx}_{r(\vx)}\ps{\vy}_{s(\vy)}$}{\cite[point 7)]{NL1}}{\citem{9.4}, \citem{10.1}}{\cidref{PLOC.04}, \cidref{PLOC.12}}{---}
+\conceptgroup{10}{Point 7): the embedding and the Taylor formula}
+\conceptrow{PLOC.14}{$p(\vx+\vy)$, $(\vx+\vy)^\alpha$; $e^{\vy\cdot\pd_{\vx}}p(\vx)=p(\vx+\vy)$}{\cite[point 7)]{NL1}}{\citem{10.2}, \citem{10.3}}{\cidref{PLOC.08}, \cidref{PLOC.11}, \cidref{PLOC.12}, \cidx{POL.01}}{\texttt{Polynomial.\allowbreak{}taylor} (not compared)}
+\bottomrule
+\end{longtable}}
+
+%======================================================================
+\begin{thebibliography}{Mathlib}
+\addcontentsline{toc}{section}{References}
+
+\bibitem[NL1]{NL1} \href{https://drive.google.com/file/d/1VEPsKqjaeHQDeJBAnz-1KwHap_KsPtT8/view}{Polynomial localizations and expansions}, typeset of \href{https://drive.google.com/file/d/1fYpQ-VxZPjyD9H8kYwvB2i9Tjhlnm-8X/view}{handwritten notes}.
+
+\bibitem[NP2]{NP2} \href{https://drive.google.com/file/d/1EOwFD1P4KODN_6Dq5ySsAV0StARLxP9n/view}{Formal power series, the derivations $\partial_{x_j}$ and the formal topology}, typeset of \href{https://drive.google.com/file/d/1egBVFJQ3SG5J8rwXXG8euUPAzbvTP-wh/view}{handwritten notes}.
+
+\bibitem[NP1]{NP1} \href{https://drive.google.com/file/d/1jp1eQHoJm_8koJssgMPJtEaFeIbZQ3g6/view}{Polynomials with coefficients in graded spaces}, typeset of \href{https://drive.google.com/file/d/1yP2xHRE3jQVXeg02mSLmAoMAfRgoC3YI/view}{handwritten notes}.
+
+\bibitem[NMM]{NMM} \href{https://drive.google.com/file/d/1PgZSvdZAXB7yWLNE0LJUqVlMahD-n_Gn/view}{\bg{Градуирани диференцирания}} (\emph{Graded morphisms, graded Lie algebras and graded derivations}), typeset of \href{https://drive.google.com/file/d/11iIIdW_oKKbHaMGNU8ZFS9gjWofmXOf8/view}{handwritten notes}.
+
+\bibitem[NMN]{NMN} \href{https://drive.google.com/file/d/1PYM-_V8YoaDZyaV5DP5SfEBJG93h8VV5/view}{\bg{Общо понятие за алгебра}} (\emph{The general notion of algebra}), typeset of \href{https://drive.google.com/file/d/12kTgt7Jaaa3kRb5SR5jcTGUTJmuh7qyW/view}{handwritten notes}.
+
+\bibitem[NN]{NN} \href{https://drive.google.com/file/d/1m0uJ_0GIHfugZ09Lnc2rhkAl9Y5rGY_J/view}{\bg{Конспект по линейна алгебра за напреднали}} (\emph{Synopsis of Advanced Linear Algebra}), typeset of \href{https://drive.google.com/file/d/12DfGvh3Cy4U84gLBuhBIHKdOrX_RizOk/view}{handwritten notes} (\href{https://drive.google.com/file/d/12DfGvh3Cy4U84gLBuhBIHKdOrX_RizOk/view}{part~1}, \href{https://drive.google.com/file/d/1-Vs0JD0D84P1JZwcSz7yAwYLNvctZaj0/view}{part~2}).
+
+\bibitem[Has]{Has36} H.~Hasse, Theorie der h\"oheren Differentiale in einem algebraischen Funktionenk\"orper mit vollkommenem
+Konstantenk\"orper bei beliebiger Charakteristik, \emph{J. Reine Angew. Math.} \textbf{175} (1936), 50--54 (Hasse
+derivatives). DOI: \href{https://doi.org/10.1515/crll.1936.175.50}{10.1515/crll.1936.175.50}.
+
+\bibitem[L]{Lang} S.~Lang, \emph{Algebra}, revised third edition, Graduate Texts in Mathematics 211, Springer, New York, 2002.
+DOI: \href{https://doi.org/10.1007/978-1-4613-0041-0}{10.1007/978-1-4613-0041-0}.
+
+\bibitem[B]{BourbakiE} N.~Bourbaki, \emph{Algebra I, Chapters 1--3}, Elements of Mathematics, Springer, Berlin, 1989 (English
+translation of 1974); the French second edition \cite{BourbakiF} has the same chapters.
+
+\bibitem[BF]{BourbakiF} N.~Bourbaki, \emph{Alg\`ebre, Chapitres 1 \`a 3}, 2nd ed., Springer, Berlin, 2007.
+DOI: \href{https://doi.org/10.1007/978-3-540-33850-5}{10.1007/978-3-540-33850-5}.
+
+\bibitem[Mathlib]{Mathlib} The mathlib Community, The Lean mathematical library, in: \emph{Proceedings of the 9th ACM SIGPLAN International
+Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, pp.~367--381.
+DOI: \href{https://doi.org/10.1145/3372885.3373824}{10.1145/3372885.3373824}. Version used: Mathlib v4.37.0 (pinned).
+
+\bibitem[Lean4]{Lean4} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in: \emph{Automated Deduction --
+CADE~28}, Lecture Notes in Computer Science, Springer, 2021, pp.~625--635.
+DOI: \href{https://doi.org/10.1007/978-3-030-79876-5_37}{10.1007/978-3-030-79876-5\_37}. Version used: Lean v4.37.0.
+\end{thebibliography}
+
+\end{document}

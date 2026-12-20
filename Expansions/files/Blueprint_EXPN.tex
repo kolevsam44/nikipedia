@@ -1,0 +1,369 @@
+\documentclass[12pt]{article}
+
+% STYLE
+\usepackage[T2A,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,bulgarian]{babel}
+%\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{indentfirst}
+
+%%% ДА СЕ БЛОКИРА ЗА A4-формат:
+\geometry{paperwidth=120mm,paperheight=251.75mm,left=8pt,right=8pt,top=8pt,bottom=8pt,heightrounded}\setstretch{1.2}
+
+%%% Включи за препратки:
+\usepackage[unicode=true,pdfencoding=auto,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\usepackage{amsmath, amssymb, amsfonts, amsthm, mathtools}
+\numberwithin{equation}{section}
+
+\usepackage{textcomp}
+
+\usepackage{mathrsfs}
+
+\usepackage{tikz}
+\usetikzlibrary{
+arrows.meta,
+calc,
+decorations.pathreplacing,
+matrix,
+positioning
+}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Забележка}[section]
+%%% ------------------------------------------------------------------
+%%% ДОБАВКИ КЪМ ШАПКАТА (за този документ)
+%%% ------------------------------------------------------------------
+\usepackage{xcolor}
+\usepackage{enumitem}
+\newcommand{\bg}[1]{\foreignlanguage{bulgarian}{#1}}
+
+% Означения (както в конспекта)
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\A}{\mathscr{A}}
+\newcommand{\vx}{\vec{\mathrm{x}}}
+\newcommand{\vy}{\vec{\mathrm{y}}}
+\newcommand{\vz}{\vec{\mathrm{z}}}
+\newcommand{\xp}{\vx_{\parallel}}
+\newcommand{\xo}{\vx_{\perp}}
+\newcommand{\sq}{\mathbin{\square}}
+\DeclareMathOperator{\End}{End}
+\usepackage{stmaryrd}
+\newcommand{\ps}[1]{[\![#1]\!]}
+\newcommand{\pd}{\partial}
+\newcommand{\g}{\mathfrak{g}}
+\DeclareMathOperator{\Ker}{Ker}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Com}{Com}
+\DeclareMathOperator{\Fock}{Fock}
+\newcommand{\Sym}{\mathscr{S}}            % симетрична група
+
+% Редове „Source / Lean / Status“
+\definecolor{leangreen}{RGB}{0,110,50}
+\definecolor{srcblue}{RGB}{0,60,140}
+\newcommand{\src}[1]{\par\noindent{\raggedright\small\color{srcblue}\textbf{Source:} #1\par}}
+\newcommand{\lean}[1]{\par\noindent{\raggedright\small\color{leangreen}\textbf{Lean:} \texttt{#1}\par}}
+\newcommand{\status}[1]{\par\noindent{\raggedright\small\textbf{Status:} #1\par}}
+
+% тесен формат: позволява по-разредени редове вместо препълване
+\setlength{\emergencystretch}{3em}
+
+% Теоремни среди на английски (средата remark от шапката е „Забележка“)
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{convention}[definition]{Convention}
+\newtheorem{bpremark}[definition]{Remark}
+\theoremstyle{plain}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{exercise}[definition]{Exercise}
+
+
+
+\usepackage{longtable,booktabs,array}
+%%% ------------------------------------------------------------------
+%%% Concept identifiers (BlueprintRules B-ids): \cid in item headings (the first occurrence of an
+%%% identifier is the target of its links), \cidref / \cidx in Uses lines (\cidx: identifier of the
+%%% other blueprint), \uses, and the rows of the register of concepts.
+\makeatletter
+\newcommand{\cid}[1]{\@ifundefined{cid@#1}{\global\@namedef{cid@#1}{}\hypertarget{cid:#1}{#1}}{#1}}
+\makeatother
+\newcommand{\cidref}[1]{\hyperlink{cid:#1}{#1}}
+\newcommand{\cidx}[1]{#1}
+\newcommand{\citem}[1]{#1}
+\newcommand{\headbreak}{\leavevmode\par}
+\newcommand{\uses}[1]{\par\noindent{\raggedright\small\textbf{Uses:} #1\par}}
+\newcommand{\conceptgroup}[2]{\multicolumn{6}{@{}p{\linewidth}@{}}{\rule{0pt}{2.6ex}\textbf{\S#1\ #2}}\\[1pt]}
+\newcommand{\conceptrow}[6]{\cidref{#1} & #2 & #3 & #4 & #5 & #6\\}
+
+\title{Blueprint EXPN of the formalization:\\[2pt]
+\emph{expansions of fractions in the variables $\xo$}\\[2pt]
+\large --- definitions and statements only}
+\author{PersonalBasicMath /\\ Expansions}
+\date{19 December 2026}
+
+\begin{document}
+\selectlanguage{english}
+\maketitle
+
+\noindent This document lists every definition and statement of the second part (expansions) of the author's
+manuscript \cite{NL1} as formalized in Lean~4 \cite{Lean4} with Mathlib \cite{Mathlib}, in mathematical English and
+without proofs. Each item has four lines: \textbf{Source} (the place in \cite{NL1}, cited as \cite[\emph{place}]{NL1}),
+\textbf{Uses} (the concepts on which the item depends), \textbf{Lean} (the names of the Lean declarations, namespace
+\texttt{PersonalBasicMath.Expansions}, file \texttt{E01})
+and \textbf{Status}. An identifier in parentheses after the number of an item, such as (EXPN.01), names the concept of
+the manuscript that the item defines or states; Appendix~D is the register of these concepts (identifiers PLOC.$n$ refer
+to the blueprint PLOC of the first part of \cite{NL1}).
+
+\tableofcontents
+
+\section*{Conventions}
+\addcontentsline{toc}{section}{Conventions}
+
+\begin{itemize}[leftmargin=1.2em]
+\item $\K$ is an arbitrary field, $V$ a vector space, $N=M+L$, $\vx=(\xp,\xo)$ with $\xp=(x_1,\dots,x_M)$ and
+$\xo=(x_{M+1},\dots,x_N)$. The manuscript assumes $1\le M<N$; the constructions below need no restriction on $M$, $L$ and
+contain this case.
+\item The fractions, $\K\ps{\vx}_{r}$, $V\ps{\vx}_{r}$, the actions, the exponential $e^{\vy\cdot\pd}$ in the alternatives
+(E1) ($\mathrm{char}\,\K=0$) and (E2) (Hasse derivatives), the left inverse of a series and the isomorphism
+$V\ps{\xp,\xo}\cong V\ps{\xp}\ps{\xo}$ are those of the blueprint PLOC (PLOC.01--PLOC.14). By the author's rule, every
+later use states in which alternative it works.
+\item ``Proved'' means that Lean has checked the proof completely: no \texttt{sorry}, and only the three standard axioms
+of Lean (propositional extensionality, choice, quotient soundness).
+\item The author's definitions are the definitions in Lean; they are \emph{not} identified with Mathlib notions.
+\item Every Lean declaration of the namespace appears in some \textbf{Lean} line (checked by a script), except the
+recursors, the constructor lemmas of structures and the lemmas generated automatically by Lean.
+\item Appendix~B is the register of notions that exist both in the manuscript and in Mathlib; Appendix~C reports the
+independent back-translation of the Lean code.
+\item Appendix~D is the register of the concepts of the manuscript with their identifiers EXPN.$n$.
+\end{itemize}
+
+%======================================================================
+\section{\texorpdfstring{$r_\parallel$ and the restriction to $\xo=0$}{r-parallel and the restriction}}
+
+\begin{definition}[\cid{EXPN.01}; $r_\parallel(\xp)$]\label{def:rpar}
+For $r\in\K[\vx]$, $r_\parallel(\xp):=r(\xp,\xo)|_{\xo=0}$ is the polynomial in $\xp$ with the coefficients $r_{(\alpha,0)}$;
+as a series, $r_\parallel(\alpha)=r(\alpha,0)$.
+\src{\cite[expansions, \bg{,,Нека $\vx=(x_1,\dots,x_N)$, $1\le M<N$, $\xp:=(x_1,\dots,x_M)$, $\xo:=(x_{M+1},\dots,x_N)$, $\vx=(\xp,\xo)$, $r(\vx)\in\K[\vx]$, $r(\xp,\xo)|_{\xo=0}=:r_\parallel(\xp)$``}]{NL1}.}
+\uses{\cidx{PLOC.03}, \cidx{PLOC.04}, \cidx{PLOC.12}}
+\lean{rParFun\_\allowbreak{}finite, rPar, polyToPow\_\allowbreak{}rPar}
+\status{definition; proved.}
+\end{definition}
+
+\begin{proposition}[\cid{EXPN.01}; $\mathrm{ev}_{\xo=0}$]\label{prop:ev}
+$P\mapsto P|_{\xo=0}$, $(P|_{\xo=0})_\alpha:=P_{(\alpha,0)}$, maps $V\ps{\vx}\to V\ps{\xp}$ and carries every induced product;
+$(r\cdot P)|_{\xo=0}=r_\parallel\cdot P|_{\xo=0}$. Hence $\mathrm{ev}_{\xo=0}\colon\K\ps{\vx}_{r}\to\K\ps{\xp}_{r_\parallel}$,
+$P/r^n\mapsto P|_{\xo=0}/r_\parallel^n$, is well defined, linear and multiplicative.
+\src{\cite[expansions, b)]{NL1}; the evaluation at $\vz_\perp=0$.}
+\uses{\cidx{PLOC.03}, \cidx{PLOC.04}, \cidx{PLOC.12}}
+\lean{restr, restr\_\allowbreak{}apply, restr\_\allowbreak{}powBilin, restr\_\allowbreak{}polyToPow, restr\_\allowbreak{}mulPS, evPar, evPar\_\allowbreak{}mk, evPar\_\allowbreak{}mul}
+\status{definitions; proved.}
+\end{proposition}
+
+%======================================================================
+\section{\texorpdfstring{$\iota$ on $V\ps{\vx}$}{iota on power series}}
+
+\begin{definition}[\cid{EXPN.02}; a) $\iota$ on $V\ps{\vx}$]\label{def:iota0}
+$\iota(P):=\sum_\beta\bigl(P_\beta(\xp)/1\bigr)\xo^\beta$, i.e.\ the isomorphism $V\ps{\vx}\cong V\ps{\xp}\ps{\xo}$ of point~7)
+followed coefficientwise by $V\ps{\xp}\to V\ps{\xp}_{r_\parallel}$. With the action of $\K\ps{\xp}_{r_\parallel}\ps{\xo}$ on
+$V\ps{\xp}_{r_\parallel}\ps{\xo}$: $\iota(F\cdot P)=\iota(F)\cdot\iota(P)$ for $F\in\K\ps{\vx}$, in particular
+$\iota(r\cdot P)=\iota(r)\cdot\iota(P)$ and $\iota(FF')=\iota(F)\iota(F')$.
+\src{\cite[expansions, a), \bg{,,Върху $V\ps{\vx}$: $\iota_{\xo}$ е отъждествяването от 7): $V\ps{\vx}\ps{\vy}\cong V\ps{\vx,\vy}$``}]{NL1}.}
+\uses{\cidx{PLOC.12}, \cidref{EXPN.01}}
+\lean{iota0, iota0\_\allowbreak{}apply, parAct, serA, iota0\_\allowbreak{}act, iota0\_\allowbreak{}mulPS, serA\_\allowbreak{}K, iota0\_\allowbreak{}mul, scalarAct\_\allowbreak{}eq\_\allowbreak{}mul}
+\status{definition; proved.}
+\end{definition}
+
+\begin{proposition}[\cid{EXPN.03}; $\iota(r)$ is invertible]\label{prop:iotaR}
+$\iota(r)=\sum_\beta\bigl(r_\beta(\xp)/1\bigr)\xo^\beta$ has the constant term $r_\parallel/1$, and $(1/r_\parallel)(r_\parallel/1)=1$;
+$G:=\iota(r)^{-1}$ (the left inverse of PLOC.10) satisfies $G\,\iota(r)=\iota(r)\,G=1$, and $G\cdot(\iota(r)\cdot z)=z$.
+\src{\cite[expansions, b)]{NL1}.}
+\uses{\cidref{EXPN.02}, \cidx{PLOC.10}}
+\lean{iotaR, iotaR\_\allowbreak{}zero, rInv\_\allowbreak{}mul\_\allowbreak{}ofM, iotaRInv, iotaRInv\_\allowbreak{}mul, mul\_\allowbreak{}iotaRInv, serA\_\allowbreak{}inv}
+\status{definitions; proved.}
+\end{proposition}
+
+%======================================================================
+\section{\texorpdfstring{$\iota_{\xo}$ on fractions}{iota on fractions}}
+
+\begin{definition}[\cid{EXPN.04}; d) $\iota_{\xo}$]\label{def:iota}
+\[\iota_{\xo}\Bigl(\frac P{r^n}\Bigr):=G^n\cdot\iota(P)\]
+is a well defined linear map $V\ps{\vx}_{r(\vx)}\to V\ps{\xp}_{r_\parallel(\xp)}\ps{\xo}$, and $\iota_{\xo}(P/1)=\iota(P)$ (a).
+\src{\cite[expansions, \bg{,,Да се въведе $\iota_{\xo}\colon V\ps{\vx}_{r(\vx)}\longrightarrow V\ps{\xp}_{r_\parallel(\xp)}\ps{\xo}$``}]{NL1}.}
+\uses{\cidref{EXPN.02}, \cidref{EXPN.03}, \cidx{PLOC.05}, \cidx{PLOC.06}}
+\lean{iotaFam, iota, iota\_\allowbreak{}mk, iota\_\allowbreak{}ofM}
+\status{definition; proved.}
+\end{definition}
+
+\begin{theorem}[\cid{EXPN.04}; d) module morphism]\label{thm:iotaact}
+For $f\in\K\ps{\vx}_{r}$ and $X\in V\ps{\vx}_{r}$, $\iota_{\xo}(f\cdot X)=\iota_{\xo}(f)\cdot\iota_{\xo}(X)$.
+\src{\cite[expansions, d), \bg{,,$\iota_{\xo}\colon V\ps{\vx}_{r(\vx)}\to V\ps{\xp}_{r_\parallel(\xp)}\ps{\xo}$ се завършва като модулен морфизъм над в)``}]{NL1}.}
+\uses{\cidref{EXPN.02}, \cidref{EXPN.03}, \cidx{PLOC.05}, \cidx{PLOC.06}}
+\lean{serA\_\allowbreak{}iterate, act\_\allowbreak{}iterate\_\allowbreak{}left, act\_\allowbreak{}iterate\_\allowbreak{}right, iota\_\allowbreak{}act}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{EXPN.04}; c) morphism of algebras with $1$]\label{thm:iotamul}
+$\iota_{\xo}\colon\K\ps{\vx}_{r(\vx)}\to\K\ps{\xp}_{r_\parallel(\xp)}\ps{\xo}$ satisfies $\iota_{\xo}(ab)=\iota_{\xo}(a)\iota_{\xo}(b)$ and
+$\iota_{\xo}(1)=1$.
+\src{\cite[expansions, c), \bg{,,$\iota_{\xo}$ се строи първо като морфизъм на алгебри с $1$: $\iota_{\xo}\colon\K\ps{\vx}_{r(\vx)}\longrightarrow\K\ps{\xp}_{r_\parallel(\xp)}\ps{\xo}$``}]{NL1}.}
+\uses{\cidref{EXPN.02}, \cidref{EXPN.03}, \cidx{PLOC.05}, \cidx{PLOC.06}}
+\lean{iterate\_\allowbreak{}mul\_\allowbreak{}left, iterate\_\allowbreak{}mul\_\allowbreak{}right, iotaK\_\allowbreak{}iterate, iota\_\allowbreak{}mul, iota\_\allowbreak{}one}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{EXPN.04}; uniqueness; the case $r_\parallel=0$]\label{thm:iotaunique}
+Every map $\varphi\colon\K\ps{\vx}_{r}\to\K\ps{\xp}_{r_\parallel}\ps{\xo}$ with $\varphi(F/1)=\iota(F)$ for $F\in\K\ps{\vx}$ (a) and
+$\varphi(r\cdot X)=\iota(r)\varphi(X)$ equals $\iota_{\xo}$; in particular $\iota_{\xo}$ is the unique morphism of algebras
+extending a). If $r_\parallel=0$, then $V\ps{\xp}_{r_\parallel}=0$, so the target is $0$.
+\src{\cite[expansions, c)]{NL1}.}
+\uses{\cidref{EXPN.02}, \cidref{EXPN.03}, \cidx{PLOC.05}, \cidx{PLOC.06}}
+\lean{iota\_\allowbreak{}unique, iota\_\allowbreak{}target\_\allowbreak{}trivial}
+\status{proved.}
+\end{theorem}
+
+%======================================================================
+\section{\texorpdfstring{b) $\iota_{\xo}=\mathrm{ev}_{\vz_\perp=0}\circ e^{\vy_\perp\cdot\pd_{\vz_\perp}}$}{b) iota via the exponential}}
+
+\begin{definition}[\cid{EXPN.05}; $e^{\vy_\perp\cdot\pd_{\vz_\perp}}$]\label{def:perp}
+On $\K\ps{\xp,\vz_\perp}_{r}$ (the same space as $\K\ps{\vx}_{r}$, with $\vz_\perp$ for the last $L$ variables),
+$e^{\vy_\perp\cdot\pd_{\vz_\perp}}X$ is the series in $\vy_\perp$ whose coefficient at $\vy_\perp^\beta$ is the coefficient of
+$e^{\vy\cdot\pd}X$ at $\vy^{(0,\beta)}$: in (E2) the Hasse derivative $\pd^{(0,\beta)}=\pd^{(\beta)}_{\vz_\perp}$, in (E1)
+($\mathrm{char}\,\K=0$) $\pd^{(0,\beta)}X/\beta!$, only $\vz_\perp$-derivatives. On series,
+$(\pd^{(0,\beta)}F)|_{\vz_\perp=0}=F_\beta(\xp)$.
+\src{\cite[expansions, b)]{NL1}; alternatives (E1), (E2).}
+\uses{\cidref{EXPN.04}, \cidx{PLOC.08}, \cidx{PLOC.11}}
+\lean{expPerpE2, expPerpE1, mfact\_\allowbreak{}join\_\allowbreak{}zero, mchoose\_\allowbreak{}join, expPerpE1\_\allowbreak{}apply, restr\_\allowbreak{}taylor\_\allowbreak{}perp, evPar\_\allowbreak{}expE2\_\allowbreak{}ofM}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{theorem}[\cid{EXPN.05}; b)]\label{thm:b}
+With $\vy_\perp:=\xo$: $\iota_{\xo}(X)=\mathrm{ev}_{\vz_\perp=0}\bigl(e^{\vy_\perp\cdot\pd_{\vz_\perp}}X\bigr)$ coefficientwise for every
+$X\in\K\ps{\vx}_{r}$, in (E2) (every characteristic) and in (E1) ($\mathrm{char}\,\K=0$). In particular
+\[\iota_{\xo}\,r(\xp,\xo)^{-n}=e^{\vy_\perp\cdot\pd_{\vz_\perp}}\bigl(r(\xp,\vz_\perp)^{-n}\bigr)\big|_{\vz_\perp=0},\]
+and $\iota(r)^n\,\iota_{\xo}(r^{-n})=1$.
+\src{\cite[expansions, b), \bg{,,$\iota_{\xo}\,r(\xp,\xo)^{-n}:=e^{\vy_\perp\cdot\pd_{\vz_\perp}}(r(\xp,\vz_\perp)^{-n})|_{\vz_\perp=0}$``}]{NL1}.}
+\uses{\cidref{EXPN.04}, \cidx{PLOC.08}, \cidx{PLOC.11}}
+\lean{iota\_\allowbreak{}eq\_\allowbreak{}evPar\_\allowbreak{}expE2, iota\_\allowbreak{}rpow\_\allowbreak{}E2, iota\_\allowbreak{}eq\_\allowbreak{}evPar\_\allowbreak{}expE1, iterate\_\allowbreak{}cancel, iotaR\_\allowbreak{}pow\_\allowbreak{}mul\_\allowbreak{}iota}
+\status{proved.}
+\end{theorem}
+
+\begin{definition}[register of duplicate notions]\label{def:dup}
+The register of the notions of the expansions that have analogues in Mathlib (Appendix~B), with Lean-checked names.
+\src{\cite[expansions]{NL1}; the author's rules for the formalization.}
+\lean{Duplicates.\allowbreak{}registry, Duplicates.\allowbreak{}countBy}
+\status{definition.}
+\end{definition}
+
+%======================================================================
+\appendix
+\section{Foundations dossier: notions taken from Mathlib}
+
+The foundations are those of the blueprint PLOC (Appendix~A there): vector spaces, linear and bilinear maps, finitely
+supported functions, finite sums, antidiagonals, and the index maps $\{1,\dots,M\}\to\{1,\dots,M+L\}$,
+$\{1,\dots,L\}\to\{1,\dots,M+L\}$ (\texttt{Fin.castAdd}, \texttt{Fin.natAdd}, \texttt{Fin.prod\_univ\_add}), all from Mathlib
+\cite{Mathlib} (v4.37.0, pinned) by the author's decision \cite{Lang}.
+
+\noindent\textbf{Not taken from Mathlib}: $r_\parallel$, $\mathrm{ev}_{\xo=0}$, $\iota$, $\iota(r)$, $G$, $\iota_{\xo}$ and
+$e^{\vy_\perp\cdot\pd_{\vz_\perp}}$; they are built from the author's notions of the blueprint PLOC.
+
+%======================================================================
+\section{Register of duplicate notions (manuscript \texorpdfstring{$\leftrightarrow$}{<->} Mathlib)}
+
+The register is generated from the Lean file \texttt{Duplicates.lean}; every
+name is checked by Lean. Kinds as in the blueprint PLOC; \textbf{N}: not compared. There was no instruction to compare.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.12\linewidth}
+>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}
+>{\raggedright\arraybackslash}p{0.07\linewidth}@{}}
+\toprule
+Place & Notion: own Lean names & Mathlib & Kind\\\midrule\endhead
+expan\-sions & $r_\parallel$, $\mathrm{ev}_{\xo=0}$: \texttt{rPar}, \texttt{restr}, \texttt{evPar} & \texttt{MvPolynomial.\allowbreak{}eval$_2$Hom} & N\\
+a) & $\iota$ on $V\ps{\vx}$: \texttt{iota0} & \texttt{MvPowerSeries} & N\\
+c), d) & $\iota_{\xo}$: \texttt{iota}, \texttt{iotaR}, \texttt{iotaRInv} & \texttt{MvPowerSeries.\allowbreak{}invOfUnit} & N\\
+b) & $e^{\vy_\perp\cdot\pd_{\vz_\perp}}$: \texttt{expPerpE2}, \texttt{expPerpE1} & --- & N\\
+\bottomrule
+\end{longtable}}
+
+%======================================================================
+\section{Independent back-translation: result}
+
+One independent agent translated the namespaces \texttt{PolyLoc} and \texttt{Expansions} together
+(see Blueprint PLOC, Appendix~C). It received only the outputs of \texttt{\#check} (with binder types) and the bodies of the
+definitions without comments; it did not see the manuscript \cite{NL1}, this document or the \texttt{.lean} files. Its
+translation covers all 56 names of
+\texttt{Expansions}, and it found no statement that looks false. The comparison with this blueprint, point by point:
+
+\begin{enumerate}[leftmargin=1.4em,label=(\arabic*)]
+\item \emph{Agreement.} The translation describes exactly the definitions and statements of \S\S1--4 above: $r_\parallel$
+as $r$ at $\xo=0$ and the evaluation $\K\ps{\vx}_r\to\K\ps{\xp}_{r_\parallel}$; the identification of a) of
+$V\ps{\vx}$ with $V\ps{\xp}\ps{\xo}$, with $\xo$ as the last block of variables as in the manuscript; the series
+$\iota(r)$ with invertible constant term $r_\parallel/1$; $\iota(P/r^n)=\iota(r)^{-n}\iota(P)$, well defined; the module
+rule of d) (Theorem~\ref{thm:iotaact}); the morphism of algebras with $1$ of c) (Theorem~\ref{thm:iotamul}); uniqueness and
+the trivial target for $r_\parallel=0$ (Theorem~\ref{thm:iotaunique}); the exponential in the variables $\xo$ and b) in
+alternatives (E2) (every characteristic) and (E1) (characteristic $0$) (Theorem~\ref{thm:b}).
+\item \emph{Points that are as intended.} c) is a statement about $\K\ps{\vx}_r$, and the multiplicativity, $\iota(1)=1$,
+uniqueness and b) are proved there, as the manuscript asks; for a space $V$ the manuscript asks in d) for a module
+morphism over c), which is Theorem~\ref{thm:iotaact}. Injectivity of $\iota$ and an algebra-valued version are not
+asked and not formalized. For $r_\parallel=0$ the target is $0$, as the manuscript says. The formula b) for $r^{-n}$
+(\texttt{iota\_rpow\_E2}) is a special case of Theorem~\ref{thm:b}; it is stated separately because it is the
+manuscript's formula b). The guard ``characteristic $0$'' on the exponential of alternative (E1) is that of the
+alternative. Two lemmas on fractions over $\K$ (\texttt{rInv\_mul\_ofM}, \texttt{scalarAct\_eq\_mul}) and the lemma
+\texttt{iotaK\_iterate} (over $\K$ the action of $\iota(r)^{-1}$ is the multiplication by it) are auxiliary steps of this section and keep their
+names. In the register the column of theorems lists, as in the earlier registers of the project, the main theorems on
+the own notion, and the Mathlib column names the nearest Mathlib notion without identifying it.
+\end{enumerate}
+No serious discrepancy between the manuscript and the Lean code was found.
+
+%======================================================================
+\section{Register of concepts}\label{app:register}
+
+Every concept of \cite{NL1} has an identifier EXPN.$n$ from the project's register of concepts. It stands in parentheses after the number of each item that defines or states the concept (for example Definition~4.1 (EXPN.05)), and the Uses line of an item lists the concepts on which it depends; identifiers PLOC.$n$ refer to the blueprint PLOC of \cite{NL1}. The table lists the concepts in the order in which \cite{NL1} introduces them. \emph{Items}: the items of this blueprint that carry the identifier; \emph{Mathlib}: the corresponding Mathlib notions recorded in the register (tool: used only inside proofs; foundation: standard linear algebra taken from Mathlib; D, as in Appendix~B: own name for a Mathlib object). The relation of each notion to Mathlib is described in Appendices~A and~B; by the author's rule an own definition is not identified with a Mathlib notion without the author's instruction.
+
+{\scriptsize\setlength{\tabcolsep}{2.5pt}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.125\linewidth}>{\raggedright\arraybackslash}p{0.075\linewidth}>{\raggedright\arraybackslash}p{0.125\linewidth}>{\raggedright\arraybackslash}p{0.205\linewidth}@{}}
+\toprule
+ID & Concept & Source & Items & Uses & Mathlib\\\midrule\endhead
+\conceptgroup{1}{\texorpdfstring{$r_\parallel$ and the restriction to $\xo=0$}{r-parallel and the restriction}}
+\conceptrow{EXPN.01}{$r_\parallel(\xp):=r(\xp,0)$; $\mathrm{ev}_{\xo=0}$}{\cite[expansions]{NL1}}{\citem{1.1}, \citem{1.2}}{\cidx{PLOC.03}, \cidx{PLOC.04}, \cidx{PLOC.12}}{---}
+\conceptgroup{2}{\texorpdfstring{$\iota$ on $V\ps{\vx}$}{iota on power series}}
+\conceptrow{EXPN.02}{a) $\iota$ on $V\ps{\vx}$: $V\ps{\vx}\cong V\ps{\xp}\ps{\xo}\to V\ps{\xp}_{r_\parallel}\ps{\xo}$}{\cite[expansions, a)]{NL1}}{\citem{2.1}}{\cidx{PLOC.12}, \cidref{EXPN.01}}{---}
+\conceptrow{EXPN.03}{$\iota(r)$ with constant term $r_\parallel$ and its inverse $G$}{\cite[expansions, b)]{NL1}}{\citem{2.2}}{\cidref{EXPN.02}, \cidx{PLOC.10}}{\texttt{Mv\allowbreak{}Power\allowbreak{}Series.\allowbreak{}inv\allowbreak{}Of\allowbreak{}Unit} (not compared)}
+\conceptgroup{3}{\texorpdfstring{$\iota_{\xo}$ on fractions}{iota on fractions}}
+\conceptrow{EXPN.04}{$\iota_{\xo}(P/r^n)=G^n\iota(P)$; c) algebra morphism with $1$, unique; d) module morphism}{\cite[expansions, c), d)]{NL1}}{\citem{3.1}, \citem{3.2}, \citem{3.3}, \citem{3.4}}{\cidref{EXPN.02}, \cidref{EXPN.03}, \cidx{PLOC.05}, \cidx{PLOC.06}}{---}
+\conceptgroup{4}{\texorpdfstring{b) $\iota_{\xo}=\mathrm{ev}_{\vz_\perp=0}\circ e^{\vy_\perp\cdot\pd_{\vz_\perp}}$}{b) iota via the exponential}}
+\conceptrow{EXPN.05}{b) $\iota=\mathrm{ev}_{\vz_\perp=0}\circ e^{\vy_\perp\cdot\pd_{\vz_\perp}}$ in (E2) and (E1)}{\cite[expansions, b)]{NL1}}{\citem{4.1}, \citem{4.2}}{\cidref{EXPN.04}, \cidx{PLOC.08}, \cidx{PLOC.11}}{---}
+\bottomrule
+\end{longtable}}
+
+%======================================================================
+\begin{thebibliography}{Mathlib}
+\addcontentsline{toc}{section}{References}
+
+\bibitem[NL1]{NL1} \href{https://drive.google.com/file/d/1VEPsKqjaeHQDeJBAnz-1KwHap_KsPtT8/view}{Polynomial localizations and expansions}, typeset of \href{https://drive.google.com/file/d/1fYpQ-VxZPjyD9H8kYwvB2i9Tjhlnm-8X/view}{handwritten notes}.
+
+\bibitem[L]{Lang} S.~Lang, \emph{Algebra}, revised third edition, Graduate Texts in Mathematics 211, Springer, New York, 2002.
+DOI: \href{https://doi.org/10.1007/978-1-4613-0041-0}{10.1007/978-1-4613-0041-0}.
+
+\bibitem[B]{BourbakiE} N.~Bourbaki, \emph{Algebra I, Chapters 1--3}, Elements of Mathematics, Springer, Berlin, 1989 (English
+translation of 1974); the French second edition \cite{BourbakiF} has the same chapters.
+
+\bibitem[BF]{BourbakiF} N.~Bourbaki, \emph{Alg\`ebre, Chapitres 1 \`a 3}, 2nd ed., Springer, Berlin, 2007.
+DOI: \href{https://doi.org/10.1007/978-3-540-33850-5}{10.1007/978-3-540-33850-5}.
+
+\bibitem[Mathlib]{Mathlib} The mathlib Community, The Lean mathematical library, in: \emph{Proceedings of the 9th ACM SIGPLAN International
+Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, pp.~367--381.
+DOI: \href{https://doi.org/10.1145/3372885.3373824}{10.1145/3372885.3373824}. Version used: Mathlib v4.37.0 (pinned).
+
+\bibitem[Lean4]{Lean4} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in: \emph{Automated Deduction --
+CADE~28}, Lecture Notes in Computer Science, Springer, 2021, pp.~625--635.
+DOI: \href{https://doi.org/10.1007/978-3-030-79876-5_37}{10.1007/978-3-030-79876-5\_37}. Version used: Lean v4.37.0.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,894 @@
+\documentclass[12pt]{article}
+
+% STYLE
+\usepackage[T2A,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,bulgarian]{babel}
+%\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{indentfirst}
+
+%%% ДА СЕ БЛОКИРА ЗА A4-формат:
+\geometry{paperwidth=120mm,paperheight=251.75mm,left=8pt,right=8pt,top=8pt,bottom=8pt,heightrounded}\setstretch{1.2}
+
+%%% Включи за препратки:
+\usepackage[unicode=true,pdfencoding=auto,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\usepackage{amsmath, amssymb, amsfonts, amsthm, mathtools}
+\numberwithin{equation}{section}
+
+\usepackage{textcomp}
+
+\usepackage{mathrsfs}
+
+\usepackage{tikz}
+\usetikzlibrary{
+arrows.meta,
+calc,
+decorations.pathreplacing,
+matrix,
+positioning
+}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Забележка}[section]
+
+%%% ------------------------------------------------------------------
+%%% ДОБАВКИ КЪМ ШАПКАТА (за този документ)
+%%% ------------------------------------------------------------------
+\usepackage{xcolor}
+\usepackage{soulutf8}          % жълт маркер: \hl{...}
+\sethlcolor{yellow}
+\usetikzlibrary{cd,babel}      % комутативни диаграми; babel -- заради активния знак " в българския
+
+% Маркиране на корекции/допълнения (жълт маркер върху черния текст)
+\newcommand{\corr}[1]{\hl{#1}}                                              % текст (може да съдържа $...$)
+\newcommand{\hlm}[1]{{\setlength{\fboxsep}{1pt}\colorbox{yellow}{$#1$}}}     % кратка формула в реда
+\newcommand{\hlt}[1]{{\setlength{\fboxsep}{1pt}\colorbox{yellow}{#1}}}       % кратък текст в изнесена формула
+\newcommand{\hld}[1]{{\setlength{\fboxsep}{2pt}\colorbox{yellow}{$\displaystyle #1$}}} % формула в изнесен ред
+
+% Цветове от ръкописа
+\definecolor{msred}{RGB}{220,50,40}
+\definecolor{msblue}{RGB}{25,60,200}
+\definecolor{msviolet}{RGB}{150,40,170}
+
+% Означения
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\LL}{\mathbb{L}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\BiLin}{BiLin}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Ker}{Ker}
+\DeclareMathOperator{\Span}{Span}
+\DeclareMathOperator{\Com}{Com}
+\DeclareMathOperator{\Fock}{Fock}
+\DeclareMathOperator{\Mat}{Mat}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\pr}{pr}
+\DeclareMathOperator{\charop}{char}
+\newcommand{\opr}{\mathbin{\textcolor{msviolet}{\overset{\mathrm{opr}}{\otimes}}}}
+\newcommand{\Sym}{\mathscr{S}}            % симетрична група
+\newcommand{\pt}[1]{\par\medskip\noindent\textbf{#1}\ }
+\newcommand{\lbl}[1]{\underline{#1}}
+
+\newcommand{\longmapsfrom}{\mathrel{\reflectbox{$\longmapsto$}}}
+\setlength{\emergencystretch}{3em}
+\tikzcdset{arrow style=tikz, diagrams={>={Stealth[length=5pt]}}}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Конспект по линейна алгебра за напреднали}
+\end{center}
+
+\noindent\textit{Бележка на редактора.} \corr{С жълт маркер са отбелязани поправените грешки, уточненията и допълненията спрямо ръкописа.} Цветният текст (червен, син, лилав) следва цветовете в ръкописа. Въпросите от вида „защо?“, „пояснете!“ са упражнения от автора и са оставени без отговор. Списък на корекциите и систематизация на понятията и твърденията има в края (приложения~А и~Б).
+
+\tableofcontents
+
+\bigskip
+\noindent\lbl{Запомнете:} човек трябва да може да доказва и очевидните неща. Това е с цел човек да се научи да прави ясна разлика между аксиома и твърдение. Това също предпазва хората от изказване на „очевидни“ твърдения, които са грешни.
+
+%======================================================================
+\section{Векторно (\texorpdfstring{$\equiv$}{≡} линейно) пространство \texorpdfstring{$V$}{V} над поле \texorpdfstring{$\K$}{K}. Подпространства, линейни изображения "--- определения}
+
+\corr{Векторно пространство над полето $\K$ е множество $V$ с операции $+\colon V\times V\to V$ и $\cdot\colon \K\times V\to V$, такива че $(V,+)$ е абелева група и за всички $\alpha,\beta\in\K$, $u,v\in V$ е изпълнено: $\alpha(u+v)=\alpha u+\alpha v$, $(\alpha+\beta)v=\alpha v+\beta v$, $(\alpha\beta)v=\alpha(\beta v)$, $1v=v$.}
+
+\corr{Подмножество $L\subseteq V$ е (линейно) подпространство, ако $0\in L$ и $\alpha_1 l_1+\alpha_2 l_2\in L$ за всички $\alpha_1,\alpha_2\in\K$, $l_1,l_2\in L$.}
+
+\corr{Изображение $A\colon V\to W$ между векторни пространства над $\K$ е линейно, ако $A(\alpha_1 v_1+\alpha_2 v_2)=\alpha_1 Av_1+\alpha_2 Av_2$ за всички $\alpha_1,\alpha_2\in\K$, $v_1,v_2\in V$.}
+
+%======================================================================
+\section{Някои производни конструкции на векторни пространства}
+
+\pt{а)} Ако $S$ е множество, $V$ "--- векторно пространство, то
+\[
+V^S=\{\,f\mid f\colon S\to V\,\}\equiv\{\,(v_s)_{s\in S}\mid v_s\in V\,\}
+\]
+с поточкови операции (опишете ги!) е векторно пространство.
+
+\pt{б)}
+\[
+V^{(S)}:=\{\,f\in V^S\mid f^{-1}(V\setminus\{0\}) \text{ е крайно множество}\,\}
+\]
+е линейно подпространство на $V^S$.
+
+\pt{в)} Ако $L$ е линейно пространство над полето $\K$, над което е и $V$, то
+\begin{multline*}
+\Hom_\K(L,V)\equiv\Hom(L,V)\\
+:=\{\,A\in V^L\mid A\colon L\to V \text{ е \corr{линейно}}\,\}
+\end{multline*}
+е линейно подпространство на $V^L$.
+
+$\Hom(L,V)$ линейно подпространство ли е на $V^{(L)}$?
+
+\pt{г)} $V^*:=\Hom_\K(V,\K)$ "--- дуалното пространство на $V$.
+
+\pt{д)} Ако $L_1$ и $L_2$ са линейни пространства над същото поле $\K$, над което е и $V$, то
+\begin{multline*}
+\BiLin_\K(L_1,L_2;V)\\
+:=\{\,B\in V^{L_1\times L_2}\mid B\colon L_1\times L_2\to V \text{ е \corr{билинейно}}\,\}
+\end{multline*}
+е линейно подпространство на $V^{L_1\times L_2}$ \corr{(билинейно $=$ линейно по всеки от аргументите при фиксиран другия)}.
+
+%======================================================================
+\section{Базиси и матрици}
+
+\pt{а)} Изборът на базис във векторното пространство $V$ над полето $\K$ е равносилен на задаване на линеен изоморфизъм
+\[
+V\cong\K^{(S)}\qquad(\text{защо?}),
+\]
+т.е. на казване, че във $V$ е зададен базис
+\[
+\{e_s\}_{s\in S},
+\]
+индексиран с $S$.
+
+\pt{б)} Кардиналността на $S$, което индексира базиса, не зависи от избора на базис (теорема!) и се нарича размерност на векторното пространство.
+
+За \corr{безкрайномерни} линейни пространства \corr{базисът в} горния \corr{смисъл} се нарича базис на Хамел (Hamel), за да се различава от топологичните базиси.
+
+Съществуването на базиси на Хамел следва от аксиомата за избора \corr{(чрез лемата на Цорн)}.
+
+\pt{в)} \lbl{Упражнение.} Нека $\R[t]$ е линейното пространство от полиноми на $t$ с реални коефициенти, а $\R[\![t]\!]$ е линейното пространство на формалните степенни редове. Можете ли да посочите базиси на Хамел? Докажете, че
+\[
+\R[t]\cong\R^{(\N)},\qquad \R[\![t]\!]\cong\R^{\N}\cong\R[t]^*.
+\]
+
+\pt{г)} Ако
+\[
+\left.\begin{aligned}
+v&=v^\mu e_\mu\in V\\
+w&=w^\nu f_\nu\in W
+\end{aligned}\ \right\}\ \text{разлагане по базиси}
+\]
+и $w=Av$, \corr{където $A\colon V\to W$ е линейно изображение}, то
+\[
+w^\nu=A^\nu_\mu v^\mu,\qquad Ae_\mu=:A^\nu_\mu f_\nu .
+\]
+\corr{(Тук и по-нататък по повтарящ се горен и долен индекс се сумира — правило на Айнщайн.)}
+
+\pt{д)} Дуален базис "--- базис в $V^*$ \corr{(при $\dim V<\infty$; в безкрайномерния случай $\{e^\mu\}$ е линейно независима, но не е базис)}:
+\[
+e^\mu(e_\nu)=\delta^\mu_\nu .
+\]
+Така, \corr{ако $\{f^\nu\}$ е дуалният базис на $\{f_\nu\}$ в $W^*$, то}
+\[
+A^\mu_\nu=\hld{f^\mu}(Ae_\nu)
+\]
+\corr{(при $W=V$, $f_\nu=e_\nu$: $A^\mu_\nu=e^\mu(Ae_\nu)$, както е в ръкописа).}
+
+%======================================================================
+\section{Дуализация}
+
+\pt{а)} Спрягане (транспониране) на линейно изображение:
+\[
+A\colon V\to W,\qquad A^*\colon W^*\to V^* .
+\]
+Определение: $(A^*\psi)(v)=\psi(Av)$ "--- пояснете го?
+
+Свойства:
+\begin{itemize}
+\item $(A\circ B)^*=B^*\circ A^*$;
+\item $(A^{-1})^*=(A^*)^{-1}$ \corr{(ако $A$ е обратимо)};
+\item матрицата на $A^*$ \corr{в дуалните базиси $\{f^\nu\}$ на $W^*$ и $\{e^\mu\}$ на $V^*$} е транспонираната матрица, обаче: $(A^*)^\nu_\mu=A^\nu_\mu$ "--- защо?
+\end{itemize}
+
+\pt{б)} Естествено линейно изображение:
+\[
+j_V\colon V\to V^{**},\qquad j_V(v)(\psi):=\psi(v)
+\]
+"--- пояснете? Запишете го \corr{в} базис "--- защо $j_V$ е изоморфизъм, ако $V$ е \corr{крайномерно}?
+
+За знаещите теория на категориите "--- покажете, че $j_V$ е естествена трансформация между функтори \corr{(между идентитетния функтор и функтора $V\mapsto V^{**}$ в категорията на векторните пространства над $\K$)}. \corr{Впоследствие} всяко използване на думата „естествено“ ще има точния смисъл на \corr{естествена} трансформация между функтори.
+
+%======================================================================
+\section{Следа на ендоморфизми на \texorpdfstring{\corr{крайномерни}}{крайномерни} линейни пространства}
+
+\[
+\End(V):=\Hom_\K(V,V).
+\]
+За $A\in\End(V)$:
+\[
+\tr(A):=e^\mu(Ae_\mu)=A^\mu_\mu
+\]
+"--- не зависи от избрания базис.
+
+Свойства:
+\[
+\tr(AB)=\tr(BA),\qquad \tr(1_V)=\dim V
+\]
+"--- тук $\tr\equiv\tr_V$ \corr{(а $\dim V$ се разбира като елемента $\dim V\cdot 1_\K$ на $\K$)}. По-общо, ако $A\in\Hom(V,W)$, а $B\in\Hom(W,V)$, то
+\[
+\hld{\tr_W(AB)=\tr_V(BA)}
+\]
+\corr{(в ръкописа индексите $V$ и $W$ са разменени; тук $AB\colon W\to W$, а $BA\colon V\to V$).}
+
+%======================================================================
+\section{Фактор-пространство}
+
+\pt{а)} \lbl{Определение.} Нека $V$ "--- векторно пространство, $L\subseteq V$ е линейно подпространство.
+\[
+v_1\sim_L v_2\ \overset{\text{опр.}}{\iff}\ v_1-v_2\in L\quad\text{"--- релация на еквивалентност;}
+\]
+\[
+V/L:=V/{\sim_L},\qquad [v]_L\equiv v+L=\{\,v_1\in V\mid v_1\sim_L v\,\},
+\]
+\[
+\alpha_1[v_1]_L+\alpha_2[v_2]_L:=[\alpha_1v_1+\alpha_2v_2]_L\qquad(\alpha_1,\alpha_2\in\K,\ v_1,v_2\in V).
+\]
+Коректност?
+\[
+\pi_L\colon V\twoheadrightarrow V/L\colon v\mapsto[v]_L
+\]
+"--- канонична проекция, епиморфизъм.
+
+\pt{б)} \lbl{Теорема за епиморфизма.} Нека $L\subseteq V$ "--- както в а), и нека $A\colon V\twoheadrightarrow W$ е линеен епиморфизъм. \corr{Ако}
+\[
+\Ker A:=\{\,v\in V\mid Av=0\,\}\equiv L,
+\]
+то $\exists!$ изоморфизъм $\tilde A\colon V/L\xrightarrow{\ \cong\ }W$, такъв че
+\[
+A=\hld{\tilde A\circ\pi_L}.
+\]
+
+По-общо, ако за \corr{линейното} $B\colon V\to H$ е в сила, че $\Ker B\supseteq L$, то $\exists!$ \corr{линейно} $\tilde B\colon V/L\to H$ така, че $B=\hld{\tilde B\circ\pi_L}$, т.е.
+\[
+\begin{tikzcd}[column sep=3.2em, row sep=2.6em]
+ & & V/L \arrow[dd, dashed, "\tilde B"] \\
+L \arrow[r, tail, "i_L"'] \arrow[urr, bend left=32, "0"] \arrow[drr, bend right=32, "0"'] & V \arrow[ur, "\pi_L" near end] \arrow[dr, "B"' near end] & \\
+ & & H
+\end{tikzcd}
+\]
+
+\pt{в)} За $L\subseteq V$, както в а), полагаме
+\[
+L^\perp:=\{\,\varphi\in V^*\mid \varphi|_L=0\,\}
+\]
+\textcolor{msred}{(анулатор на $L$)} "--- линейно подпространство на $\hlm{V^*}$.
+
+Докажете, че $\pi_L^*\colon(V/L)^*\to V^*$ задава изоморфизъм $(V/L)^*\cong L^\perp$.
+
+%======================================================================
+\section{Пряка сума, преки допълнения}
+
+\pt{а)} Абстрактна пряка сума:
+\[
+L\oplus W:=L\times W
+\]
+с операции
+\[
+\alpha_1(l_1,w_1)+\alpha_2(l_2,w_2)=(\alpha_1l_1+\alpha_2l_2,\ \alpha_1w_1+\alpha_2w_2).
+\]
+
+\pt{б)} „Вътрешна пряка сума“ "--- \lbl{теорема:} Нека $V$, $L$, $W$ "--- линейни пространства, $L\subseteq V$, $W\subseteq V$ \corr{(подпространства)}, $L\cap W=0$ и
+\[
+L+W:=\{\,l+w\mid l\in L,\ w\in W\,\}=V.
+\]
+Тогава $L\times W\to V\colon(l,w)\mapsto l+w$ задава линеен изоморфизъм
+\[
+L\oplus W\cong V.
+\]
+
+\pt{в)} В категорни термини а) се нарича категорно \corr{пряко} произведение и се определя \corr{(с точност до единствен изоморфизъм)} от универсалното диаграмно свойство \corr{(за всяко $H$ и всички линейни $A\colon H\to L$, $B\colon H\to W$ съществува единствено линейно $\langle A,B\rangle\colon H\to L\times W$ с $\pr_L\circ\langle A,B\rangle=A$, $\pr_W\circ\langle A,B\rangle=B$)}:
+\[
+\begin{tikzcd}[column sep=3.6em, row sep=3.2em]
+L & L\times W \arrow[l, "\pr_L"'] \arrow[r, "\pr_W"] & W \\
+ & H \arrow[ul, bend left=28, "A"] \arrow[u, dashed, "{\langle A,B\rangle}"'] \arrow[ur, bend right=28, "B"'] &
+\end{tikzcd}
+\]
+
+Категорната пряка сума се определя от универсалното диаграмно свойство \corr{(за всички линейни $A\colon L\to H$ и $B\colon W\to H$ съществува единствено линейно $A+B\colon L\oplus W\to H$, такова че $(A+B)\circ i_L=A$ и $(A+B)\circ i_W=B$; тук $(A+B)(l,w)=Al+Bw$)}:
+\[
+\begin{tikzcd}[column sep=3.6em, row sep=3.2em]
+L \arrow[r, "i_L"] \arrow[dr, bend right=28, "A"'] & L\oplus W \arrow[d, dashed, "A+B"] & W \arrow[l, "i_W"'] \arrow[dl, bend left=28, "B"] \\
+ & H &
+\end{tikzcd}
+\]
+Теоремата в подточка б) гласи, че в категорията на векторните пространства има естествен изоморфизъм
+\[
+L\times W\cong L\oplus W .
+\]
+\corr{(По-точно: във векторните пространства крайните категорни произведения и суми съвпадат — $L\times W$ от а) с вложенията $i_L(l)=(l,0)$, $i_W(w)=(0,w)$ удовлетворява и универсалното свойство на сумата; теоремата в б) показва, че всяко вътрешно разлагане $V=L+W$, $L\cap W=0$, реализира този обект.)}
+
+\pt{г)} Безкрайни преки произведения и преки суми "--- определят се категорно \corr{и се реализират така (с покомпонентни операции)}:
+\[
+\prod_a V_a:=\{\,(v_a)_a\mid v_a\in V_a\ (\forall a)\,\}
+\]
+"--- теоретико-множественото произведение;
+\[
+\bigoplus_a V_a:=\Big\{\,(v_a)_a\in\prod_a V_a\ \Big|\ v_a\neq0 \text{ за \corr{крайно} много } a\,\Big\}.
+\]
+Така, $V^{(S)}=\bigoplus_{s\in S}V$, $V^S=\prod_{s\in S}V$.
+
+%======================================================================
+\section{Скаларни произведения}
+
+\pt{а)} $g\colon V\times V\to\K$ "--- \corr{билинейно} "--- се нарича скаларно произведение, т.е. $g\in\BiLin(V,V;\K)$.
+\begin{itemize}
+\item $g$ е симетрично, ако $g(v_1,v_2)=g(v_2,v_1)$ \corr{за всички $v_1,v_2\in V$};
+\item $g$ е антисиметрично, ако $g(v_1,v_2)=-g(v_2,v_1)$ \corr{за всички $v_1,v_2\in V$};
+\item $g$ е неизродено, ако
+\[
+\begin{gathered}
+\forall v_1\in V\hlm{\setminus\{0\}}\ \exists v_2\in V\colon g(v_1,v_2)\neq0\\
+\text{и}\quad\forall v_2\in V\hlm{\setminus\{0\}}\ \exists v_1\in V\colon g(v_1,v_2)\neq0 .
+\end{gathered}
+\]
+\end{itemize}
+
+\pt{б)} За $\forall g\in\BiLin(V,V;\K)$ нека
+\[
+\hat g\in\Hom_\K(V,V^*),\qquad \hat g(v)(v'):=g(v,v')
+\]
+"--- пояснете?
+
+Обратно: ако $G\in\Hom_\K(V,V^*)$, то
+\[
+\check G\in\BiLin(V,V;\K),\qquad \check G(v_1,v_2):=G(v_1)(v_2)
+\]
+"--- пояснете?
+
+Тогава $\check{\hat g}=g$, $\hat{\check G}=G$. Следователно, имаме естествен изоморфизъм
+\[
+\BiLin(V,V;\K)\cong\Hom_\K(V,V^*).
+\]
+
+\pt{в)} Докажете, че ако $V$ е \corr{крайномерно} и приемем $j_V\colon V\xrightarrow{\cong}V^{**}$ за отъждествяване, то
+\begin{itemize}
+\item $g$ е симетрично $\iff$ $\hat g^*=\hat g$;
+\item $g$ е антисиметрично $\iff$ $\hat g^*=-\hat g$;
+\item $g$ е неизродено $\iff$ $\hat g$ е обратимо.
+\end{itemize}
+Запишете горните равенства с участието на $j_V$.
+
+Изображението $\hat g$ е трансформацията
+\[
+\text{вектор}\ \longmapsto\ \text{ковектор},
+\]
+индуцирана от скаларното произведение, и в координати съответства на \corr{сваляне на индекс, а $\hat g^{-1}$ (когато съществува) — на вдигане на индекс} "--- проверете!
+
+\lbl{Теорема.} Нека $g$ е симетрично или антисиметрично и да определим ядро на $g$ като
+\[
+\Ker g:=\Ker\hat g .
+\]
+Тогава
+\begin{enumerate}
+\item[(1)] $v\in\Ker g\iff\forall w\in V\colon g(v,w)=0$;
+\item[(2)] $v\in\Ker g\iff\forall w\in V\colon g(w,v)=0$;
+\item[(3)] върху $V/\Ker g$ има еднозначно индуцирано скаларно произведение $\tilde g$, така че $\tilde g([v],[w])=g(v,w)$. При това $\tilde g$ е неизродено.
+\end{enumerate}
+
+\pt{г)} Неизродени подпространства, изотропни подпространства, ортогонални допълнения.
+
+\corr{Предполагаме} тук, че $g\colon V\times V\to\K$ е симетрично или антисиметрично. Ако $W\subseteq V$ е линейно \corr{подпространство}, то ограничението
+\[
+g_W:=g|_{W\times W}\colon W\times W\to\K
+\]
+е също \corr{съответно} симетрично или антисиметрично.
+
+Подпространството $W$ се \corr{нарича} неизродено спрямо $g$, ако $g_W$ е неизродено. Ако $g_W=0$, то $W$ се нарича изотропно.
+
+Да определим ортогонално допълнение \corr{спрямо} $g$:
+\[
+W^{\perp_g}:=\{\,v\in V\mid \forall w\in W\colon \underbrace{g(v,w)=0}_{\iff\ g(w,v)=0}\,\}.
+\]
+Тогава:
+\begin{enumerate}
+\item[(1)] $V^{\perp_g}=\Ker g$;
+\item[(2)] $W$ е неизродено за $g$ $\iff$ $W^{\perp_g}\cap W=0$ $\iff$ $V=W\oplus W^{\perp_g}$ \corr{(второто „$\iff$“ — при $\dim W<\infty$)};
+\item[(3)] $W$ е изотропно за $g$ $\iff$ $W^{\perp_g}\supseteq W$.
+\end{enumerate}
+
+Използвайки (2), всяко симетрично или антисиметрично скаларно произведение \corr{(в крайномерния случай и при $\charop\K\neq2$)} може да се приведе в каноничен вид за определени базиси.
+
+\pt{д)} Псевдо-евклидови пространства "--- това са векторни пространства над $\R$ със симетрично неизродено скаларно произведение. Ако $V$ е такова, $\dim V=n<\infty$, $g\colon V\times V\to\R$ е скаларното произведение, то $\exists$ псевдоортонормиран базис на $V$:
+\[
+g(e_\mu,e_\nu)=\eta_\mu\delta_{\mu\nu},\qquad
+\begin{aligned}
+\eta_\mu&=1, & \mu&=1,\dots,p,\\
+\hlm{\eta_\mu}&=-1, & \mu&=p+1,\dots,n,
+\end{aligned}
+\]
+$q:=n-p$, $V\cong\R^{p,q}$ "--- числата $p$ и $q$ не зависят от избора на \corr{псевдоортонормирания} базис \corr{(закон за инерцията на Силвестър)}.
+
+\medskip
+\noindent\textcolor{msred}{\lbl{Задача.} Нека в $\Mat_n(\R):=\End(\R^n)$ е зададено скаларното произведение
+\[
+(A,B)\mapsto\tr(AB).
+\]
+Покажете, че е неизродено и симетрично, и определете сигнатурата му \corr{$(p,q)$}, $p+q=n^2$.}
+
+%======================================================================
+\section{Тензорно произведение}
+
+\pt{а)} Определение чрез универсалната диаграма
+\[
+\begin{tikzcd}[column sep=4em, row sep=3em]
+V\times W \arrow[r, "\otimes"] \arrow[dr, bend right=22, "\Psi"'] & V\otimes W \arrow[d, dashed, "\tilde\Psi"] \\
+ & L
+\end{tikzcd}
+\]
+\corr{($\otimes$ е билинейно и за всяко пространство $L$ и всяко билинейно $\Psi\colon V\times W\to L$ съществува единствено линейно $\tilde\Psi\colon V\otimes W\to L$ с $\Psi=\tilde\Psi\circ\otimes$)}, което задава естествен изоморфизъм
+\[
+\BiLin(V,W;L)\cong\Hom(V\otimes W,L),\qquad \Psi\longmapsto\tilde\Psi .
+\]
+
+\pt{б)} Определение в \corr{крайномерния} случай чрез свойствата: $V\times W\xrightarrow{\ \otimes\ }V\otimes W$ е:
+\begin{itemize}
+\item билинейно изображение;
+\item ако $\{e_\mu\}\subseteq V$, $\{f_\nu\}\subseteq W$ "--- базиси, то $\{e_\mu\otimes f_\nu\}\subseteq V\otimes W$ е базис.
+\end{itemize}
+(Теорема: последното е достатъчно да се \corr{изпълни} за една двойка базиси на $V$ и $W$.)
+
+\pt{в)} Конструкция:
+\[
+V\otimes W:=\K^{(V\times W)}\big/\mathrm{BiLin},
+\]
+където $\mathrm{BiLin}:=$ \corr{линейната обвивка ($\Span_\K$) на всички елементи от вида}
+\[
+\begin{aligned}
+&\chi_{\{(\alpha_1v_1+\alpha_2v_2,\,w)\}}-\alpha_1\chi_{\{(v_1,w)\}}-\alpha_2\chi_{\{(v_2,w)\}},\\
+&\chi_{\{(v,\,\alpha_1w_1+\alpha_2w_2)\}}-\alpha_1\chi_{\{(v,w_1)\}}-\alpha_2\chi_{\{(v,w_2)\}}
+\end{aligned}
+\]
+\corr{($v,v_1,v_2\in V$, $w,w_1,w_2\in W$, $\alpha_1,\alpha_2\in\K$; $\chi_{\{(v,w)\}}\in\K^{(V\times W)}$ е характеристичната функция на $\{(v,w)\}$), а $v\otimes w:=[\chi_{\{(v,w)\}}]$. Тук $\mathrm{BiLin}$ е подпространство на $\K^{(V\times W)}$, а не пространството от билинейни изображения.}
+
+\pt{г)} За $A_1\in\Hom(V_1,W_1)$, $A_2\in\Hom(V_2,W_2)$:
+\[
+\begin{gathered}
+A_1\opr A_2\in\Hom(V_1\otimes V_2,\ W_1\otimes W_2),\\
+(A_1\opr A_2)(v_1\otimes v_2):=A_1(v_1)\otimes A_2(v_2)
+\end{gathered}
+\]
+"--- защо е достатъчно за определение?
+\[
+(A_1\opr A_2)\circ(B_1\opr B_2)=(A_1\circ B_1)\opr(A_2\circ B_2)
+\]
+\corr{(за $B_1\in\Hom(U_1,V_1)$, $B_2\in\Hom(U_2,V_2)$; в ръкописа вторият знак е означен „op“).}
+
+\pt{д)} Ако $\K\supsetneq\LL$ са поле и подполе, а $V$ и $W$ са векторни пространства над $\K$, то $V$ и $W$ са също и векторни пространства над $\LL$. Например, може $\CC=\K\supsetneq\LL=\R$. Тогава има разлика над кое поле се прави тензорното произведение:
+\[
+V\otimes_\K W\ \neq\ V\otimes_\LL W
+\]
+\corr{(в общия случай не са изоморфни, напр. по размерност).}
+
+\pt{е)} Комплексификация: ако $V$ е \corr{линейно} пространство над $\R$, то
+\[
+V_\CC:=\CC\otimes_\R V=V\oplus iV\quad\hlt{(като реални пространства)}
+\]
+е векторно пространство над $\CC$.
+
+Забележете:
+\[
+\dim_\CC V_\CC=\dim_\R V=\tfrac12\dim_\R V_\CC .
+\]
+
+%======================================================================
+\section{Естествени изоморфизми в \texorpdfstring{\corr{крайномерния}}{крайномерния} случай \texorpdfstring{\textcolor{msblue}{(някои са и общи!)}}{(някои са и общи!)}}
+
+\pt{а)} $\K\otimes\K\ (\equiv\K\otimes_\K\K)\cong\K$.
+
+\pt{\textcolor{msblue}{б)}} $\textcolor{msblue}{(V\otimes W)\otimes L\cong V\otimes(W\otimes L)}$.
+
+\pt{\textcolor{msblue}{в)}} \textcolor{msblue}{$\tau_{V,W}\colon V\otimes W\xrightarrow{\ \cong\ }W\otimes V$, \quad $v\otimes w\mapsto w\otimes v$.}
+
+\pt{г)}
+\[
+\begin{gathered}
+\Hom(V,W)\cong V^*\otimes W,\qquad M_{\varphi,w}\ \longmapsfrom\ \varphi\otimes w,\\
+M_{\varphi,w}(v):=\varphi(v)\,w .
+\end{gathered}
+\]
+\[
+\begin{gathered}
+\Hom(V,V)\ni 1_V\ \longleftrightarrow\ e^\mu\otimes e_\mu\in\hlm{V^*\otimes V},\\
+A\ \longleftrightarrow\ A^\mu_\nu\,e^\nu\otimes e_\mu .
+\end{gathered}
+\]
+
+\pt{д)}
+\[
+V^*\otimes W^*\cong(V\otimes W)^*,\qquad \varphi\otimes\psi\longmapsto\varphi\opr\psi
+\]
+"--- пояснете го! \corr{(Тук $\varphi\opr\psi\colon V\otimes W\to\K\otimes\K\cong\K$.)}
+\[
+(V\oplus W)^*\cong V^*\oplus W^* .
+\]
+
+\noindent\textcolor{msviolet}{По-общо,
+\begin{gather*}
+\Hom(V_1,W_1)\otimes\Hom(V_2,W_2)\\
+\xrightarrow{\ \cong\ }\Hom(V_1\otimes V_2,\ W_1\otimes W_2),\\
+A_1\otimes A_2\longmapsto A_1\opr A_2,
+\end{gather*}
+където „\corr{операторното} тензорно произведение“ беше въведено в точка 9г.}
+
+\pt{е)} При изоморфизмите от в) и г) \corr{следващата диаграма е комутативна}:
+\[
+\begin{tikzcd}[column sep=4.6em, row sep=2.6em]
+\Hom(V,W) \arrow[r, "*"] \arrow[d, phantom, sloped, "\cong"] & \Hom(W^*,V^*) \arrow[d, phantom, sloped, "\cong"] \\
+V^*\otimes W \arrow[d, "\tau_{V^*,W}"'] & W^{**}\otimes V^* \arrow[d, phantom, sloped, "\equiv"] \\
+W\otimes V^* \arrow[r, "j_W\otimes 1_{V^*}"'] & W^{**}\otimes V^*
+\end{tikzcd}
+\]
+\corr{(в ръкописа долната стрелка е означена $j_W\otimes 1_V$; правилно е $1_{V^*}$).}
+
+\pt{ж)} $(V\oplus W)\otimes L\cong V\otimes L\oplus W\otimes L$.
+
+%======================================================================
+\section{Тензорната алгебра}
+
+\[
+T(V)=\K\oplus V\oplus V\otimes V\oplus\cdots=\bigoplus_{n=0}^{\infty}V^{\otimes n},
+\]
+където
+\[
+V^{\otimes n}=\underbrace{V\otimes\cdots\otimes V}_{n\text{ пъти}},\quad n=1,2,\dots,\qquad V^{\otimes0}=\K .
+\]
+Операцията
+\[
+(V^{\otimes n})\times(V^{\otimes m})\xrightarrow{\ \otimes\ }V^{\otimes(n+m)}
+\]
+индуцира
+\[
+T(V)\times T(V)\xrightarrow{\ \otimes\ }T(V)
+\]
+(защо?), което превръща $T(V)$ в асоциативна алгебра \corr{с единица $1\in\K=V^{\otimes0}$} (защо?).
+
+\lbl{Теорема.} \corr{За всяка асоциативна алгебра $\mathscr A$ с 1 и всяко линейно $\varphi\colon V\to\mathscr A$ съществува единствен морфизъм на асоциативни алгебри с 1 $\tilde\varphi\colon T(V)\to\mathscr A$, такъв че $\tilde\varphi|_V=\varphi$:}
+\[
+\begin{tikzpicture}[>={Stealth[length=5pt]}, every node/.style={inner sep=2pt}]
+\node (V) at (0,0) {$V$};
+\node (T) at (2.8,0) {$T(V)$};
+\node (A) at (2.8,-2.6) {$\mathscr A$};
+\draw[{Hooks[right]}->] (V) -- (T);
+\draw[->] (V) -- node[pos=0.55, below left=1pt, align=center, font=\small] {$\varphi$\\линейно} (A);
+\draw[->, dashed] (T) -- node[right] {$\tilde\varphi$} (A);
+\node[anchor=west, align=left, font=\footnotesize, text width=3.9cm] at (3.5,-1.3) {морфизъм на асоциативни алгебри с~1};
+\node[anchor=north, align=center, font=\small] at (A.south) {асоциативна\\алгебра с~1};
+\end{tikzpicture}
+\]
+
+%======================================================================
+\section{Симетрична и антисиметрична степен}
+
+\corr{(Навсякъде в тази точка $\charop\K=0$, напр. $\K=\R$ или $\CC$ — нужно е за множителя $1/n!$.)}
+
+\pt{а)} Проектор на симетризация
+\[
+P_s(v_1\otimes\cdots\otimes v_n)=\frac1{n!}\sum_{\sigma\in\Sym_n}v_{\sigma(1)}\otimes\cdots\otimes v_{\sigma(n)}
+\]
+и антисиметризация
+\[
+P_a(v_1\otimes\cdots\otimes v_n)=\frac1{n!}\sum_{\sigma\in\Sym_n}\hld{\sgn(\sigma)}\,v_{\sigma(1)}\otimes\cdots\otimes v_{\sigma(n)}
+\]
+\corr{(в ръкописа: $(-1)^{\sgn(\sigma)}$; правилно е $\sgn(\sigma)=\pm1$)}
+"--- разпространяват се еднозначно по \corr{линейност} върху $T(V)$:
+\[
+P_\chi\colon T(V)\to T(V)\qquad\text{за } \chi=\text{„}s\text{“ или „}a\text{“}.
+\]
+
+\lbl{Лема.}
+\[
+P_\chi^2=P_\chi,\qquad
+P_\chi\big(P_\chi(\omega_1)\otimes\cdots\otimes P_\chi(\omega_n)\big)=P_\chi(\omega_1\otimes\cdots\otimes\omega_n)
+\]
+\corr{($\omega_1,\dots,\omega_n\in T(V)$).}
+
+\pt{б)} Симетричната и външната алгебра
+\[
+S(V)\equiv S^\bullet(V):=P_s(T(V))=\bigoplus_{n=0}^\infty P_s(V^{\otimes n}),
+\]
+\[
+S^n(V):=P_s(V^{\otimes n}),
+\]
+$S(V)$ "--- (пълна) симетрична степен на $V$; $S^n(V)$ "--- $n$-та симетрична степен на $V$;
+\[
+\Lambda(V)\equiv\Lambda^\bullet(V):=P_a(T(V))=\bigoplus_{n=0}^\infty P_a(V^{\otimes n}),
+\]
+\[
+\Lambda^n(V):=P_a(V^{\otimes n}),
+\]
+$\Lambda(V)$ "--- (пълна) антисиметрична степен на $V$; $\Lambda^n(V)$ "--- $n$-та антисиметрична степен на $V$.
+
+Забележете: $S^0(V)=\K=\Lambda^0(V)$; също \corr{(при $\dim V<\infty$)}:
+\[
+\Lambda^n(V)\cong\K\ \text{ за } n=\dim V,\qquad \Lambda^n(V)=0\ \text{ за } n>\dim V .
+\]
+\[
+\omega_1\odot\omega_2:=P_s(\omega_1\otimes\omega_2)
+\]
+"--- симетризирано произведение,
+\[
+\omega_1\wedge\omega_2:=P_a(\omega_1\otimes\omega_2)
+\]
+"--- антисиметризирано (външно) произведение
+\corr{($\omega_1,\omega_2\in S(V)$, респ. $\Lambda(V)$)}.
+
+\lbl{Теорема.} а) $S(V)$ спрямо $\odot$ е комутативна асоциативна алгебра с 1 (която е и $\Z$-градуирана).
+б) $\Lambda(V)$ \corr{спрямо $\wedge$} е асоциативна алгебра с 1, която е $\Z$-градуирана и градуирано-комутативна.
+
+\lbl{Теорема.} Нека $V=V_0\oplus V_1$ е $\Z_2$-градуирано векторно пространство,
+\[
+\Com(V):=S(V_0)\otimes\Lambda(V_1)
+\]
+\corr{(с градуираното тензорно произведение на алгебри, т.е. $(a\otimes b)(a'\otimes b')=(-1)^{|b||a'|}aa'\otimes bb'$)}. Тогава \corr{за всяка градуирано-комутативна асоциативна алгебра $\mathscr A$ с 1 и всяко градуирано линейно $\varphi\colon V\to\mathscr A$ съществува единствен морфизъм $\tilde\varphi\colon\Com(V)\to\mathscr A$ на градуирано-комутативни асоциативни алгебри с 1, който продължава $\varphi$}:
+\[
+\begin{tikzpicture}[>={Stealth[length=5pt]}, every node/.style={inner sep=2pt}]
+\node (V) at (0,0) {$V$};
+\node (C) at (3.4,0) {$\Com(V)$};
+\node (A) at (3.4,-3.1) {$\mathscr A$};
+\draw[->] (V) -- node[above=3pt, align=center, font=\footnotesize] {градуирано\\линейно} (C);
+\draw[->] (V) -- node[pos=0.5, below left=2pt, align=center, font=\footnotesize] {$\varphi$\\градуирано\\линейно} (A);
+\draw[->, dashed] (C) -- node[right] {$\tilde\varphi$} (A);
+\draw[decorate, decoration={brace, amplitude=4pt}] (4.05,-0.7) -- (4.05,-2.5);
+\node[anchor=west, align=left, font=\footnotesize, text width=3.3cm] at (4.25,-1.6) {морфизъм на градуирано-комутативни асоциативни алгебри с~1};
+\node[anchor=north, align=center, font=\footnotesize] at (A.south) {градуирано-комутативна\\асоциативна алгебра с~1};
+\end{tikzpicture}
+\]
+
+\pt{в)} Полиномиалната алгебра и симетричната алгебра.
+
+\lbl{Теорема.} Нека $x=x^1e_1+\dots+x^Ne_N$ е развитие \corr{в} базис на $V$. Тогава $\exists!$ изоморфизъм на комутативни (асоциативни) алгебри с 1
+\[
+S(V)\cong\underbrace{\K[x^1,\dots,x^N]}_{\mathclap{\substack{\text{алгебрата на полиноми на}\\ x^1,\dots,x^N\text{ с коефициенти в }\K}}},
+\]
+такъв, че $e_j\mapsto x^j$ за $\forall j=1,\dots,N$.
+
+\lbl{Обобщение.} Ако $V=V_0\oplus V_1$ е $\Z_2$-градуирано и $e_1,\dots,e_N$ "--- базис във $V_0$, $f_1,\dots,f_M$ "--- базис във $V_1$, то
+\[
+\Com(V)\cong\K[x^1,\dots,x^N]\otimes\Lambda_\K[\theta^1,\dots,\theta^M]
+\]
+"--- индуцирано от $e_j\mapsto x^j$, $\hlm{f_k}\mapsto\theta^k$.
+
+$\Lambda_\K[\theta^1,\dots,\theta^M]$ \corr{(асоциативната алгебра с 1, породена от $\theta^1,\dots,\theta^M$ с релациите $\theta^k\theta^l=-\theta^l\theta^k$)} се нарича също грасманова алгебра.
+
+\pt{г)} Ако $\{e_\mu\}_{\mu=1}^N$ е базис на $V$, то базис на $S^n(V)$ е
+\[
+e_{\mu_1}\odot\cdots\odot e_{\mu_n}\quad\text{за } 1\le\mu_1\le\cdots\le\mu_n\le N,
+\]
+а за $\Lambda^n(V)$ "---
+\[
+e_{\mu_1}\wedge\cdots\wedge e_{\mu_n}\quad\text{за } 1\le\mu_1\textcolor{msred}{<}\cdots\textcolor{msred}{<}\mu_n\le N .
+\]
+При това съответствието от подточка в) е:
+\[
+\begin{gathered}
+e_{\mu_1}\odot\cdots\odot e_{\mu_n}\ \leftrightarrow\ x^{\mu_1}\cdots x^{\mu_n}=(x^1)^{r_1}\cdots(x^N)^{r_N}\\
+(r_j:=\#\{\,i\mid\mu_i=j\,\}),
+\end{gathered}
+\]
+\[
+e_{\mu_1}\wedge\cdots\wedge e_{\mu_n}\ \leftrightarrow\ \theta^{\mu_1}\cdots\theta^{\mu_n}
+\]
+\corr{(при изоморфизма $\Lambda(V)\cong\Lambda_\K[\theta^1,\dots,\theta^N]$, $e_\mu\mapsto\theta^\mu$).}
+
+\lbl{Задача.} Нека $V^*\cong\R^3$ с базис $e^1,e^2,e^3$, дуален на стандартния базис $e_1,e_2,e_3$. \corr{Полиномът} $x^3+yz^2\in\hlm{\R}[x,y,z]$ съответства на елемент $\theta\in S^3(V^*)$. Запишете $\theta$ като симетрична 3-линейна форма над $V=\R^3$, т.е.
+\[
+\theta(x_1,y_1,z_1;\ x_2,y_2,z_2;\ x_3,y_3,z_3)=\ ?
+\]
+Каква е връзката между горната 3-линейна форма и полинома $x^3+yz^2$?
+
+\pt{д)} В квантовата теория на полето:
+\[
+\Com(V)=:\Fock(V)\quad\text{"--- пространство на Фок над } V .
+\]
+Ако $V$ е чисто четно, то $\Fock(V)=S(V)$ е бозонно пространство на Фок.
+Ако $V$ е чисто нечетно, то $\Fock(V)=\Lambda(V)$ е фермионно пространство на Фок.
+
+$S^n(V)$ и $\Lambda^n(V)$ са съответните $n$-частични подпространства.
+
+Хилбертовото скаларно произведение в $S(V)$ и $\Lambda(V)$ се индуцира от това във $V$ по схемите, описани в следващата точка \corr{(с уговорката, че хилбертовото скаларно произведение е над $\CC$ и е ермитово, т.е. полуторалинейно, а не билинейно)}.
+
+Всъщност, ако $V$ е \corr{безкрайномерно} хилбертово пространство, то $S^n(V)$ и $\Lambda^n(V)$ не са пълни и са само пред-хилбертови пространства, които заедно с $S(V)$ и $\Lambda(V)$ допълнително се попълват.
+
+%======================================================================
+\section{Индуцирани структури}
+
+\pt{а)} Ако $V$ е \corr{крайномерно} векторно пространство и $g$ е неизродено скаларно произведение върху $V$, то върху $V^*$ имаме индуцирано скаларно произведение:
+\[
+\tilde g:=g\circ(\hat g^{-1}\times\hat g^{-1}).
+\]
+$\tilde g$ е също неизродено и е симетрично или антисиметрично, ако $g$ е съответно такова.
+
+\pt{б)} Ако $V_1$ и $V_2$ са векторни пространства, които са снабдени със скаларни произведения $g_1$ и $g_2$, съответно, то:
+\begin{itemize}
+\item върху $V_1\oplus V_2$ има индуцирано скаларно произведение $g_1\oplus g_2$:
+\[
+(g_1\oplus g_2)(v_1\oplus v_2,\ w_1\oplus w_2):=g_1(v_1,w_1)+g_2(v_2,w_2);
+\]
+\item върху $V_1\otimes V_2$ има индуцирано скаларно произведение $g_1\otimes g_2$:
+\[
+(g_1\otimes g_2)(v_1\otimes v_2,\ w_1\otimes w_2):=g_1(v_1,w_1)\times g_2(v_2,w_2)
+\]
+\corr{(продължено билинейно върху $V_1\otimes V_2$)}.
+\end{itemize}
+При това
+\begin{enumerate}
+\item[(1)] ако $g_1$ и $g_2$ са неизродени, то и $g_1\oplus g_2$, и $g_1\otimes g_2$ са неизродени;
+\item[(2)] ако $g_1$ и $g_2$ са симетрични, то и $g_1\oplus g_2$, и $g_1\otimes g_2$ са симетрични;
+\item[(3)] ако $g_1$ и $g_2$ са антисиметрични, то $g_1\oplus g_2$ е антисиметрично, а $g_1\otimes g_2$ е симетрично;
+\item[(4)] ако $g_1$ е симетрично, а $g_2$ е антисиметрично, то $g_1\otimes g_2$ е антисиметрично.
+\end{enumerate}
+
+\pt{в)} За \corr{векторно пространство $V$} \corr{векторното} пространство $V^{\otimes r}\otimes V^{*\otimes s}$ се нарича пространство на тензорите над $V$ от тип $(r,s)$: $r$ пъти контравариантни и $s$ пъти ковариантни.
+
+Според подточки а) и б) във $V^{\otimes r}\otimes V^{*\otimes s}$ има скаларно произведение, индуцирано от скаларно произведение във $V$ \corr{(при $\dim V<\infty$ и неизродено $g$ — заради а))}.
+
+\pt{г)} Всеки линеен морфизъм $A\colon V\to W$ индуцира линейни изображения:
+\[
+\left.\begin{aligned}
+A^{\otimes r}&\colon V^{\otimes r}\to W^{\otimes r}\\
+A^{*\otimes s}&\colon W^{*\otimes s}\to V^{*\otimes s}
+\end{aligned}\ \right\}\ \textcolor{msred}{\text{взаимно обратни посоки}}
+\]
+Забележете обаче, че няма естествено линейно изображение
+\[
+V^{\otimes r}\otimes V^{*\otimes s}\ \textcolor{msred}{\longrightarrow}\ W^{\otimes r}\otimes W^{*\otimes s}.
+\]
+Това може да бъде \textcolor{msred}{$A^{\otimes r}\otimes\big((A^{-1})^{*}\big)^{\otimes s}$} при предположение, че $\exists A^{-1}$!
+
+\pt{д)} Изображението $A^{\otimes r}\colon V^{\otimes r}\to W^{\otimes r}$ от предната подточка комутира с проекторите $P_s$ и $P_a$ на симетризация и антисиметризация. Затова $A^{\otimes r}$ се ограничава върху симетричната и антисиметричната степен:
+\[
+\begin{gathered}
+A^{\odot r}:=A^{\otimes r}\big|_{S^r(V)}\colon S^r(V)\to S^r(\hlm{W}),\\
+A^{\wedge r}:=A^{\otimes r}\big|_{\Lambda^r(V)}\colon \Lambda^r(V)\to\Lambda^r(\hlm{W}).
+\end{gathered}
+\]
+
+\pt{е)} Нека $A\colon V\to V$ и $r=\dim V$. Понеже $\dim\Lambda^r(V)=1$, следва, че
+\[
+A^{\wedge r}\in\End(\Lambda^r(V))\ \hlm{\cong}\ \K\qquad(\text{защо?})
+\]
+\corr{(изоморфизмът е каноничен: $\lambda\in\K\mapsto\lambda\cdot1_{\Lambda^r(V)}$)}. Тоест, $A^{\wedge r}$ при $r=\dim V$ е число! Какъв е \corr{смисълът} на това число?
+
+\lbl{Задача.} Нека \corr{в} базис $\{e_\mu\}_{\mu=1}^N$ $A\in\End(V)$ от предната подточка има матрица $A^\nu_\mu$ (т.е. $Ae_\mu=A^\nu_\mu e_\nu$). Каква е матрицата на $A^{\wedge r}$ \corr{в} базиса $e_{\mu_1}\wedge\cdots\wedge e_{\mu_r}$ \corr{($1\le\mu_1<\dots<\mu_r\le N$)} на $\Lambda^r(V)$?
+
+\pt{ж)} \lbl{Забележете:} ако $V$ е пространство със \corr{симетрично} и неизродено скаларно произведение $g$, то \corr{индуцираното} \corr{скаларно} произведение $g^{\otimes r}$ във $V^{\otimes r}$ е също симетрично и неизродено. Обаче, ако $\{e_\mu\}_{\mu=1}^N$ е (псевдо)ортонормиран базис на $V$, то векторите $e_{\mu_1}\odot\cdots\odot e_{\mu_r}$ и $e_{\mu_1}\wedge\cdots\wedge e_{\mu_r}$ не са нормирани към $\pm1$.
+
+Всъщност (\textcolor{msred}{$r_j:=\#\{\,i\mid\mu_i=j\,\}$}):
+\[
+\begin{gathered}
+\big|g^{\otimes r}(e_{\mu_1}\odot\cdots\odot e_{\mu_r},\ e_{\mu_1}\odot\cdots\odot e_{\mu_r})\big|
+=\textcolor{msred}{r_1!\cdots r_N!}\,/\,r!,\\
+1\le\mu_1\le\cdots\le\mu_r\le N,
+\end{gathered}
+\]
+\[
+\begin{gathered}
+\big|g^{\otimes r}(e_{\mu_1}\wedge\cdots\wedge e_{\mu_r},\ e_{\mu_1}\wedge\cdots\wedge e_{\mu_r})\big|
+=\hld{1/r!},\\
+1\le\mu_1\textcolor{msred}{<}\cdots\textcolor{msred}{<}\mu_r\le N
+\end{gathered}
+\]
+\corr{(в ръкописа стои и „$=r!$“, което е грешно; вярната стойност е $1/r!$).}
+
+За удобство се полага:
+\[
+g^{\odot r}\big|_{e_{\mu_1}\odot\cdots\odot e_{\mu_r}}
+=\frac{r!}{r_1!\cdots r_N!}\,g^{\otimes r}\big|_{e_{\mu_1}\odot\cdots\odot e_{\mu_r}},
+\qquad
+g^{\wedge r}:=r!\,g^{\otimes r}\big|_{\Lambda^r(V)}
+\]
+за скаларни произведения в $S^r(V)$ и $\Lambda^r(V)$, съответно. Тогава базисите
+\[
+\begin{gathered}
+e_{\mu_1}\odot\cdots\odot e_{\mu_r}\ \text{ за } 1\le\mu_1\le\cdots\le\mu_r\le N,\\
+e_{\mu_1}\wedge\cdots\wedge e_{\mu_r}\ \text{ за } 1\le\mu_1\textcolor{msred}{<}\cdots\textcolor{msred}{<}\mu_r\le N
+\end{gathered}
+\]
+са (псевдо)ортонормирани за $S^r(V)$ и $\Lambda^r(V)$, съответно.
+
+\corr{Уточнение. Така зададеното $g^{\odot r}$ (с множител, зависещ от мултииндекса) зависи от избора на базиса и не е инвариантно спрямо (псевдо)ортогоналните преобразувания. Инвариантният вариант е $g^{\odot r}:=r!\,g^{\otimes r}|_{S^r(V)}$; спрямо него (псевдо)ортонормиран базис на $S^r(V)$ образуват векторите $(r_1!\cdots r_N!)^{-1/2}\,e_{\mu_1}\odot\cdots\odot e_{\mu_r}$. За $\Lambda^r(V)$ определението $g^{\wedge r}=r!\,g^{\otimes r}|_{\Lambda^r(V)}$ е инвариантно.}
+
+%======================================================================
+\appendix
+\section{Списък на корекциите}
+
+\small
+\noindent\textit{Математически корекции и уточнения} (по точки на конспекта):
+\begin{enumerate}
+\item[1.] Добавени кратки определения за векторно пространство, подпространство и линейно изображение (в ръкописа е само заглавие).
+\item[2д.] Уточнено значението на „билинейно“.
+\item[3б.] Базис на Хамел — „базисът в горния смисъл“; съществуване чрез лемата на Цорн.
+\item[3г.] Изрично: $A\colon V\to W$ е линейно изображение; правило на Айнщайн за сумиране.
+\item[3д.] Дуалният базис е базис на $V^*$ само при $\dim V<\infty$; за $A\colon V\to W$ матричните елементи са $A^\mu_\nu=f^\mu(Ae_\nu)$ (дуалният базис на $W$), а не $e^\mu(Ae_\nu)$.
+\item[4а.] $(A^{-1})^*=(A^*)^{-1}$ — при обратимо $A$; матрицата на $A^*$ — в дуалните базиси.
+\item[4б.] Посочени функторите, между които $j_V$ е естествена трансформация.
+\item[5.] $\tr_W(AB)=\tr_V(BA)$ (в ръкописа индексите са разменени); $\tr(1_V)=\dim V\cdot1_\K$.
+\item[6б.] $A=\tilde A\circ\pi_L$ и $B=\tilde B\circ\pi_L$ (в ръкописа редът на композицията е обърнат: $\pi_L\circ A$, $\pi_L\circ\tilde B$); $B$, $\tilde B$ — линейни.
+\item[6в.] Анулаторът $L^\perp$ е подпространство на $V^*$, а не на $L^*$.
+\item[7в.] „Пряко“, а не „право“ произведение; изписани универсалните свойства на произведението и сумата; уточнено твърдението $L\times W\cong L\oplus W$.
+\item[8а.] В определението за неизроденост: $\forall v_1\neq0$, $\forall v_2\neq0$.
+\item[8в.] $\hat g$ отговаря на сваляне, а $\hat g^{-1}$ — на вдигане на индекс.
+\item[8г.] $W\cap W^{\perp_g}=0\iff V=W\oplus W^{\perp_g}$ — при $\dim W<\infty$; каноничният вид — при крайна размерност и $\charop\K\neq2$.
+\item[8д.] $\eta_\mu=-1$ (в ръкописа $\eta_\nu$); закон за инерцията на Силвестър. В задачата: сигнатура $(p,q)$.
+\item[9а.] Изписано универсалното свойство на тензорното произведение.
+\item[9в.] Обяснени означенията $\chi_{\{(v,w)\}}$, $v\otimes w$ и подпространството $\mathrm{BiLin}$; „Span${}_\K$ of all“ е преведено.
+\item[9г.] „op“ $\to$ „opr“; посочени областите на $B_1$, $B_2$.
+\item[9д,е.] „$\neq$“ означава „в общия случай не са изоморфни“; $V_\CC=V\oplus iV$ — като реални пространства.
+\item[10г.] $1_V\leftrightarrow e^\mu\otimes e_\mu\in V^*\otimes V$ (в ръкописа: $V\otimes V^*$).
+\item[10е.] Долната стрелка е $j_W\otimes1_{V^*}$ (в ръкописа: $1_V$); добавено, че диаграмата е комутативна.
+\item[11.] Единицата на $T(V)$; изписано универсалното свойство.
+\item[12а.] $\sgn(\sigma)$ вместо $(-1)^{\sgn(\sigma)}$; предположение $\charop\K=0$.
+\item[12б.] $\Lambda^n(V)\cong\K$ при $n=\dim V<\infty$; $\Lambda(V)$ — спрямо $\wedge$; $\Com(V)$ — с градуираното тензорно произведение; изписано универсалното свойство.
+\item[12в.] $f_k\mapsto\theta^k$ (в ръкописа: $e_k\mapsto\theta^k$); определение на грасмановата алгебра.
+\item[12г.] Уточнено съответствието $e_\mu\mapsto\theta^\mu$; в задачата: $\R[x,y,z]$ вместо $\K[x,y,z]$.
+\item[12д.] Хилбертовото скаларно произведение е ермитово (полуторалинейно).
+\item[13б.] $g_1\otimes g_2$ се продължава билинейно.
+\item[13в.] Индуцираното скаларно произведение върху тензорите изисква $\dim V<\infty$ и неизродено $g$.
+\item[13д.] $A^{\odot r}\colon S^r(V)\to S^r(W)$, $A^{\wedge r}\colon\Lambda^r(V)\to\Lambda^r(W)$ (в ръкописа: $\to S^r(V)$, $\to\Lambda^r(V)$).
+\item[13е.] $\End(\Lambda^r(V))\cong\K$ (каноничен изоморфизъм), а не равенство.
+\item[13ж.] $|g^{\otimes r}(e_{\mu_1}\wedge\cdots,\,e_{\mu_1}\wedge\cdots)|=1/r!$ (премахнато „$=r!$“); $g^{\odot r}$ с множител, зависещ от мултииндекса, не е инвариантно — даден е инвариантният вариант.
+\end{enumerate}
+
+\noindent\textit{Правописни поправки} (също маркирани в текста): линено $\to$ линейно; билинено $\to$ билинейно; безкрайно-нерни, крайно-нерно, крайно-мерни, безкратно-мерно $\to$ безкрайномерни, крайномерно, крайномерни, безкрайномерно; „във базис“ $\to$ „в базис“; „В последствие“ $\to$ „Впоследствие“; естоствена $\to$ естествена; кайно $\to$ крайно; Предполагане $\to$ Предполагаме; подпросорансво $\to$ подпространство; нарече $\to$ нарича; псевдо-ортокорм. $\to$ псевдоортонормиран; изиълни $\to$ изпълни; мнейно, мнейност $\to$ линейно, линейност; операторного $\to$ операторното; веторното $\to$ векторното; Полинома $\to$ Полиномът; смисъла $\to$ смисълът; симетрисно $\to$ симетрично; индуцмното $\to$ индуцираното; скапарно $\to$ скаларно.
+\normalsize
+
+%======================================================================
+\section{Систематизация на понятията и твърденията}
+
+\small
+\subsection*{Понятия (определения)}
+\begin{itemize}
+\item Векторно пространство, подпространство, линейно изображение — т.~1.
+\item $V^S$ (функции $S\to V$), $V^{(S)}$ (с краен носител) — т.~2а,б; $\Hom_\K(L,V)$ — т.~2в; дуално пространство $V^*$ — т.~2г; $\BiLin_\K(L_1,L_2;V)$ — т.~2д.
+\item Базис, размерност, базис на Хамел — т.~3а,б; координати и матрица на линейно изображение $A^\nu_\mu$ — т.~3г; дуален базис $e^\mu$ — т.~3д.
+\item Спрегнато (транспонирано) изображение $A^*$ — т.~4а; естествено изображение $j_V\colon V\to V^{**}$ — т.~4б; „естествено“ $=$ естествена трансформация — т.~4б.
+\item $\End(V)$, следа $\tr$ — т.~5.
+\item Релация $\sim_L$, фактор-пространство $V/L$, канонична проекция $\pi_L$ — т.~6а; анулатор $L^\perp$ — т.~6в.
+\item Абстрактна пряка сума $L\oplus W$ — т.~7а; вътрешна пряка сума — т.~7б; категорно произведение и сума — т.~7в; безкрайни $\prod_a V_a$, $\bigoplus_a V_a$ — т.~7г.
+\item Скаларно произведение (симетрично, антисиметрично, неизродено) — т.~8а; $\hat g$, $\check G$ — т.~8б; ядро $\Ker g$ — т.~8в; $g_W$, неизродено и изотропно подпространство, $W^{\perp_g}$ — т.~8г; псевдоевклидово пространство, псевдоортонормиран базис, сигнатура $(p,q)$ — т.~8д.
+\item Тензорно произведение (универсално свойство; базис; конструкция) — т.~9а–в; $A_1\opr A_2$ — т.~9г; $\otimes_\K$ срещу $\otimes_\LL$ — т.~9д; комплексификация $V_\CC$ — т.~9е.
+\item $\tau_{V,W}$, $M_{\varphi,w}$ — т.~10в,г.
+\item Тензорна алгебра $T(V)$, $V^{\otimes n}$ — т.~11.
+\item Проектори $P_s$, $P_a$ — т.~12а; $S(V)$, $S^n(V)$, $\Lambda(V)$, $\Lambda^n(V)$, $\odot$, $\wedge$ — т.~12б; $\Z_2$-градуирано пространство, $\Com(V)$ — т.~12б; грасманова алгебра $\Lambda_\K[\theta^1,\dots,\theta^M]$ — т.~12в; пространство на Фок (бозонно, фермионно), $n$-частични подпространства — т.~12д.
+\item Индуцирани скаларни произведения $\tilde g$ на $V^*$, $g_1\oplus g_2$, $g_1\otimes g_2$ — т.~13а,б; тензори от тип $(r,s)$ — т.~13в; $A^{\otimes r}$, $A^{*\otimes s}$ — т.~13г; $A^{\odot r}$, $A^{\wedge r}$ — т.~13д; $g^{\odot r}$, $g^{\wedge r}$ — т.~13ж.
+\end{itemize}
+
+\subsection*{Твърдения (теореми, леми, свойства)}
+\begin{itemize}
+\item $V^S$ е векторно пространство; $V^{(S)}\subseteq V^S$, $\Hom(L,V)\subseteq V^L$, $\BiLin(L_1,L_2;V)\subseteq V^{L_1\times L_2}$ са подпространства — т.~2.
+\item Базис $\leftrightarrow$ изоморфизъм $V\cong\K^{(S)}$; независимост на размерността от базиса; съществуване на базис на Хамел (аксиома за избора) — т.~3а,б.
+\item $\R[t]\cong\R^{(\N)}$, $\R[\![t]\!]\cong\R^\N\cong\R[t]^*$ (упражнение) — т.~3в; $w^\nu=A^\nu_\mu v^\mu$, $A^\mu_\nu=f^\mu(Ae_\nu)$ — т.~3г,д.
+\item $(A\circ B)^*=B^*\circ A^*$, $(A^{-1})^*=(A^*)^{-1}$, матрица на $A^*$ — т.~4а; $j_V$ е изоморфизъм при $\dim V<\infty$ и е естествена трансформация — т.~4б.
+\item Следата не зависи от базиса; $\tr(AB)=\tr(BA)$, $\tr(1_V)=\dim V$, $\tr_W(AB)=\tr_V(BA)$ — т.~5.
+\item Коректност на операциите във $V/L$; теорема за епиморфизма и универсалното свойство на $V/L$; $(V/L)^*\cong L^\perp$ — т.~6.
+\item Вътрешна пряка сума $L\oplus W\cong V$; $L\times W\cong L\oplus W$ — т.~7.
+\item $\BiLin(V,V;\K)\cong\Hom_\K(V,V^*)$ — т.~8б; характеризация на симетрия, антисиметрия, неизроденост чрез $\hat g$ — т.~8в; теорема за $\Ker g$ и $V/\Ker g$ — т.~8в; свойства (1)–(3) на $W^{\perp_g}$ и каноничен вид — т.~8г; съществуване на псевдоортонормиран базис и инвариантност на $(p,q)$ — т.~8д; задача за $\tr(AB)$ върху $\Mat_n(\R)$ — т.~8.
+\item $\BiLin(V,W;L)\cong\Hom(V\otimes W,L)$; достатъчност на една двойка базиси; $(A_1\opr A_2)\circ(B_1\opr B_2)=(A_1\circ B_1)\opr(A_2\circ B_2)$; $\dim_\CC V_\CC=\dim_\R V$ — т.~9.
+\item Естествени изоморфизми а)–ж) — т.~10.
+\item $T(V)$ е асоциативна алгебра с 1; универсално свойство — т.~11.
+\item $P_\chi^2=P_\chi$ и лемата за $P_\chi$ — т.~12а; $S^0=\Lambda^0=\K$, $\Lambda^{\dim V}\cong\K$, $\Lambda^n=0$ при $n>\dim V$ — т.~12б; структура на $S(V)$ и $\Lambda(V)$ като алгебри — т.~12б; универсално свойство на $\Com(V)$ — т.~12б; $S(V)\cong\K[x^1,\dots,x^N]$ и обобщението — т.~12в; базиси на $S^n(V)$, $\Lambda^n(V)$ — т.~12г.
+\item Свойства (1)–(4) на $g_1\oplus g_2$, $g_1\otimes g_2$ — т.~13б; липса на естествено изображение между тензорите от тип $(r,s)$ — т.~13г; $A^{\otimes r}$ комутира с $P_s$, $P_a$ — т.~13д; $A^{\wedge\dim V}$ е число — т.~13е; нормировки в $S^r(V)$, $\Lambda^r(V)$ — т.~13ж.
+\end{itemize}
+\normalsize
+
+\end{document}

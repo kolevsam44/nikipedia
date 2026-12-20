@@ -1,0 +1,809 @@
+\documentclass[12pt]{article}
+
+% STYLE
+\usepackage[T2A,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,bulgarian]{babel}
+%\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{indentfirst}
+
+%%% ДА СЕ БЛОКИРА ЗА A4-формат:
+\geometry{paperwidth=120mm,paperheight=251.75mm,left=8pt,right=8pt,top=8pt,bottom=8pt,heightrounded}\setstretch{1.2}
+
+%%% Включи за препратки:
+\usepackage[unicode=true,pdfencoding=auto,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\usepackage{amsmath, amssymb, amsfonts, amsthm, mathtools}
+\numberwithin{equation}{section}
+
+\usepackage{textcomp}
+
+\usepackage{mathrsfs}
+
+\usepackage{tikz}
+\usetikzlibrary{
+arrows.meta,
+calc,
+decorations.pathreplacing,
+matrix,
+positioning
+}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Забележка}[section]
+%%% ------------------------------------------------------------------
+%%% ДОБАВКИ КЪМ ШАПКАТА (за този документ)
+%%% ------------------------------------------------------------------
+\usepackage{xcolor}
+\usepackage{enumitem}
+\newcommand{\bg}[1]{\foreignlanguage{bulgarian}{#1}}
+
+% Означения (както в конспекта)
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\A}{\mathscr{A}}
+\newcommand{\vx}{\vec{\mathrm{x}}}
+\newcommand{\sq}{\mathbin{\square}}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Mat}{Mat}
+\DeclareMathOperator{\GL}{GL}
+\usepackage{stmaryrd}
+\newcommand{\ps}[1]{[\![#1]\!]}
+\newcommand{\pd}{\partial}
+\newcommand{\Uu}{\mathscr{U}}
+\newcommand{\g}{\mathfrak{g}}
+\DeclareMathOperator{\Ker}{Ker}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Com}{Com}
+\DeclareMathOperator{\Fock}{Fock}
+\newcommand{\Sym}{\mathscr{S}}            % симетрична група
+
+% Редове „Source / Lean / Status“
+\definecolor{leangreen}{RGB}{0,110,50}
+\definecolor{srcblue}{RGB}{0,60,140}
+\newcommand{\src}[1]{\par\noindent{\raggedright\small\color{srcblue}\textbf{Source:} #1\par}}
+\newcommand{\lean}[1]{\par\noindent{\raggedright\small\color{leangreen}\textbf{Lean:} \texttt{#1}\par}}
+\newcommand{\status}[1]{\par\noindent{\raggedright\small\textbf{Status:} #1\par}}
+
+% тесен формат: позволява по-разредени редове вместо препълване
+\setlength{\emergencystretch}{3em}
+
+% Теоремни среди на английски (средата remark от шапката е „Забележка“)
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{convention}[definition]{Convention}
+\newtheorem{bpremark}[definition]{Remark}
+\theoremstyle{plain}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{exercise}[definition]{Exercise}
+
+
+
+\usepackage{longtable,booktabs,array}
+%%% ------------------------------------------------------------------
+%%% Concept identifiers (BlueprintRules B-ids): \cid in item headings (the first occurrence of an
+%%% identifier is the target of its links), \cidref / \cidx in Uses lines (\cidx: identifier of the
+%%% other blueprint), \uses, and the rows of the register of concepts.
+\makeatletter
+\newcommand{\cid}[1]{\@ifundefined{cid@#1}{\global\@namedef{cid@#1}{}\hypertarget{cid:#1}{#1}}{#1}}
+\makeatother
+\newcommand{\cidref}[1]{\hyperlink{cid:#1}{#1}}
+\newcommand{\cidx}[1]{#1}
+\newcommand{\citem}[1]{#1}
+\newcommand{\headbreak}{\leavevmode\par}
+\newcommand{\uses}[1]{\par\noindent{\raggedright\small\textbf{Uses:} #1\par}}
+\newcommand{\conceptgroup}[2]{\multicolumn{6}{@{}p{\linewidth}@{}}{\rule{0pt}{2.6ex}\textbf{\S#1\ #2}}\\[1pt]}
+\newcommand{\conceptrow}[6]{\cidref{#1} & #2 & #3 & #4 & #5 & #6\\}
+
+\title{Blueprint BDR of the formalization:\\[2pt]
+\emph{graded complexes, the algebra of their cohomology and the Chevalley--Eilenberg complex}\\[2pt]
+\large --- definitions and statements only}
+\author{PersonalBasicMath /\\ Basic Algebraic De Rham Complex}
+\date{19 December 2026}
+
+\begin{document}
+\selectlanguage{english}
+\maketitle
+
+\noindent This document lists every definition and statement of the author's manuscript \cite{NB1} as formalized in
+Lean~4 \cite{Lean4} with Mathlib \cite{Mathlib}, in mathematical English and without proofs. Each item has four lines:
+\textbf{Source} (the place in \cite{NB1}, cited as \cite[\emph{place}]{NB1}), \textbf{Uses} (the concepts on which the
+item depends), \textbf{Lean} (the names of the Lean declarations, namespace \texttt{PersonalBasicMath.DeRham}, files
+\texttt{B01}--\texttt{B07}) and
+\textbf{Status}. An identifier in parentheses after the number of an item, such as (BDR.01), names the concept of the
+manuscript that the item defines or states; Appendix~D is the register of these concepts (identifiers ALA.$n$, ALG.$n$,
+DIF.$n$ and POL.$n$ refer to the blueprints of \cite{NN}, \cite{NMN}, \cite{NMM} and \cite{NP1}).
+
+\tableofcontents
+
+\section*{Conventions}
+\addcontentsline{toc}{section}{Conventions}
+
+\begin{itemize}[leftmargin=1.2em]
+\item $\K$ is an arbitrary field, $\Gamma$ an arbitrary additive abelian group with decidable equality, and $G$ an
+arbitrary additive abelian group (the group of degrees of a complex); the author's case is $G=\Gamma\times\Z_2$.
+\item ``$\Gamma$-graded vector space'', ``$\Gamma$-graded algebra'' (general: neither associativity nor a unit is
+assumed), the parity $[\cdot]_2\colon\Gamma\to\Z_2$ with the sign $(-1)^{[\gamma]_2[\gamma']_2}$, ``graded commutative''
+and the types of an algebra (associative, commutative, \dots) are the notions of \cite{NMN} (ALG.04, ALG.11--ALG.13);
+graded morphisms $\End^\gamma$, $\End^\bullet(V)$, the graded commutator and $\mathrm{GrLie}$, $\Gamma$-graded Lie algebras
+and graded derivations are those of \cite{NMM} (DIF.01--DIF.05, DIF.07); ``graded anticommutative'' is POL.09
+\cite{NP1}.
+\item A \emph{sign factor} is an arbitrary function $\varepsilon\colon G\times G\to\K$; a \emph{commutation factor} is a
+sign factor that is multiplicative in each argument and satisfies $\varepsilon(a,b)\varepsilon(b,a)=1$
+(Definition~\ref{def:commfactor}). By the author's answer, all possibilities for the sign
+are studied; for the Chevalley--Eilenberg complex every commutation factor on $\Gamma\times\Z_2$ with the requirements
+(I1) and (I2) of \S4 is allowed, and the \emph{alternatives} (A), (C) and the family $\varepsilon_c$ are named
+(Convention~\ref{conv:alt}). By the author's rule, every later use states in which alternative it works.
+\item ``Proved'' means that Lean has checked the proof completely: no \texttt{sorry}, and only the three standard axioms
+of Lean (propositional extensionality, choice, quotient soundness).
+\item The author's definitions are the definitions in Lean. They are \emph{not} identified with Mathlib notions: Mathlib's homological complexes, its Lie modules and its low-degree Lie cochains are not used.
+\item Standard linear algebra (vector spaces, linear and bilinear maps, multilinear maps and their currying, subspaces,
+kernels, images, quotient spaces, direct sums) is taken from Mathlib by the author's permission; Appendix~A lists these
+notions with textbook references.
+\item Every Lean declaration of the namespace appears in some \textbf{Lean} line (checked by a script), except the
+recursors, the constructor lemmas of structures and the lemmas generated automatically by Lean (equation and congruence
+lemmas).
+\item Appendix~B is the register of notions that exist both in the manuscript and in Mathlib; Appendix~C reports the
+independent back-translation of the Lean code.
+\item Appendix~D is the register of the concepts of the manuscript with their identifiers BDR.$n$.
+\end{itemize}
+
+%======================================================================
+\section{Graded notions with an arbitrary sign factor}
+
+\begin{definition}[\cid{BDR.01}; $\varepsilon$-derivations and $\varepsilon$-types]\label{def:epsnotions}
+Let $(\A,\sq)$ be a $G$-graded algebra and $\varepsilon\colon G\times G\to\K$ a sign factor.
+\begin{enumerate}[leftmargin=1.4em,label=(\roman*)]
+\item An \emph{$\varepsilon$-derivation of degree $g_0$} is an $X\in\End^{g_0}(\A)$ with
+$X(a\sq b)=X(a)\sq b+\varepsilon(g_0,g)\,a\sq X(b)$ for $a\in\A_g$, $b\in\A$.
+\item $\A$ is \emph{$\varepsilon$-commutative} if $a\sq b=\varepsilon(g,g')\,b\sq a$, \emph{$\varepsilon$-anticommutative}
+if $a\sq b=-\varepsilon(g,g')\,b\sq a$, for $a\in\A_g$, $b\in\A_{g'}$.
+\item $\A$ is an \emph{$\varepsilon$-Lie algebra} if $[a,b]=-\varepsilon(g,g')[b,a]$ and
+$\varepsilon(g'',g)[a,[b,c]]+\varepsilon(g,g')[b,[c,a]]+\varepsilon(g',g'')[c,[a,b]]=0$ for $a\in\A_g$, $b\in\A_{g'}$,
+$c\in\A_{g''}$.
+\item For a parity $p\colon G\to\Z_2$, $\mathrm{sgn}_p(g,g'):=(-1)^{[g]_2[g']_2}\in\K$; it is symmetric.
+\end{enumerate}
+\src{\cite[general directions, \bg{,,да се следи стриктно навсякъде: -- къде $\Gamma$ е необходимо да е снабдено с четност``}; Theorem b)]{NB1}.}
+\uses{\cidx{ALG.12}, \cidx{ALG.13}, \cidx{DIF.01}, \cidx{DIF.05}, \cidx{DIF.07}, \cidx{POL.09}}
+\lean{IsEpsDer, IsEpsCommAlg, IsEpsCommAlg.\allowbreak{}comm, IsEpsCommAlg.\allowbreak{}toIsGradedAlg, IsEpsAnticommAlg,
+IsEpsAnticommAlg.\allowbreak{}anticomm, IsEpsAnticommAlg.\allowbreak{}toIsGradedAlg, IsEpsLieAlg, IsEpsLieAlg.\allowbreak{}antisymm, IsEpsLieAlg.\allowbreak{}jacobi,
+IsEpsLieAlg.\allowbreak{}toIsGradedAlg, sgnK, sgnK\_\allowbreak{}comm}
+\status{definition; the symmetry is proved.}
+\end{definition}
+
+\begin{proposition}[\cid{BDR.01}; the author's notions as a special case]\label{prop:sgncase}
+For $\varepsilon=\mathrm{sgn}_p$ the four notions of Definition~\ref{def:epsnotions} are exactly the author's graded
+derivation $\mathrm{Der}^{g_0}$, graded commutative algebra, graded anticommutative algebra and $\Gamma$-graded Lie
+algebra (equivalences).
+\src{\cite[general directions]{NB1}; the notions of \cite{NMN}, \cite{NMM}, \cite{NP1}.}
+\uses{\cidx{ALG.12}, \cidx{ALG.13}, \cidx{DIF.01}, \cidx{DIF.05}, \cidx{DIF.07}, \cidx{POL.09}}
+\lean{isEpsDer\_\allowbreak{}sgn\_\allowbreak{}iff, isEpsCommAlg\_\allowbreak{}sgn\_\allowbreak{}iff, isEpsAnticommAlg\_\allowbreak{}sgn\_\allowbreak{}iff, isEpsLieAlg\_\allowbreak{}sgn\_\allowbreak{}iff}
+\status{proved.}
+\end{proposition}
+
+%======================================================================
+\section{Graded complexes and their cohomology}
+
+\begin{definition}[\cid{BDR.02}; graded complex; $\Gamma$-graded complex]\label{def:grcomplex}
+A \emph{$G$-graded complex with differential of degree $g_d$} is a $G$-graded vector space $C=\bigoplus_gC^g$ with
+$d\in\End^{g_d}(C)$ and $d\circ d=0$. A \emph{$\Gamma$-graded complex} is a $(\Gamma\times\Z_2)$-graded vector space $C$
+with $d\in\End^{(\gamma_d,1)}(C)$ and $d^2=0$ (the case $G=\Gamma\times\Z_2$, $g_d=(\gamma_d,1)$).
+\src{\cite[point 1, \bg{,,Да се въведе понятието $\Gamma$-градуиран комплекс: това е $(\Gamma\times\Z_2)$-градуирано линейно пространство $C$ с $d\in\End^{(\gamma_d,1)}(C)$, такова че $d^2=0$``}]{NB1}.}
+\uses{\cidx{ALG.11}, \cidx{DIF.01}}
+\lean{IsGrComplex, IsGrComplex.\allowbreak{}isGraded, IsGrComplex.\allowbreak{}d\_\allowbreak{}mem, IsGrComplex.\allowbreak{}d\_\allowbreak{}sq, IsGammaComplex}
+\status{definition.}
+\end{definition}
+
+\begin{definition}[\cid{BDR.03}; cohomology]\label{def:cohom}
+For a graded complex, $Z^g:=C^g\cap\Ker d$ (the cocycles of degree $g$), $B^g:=d(C^{g-g_d})$ (the coboundaries);
+$B^g\subseteq Z^g\cap\mathrm{Im}\,d$, and $\mathrm{Im}\,d\subseteq\Ker d$. The \emph{cohomology} of degree $g$ is
+$H^g(C):=\Ker d|_{C^g}\big/\mathrm{Im}\,d|_{C^{g-g_d}}=Z^g/B^g$, and $H^\bullet(C):=\bigoplus_gH^g(C)$ (external direct
+sum, $G$-graded).
+\src{\cite[point 1, \bg{,,Полагаме $H^{(\gamma,\eta)}(C):=\Ker d|_{C^{(\gamma,\eta)}}/\mathrm{Im}\,d|_{C^{(\gamma-\gamma_d,\eta-1)}}$, $H^\bullet(C):=\bigoplus_{(\gamma,\eta)}H^{(\gamma,\eta)}(C)$ -- кохомологии на комплекса``}]{NB1}.}
+\uses{\cidref{BDR.02}, \cidx{ALA.19}, \cidx{ALA.22}}
+\lean{cocycles, coboundaries, H, Htot, coboundaries\_\allowbreak{}le, cocycles\_\allowbreak{}mem\_\allowbreak{}C, cocycles\_\allowbreak{}mem\_\allowbreak{}ker, range\_\allowbreak{}le\_\allowbreak{}ker}
+\status{definition; the inclusions are proved.}
+\end{definition}
+
+\begin{lemma}[the differential and the projections]\label{lem:dproj}
+For the projections $\pi_g\colon C\to C^g$ of the grading, $d\circ\pi_g=\pi_{g_d+g}\circ d$; hence $\pi_g$ maps
+$\Ker d$ into $Z^g$.
+\src{\cite[point 1]{NB1}; a tool.}
+\lean{d\_\allowbreak{}comp\_\allowbreak{}proj, proj\_\allowbreak{}d, proj\_\allowbreak{}mem\_\allowbreak{}ker, proj\_\allowbreak{}mem\_\allowbreak{}cocycles}
+\status{proved.}
+\end{lemma}
+
+\begin{proposition}[\cid{BDR.03}; $H^\bullet(C)\cong\Ker d/\mathrm{Im}\,d$]\label{prop:Hiso}
+Let $Q:=\Ker d/\mathrm{Im}\,d$ and let $Q^g\subseteq Q$ be the image of $Z^g$. Then $Q=\bigoplus_gQ^g$, the map
+$Z^g\to Q$ induces an isomorphism $H^g(C)\cong Q^g$, and these give an isomorphism $\Phi\colon H^\bullet(C)\to Q$ that maps
+the component $H^g(C)$ onto $Q^g$ and $[a]_g$ to the class of $a$.
+\src{\cite[point 1]{NB1}; a tool for the Theorem.}
+\uses{\cidref{BDR.02}, \cidx{ALA.19}, \cidx{ALA.22}}
+\lean{Bd, mem\_\allowbreak{}Bd, Q, iota, iota\_\allowbreak{}apply, Qg, projK, projQ, projQ\_\allowbreak{}iota\_\allowbreak{}same, projQ\_\allowbreak{}iota\_\allowbreak{}ne, isGraded\_\allowbreak{}Qg, ker\_\allowbreak{}iota, Heq,
+Heq\_\allowbreak{}mk, $\Phi$, $\Phi$\_\allowbreak{}lof, $\Phi$\_\allowbreak{}lof\_\allowbreak{}mk}
+\status{definition; the properties are proved.}
+\end{proposition}
+
+%======================================================================
+\section{The algebra of the cohomology}
+
+\begin{theorem}[\cid{BDR.04}; Theorem a)]\label{thm:cohalg}
+Let $(C,\sq)$ be a $G$-graded algebra and $d$ an $\varepsilon$-derivation of degree $g_d$ with $d^2=0$ and
+$\varepsilon(g_d,g)\ne0$ for all $g$. Then $\Ker d$ is a subalgebra, $\mathrm{Im}\,d$ is a two-sided ideal of it, and
+$[a]\cdot[b]:=[a\sq b]$ is a well-defined product on $\Ker d/\mathrm{Im}\,d$, which is a $G$-graded algebra with the
+components $Q^g$. Transported by $\Phi$, it makes $H^\bullet(C)$ a $G$-graded algebra with the components $H^g(C)$ and
+$[a]_g\cdot[b]_{g'}=[a\sq b]_{g+g'}$ for $a\in Z^g$, $b\in Z^{g'}$.
+\src{\cite[point 1, Theorem a), \bg{,,Нека $C$ е $(\Gamma\times\Z_2)$-градуирана алгебра, а $d$ по-горе е градуирано диференциране. Тогава върху $H^\bullet(C)$ има индуцирана структура на $(\Gamma\times\Z_2)$-градуирана алгебра``}]{NB1}.}
+\uses{\cidref{BDR.01}, \cidref{BDR.03}, \cidx{ALG.04}, \cidx{ALG.12}}
+\lean{mul\_\allowbreak{}mem\_\allowbreak{}ker, d\_\allowbreak{}mul\_\allowbreak{}mem\_\allowbreak{}range, mul\_\allowbreak{}d\_\allowbreak{}mem\_\allowbreak{}range, mulK, mulQ, algQ, algQ\_\allowbreak{}mk, mul\_\allowbreak{}mem\_\allowbreak{}cocycles, algQ\_\allowbreak{}iota,
+algQ\_\allowbreak{}isGradedAlg, algH, $\Phi$\_\allowbreak{}algH, Hg, Hg\_\allowbreak{}eq\_\allowbreak{}map, algH\_\allowbreak{}lof\_\allowbreak{}mk, algH\_\allowbreak{}mul\_\allowbreak{}eq, mem\_\allowbreak{}Hg\_\allowbreak{}iff, algH\_\allowbreak{}isGradedAlg}
+\status{proved (for every sign factor with $\varepsilon(g_d,\cdot)\ne0$).}
+\end{theorem}
+
+\begin{theorem}[\cid{BDR.04}; Theorem b): the type is preserved]\label{thm:cohtype}
+In Theorem~\ref{thm:cohalg}, if $C$ is associative, $\varepsilon$-commutative, $\varepsilon$-anticommutative or an
+$\varepsilon$-Lie algebra, then so are $\Ker d/\mathrm{Im}\,d$ and $H^\bullet(C)$.
+\src{\cite[point 1, Theorem b), \bg{,,При а) типът на алгебрата се запазва: -- градуирано-комутативна / анти-комутативна; -- асоциативна; -- на Ли``}]{NB1}.}
+\uses{\cidref{BDR.01}, \cidref{BDR.03}, \cidx{ALG.04}, \cidx{ALG.12}}
+\lean{algQ\_\allowbreak{}isAssoc, algQ\_\allowbreak{}isEpsCommAlg, algQ\_\allowbreak{}isEpsAnticommAlg, algQ\_\allowbreak{}isEpsLieAlg, algH\_\allowbreak{}isAssoc, algH\_\allowbreak{}isEpsCommAlg,
+algH\_\allowbreak{}isEpsAnticommAlg, algH\_\allowbreak{}isEpsLieAlg}
+\status{proved.}
+\end{theorem}
+
+%======================================================================
+\section{Consistency of the sign conventions on \texorpdfstring{$\Gamma\times\Z_2$}{Gamma x Z2}}
+
+\begin{definition}[\cid{BDR.05}; commutation factors; the family $\varepsilon_c$]\label{def:commfactor}
+Let $G$ be an abelian group and $p$ a parity on $G$.
+\begin{enumerate}[leftmargin=1.4em,label=(\roman*)]
+\item $z(\eta):=(-1)^\eta\in\K$ for $\eta\in\Z_2$; $z(\eta+\eta')=z(\eta)z(\eta')$, $z(\eta)^2=1$,
+$\mathrm{sgn}_p(g,g')=z(p(g)p(g'))$.
+\item The parities of $\Gamma\times\Z_2$: \textbf{(A)} $[(\gamma,\eta)]_2:=[\gamma]_2+\eta$; \textbf{(B)}
+$[(\gamma,\eta)]_2:=\eta$; every parity $p$ satisfies $p(\gamma,\eta)=p(\gamma,0)+\eta\,p(0,1)$.
+\item A \emph{commutation factor} on $G$ is an $\varepsilon\colon G\times G\to\K$ with
+$\varepsilon(a+a',b)=\varepsilon(a,b)\varepsilon(a',b)$, $\varepsilon(a,b+b')=\varepsilon(a,b)\varepsilon(a,b')$ and
+$\varepsilon(a,b)\varepsilon(b,a)=1$; then $\varepsilon(a,0)=\varepsilon(0,a)=1$.
+\item The requirements on a sign factor on $\Gamma\times\Z_2$: \textbf{(I1)} ordinary complexes:
+$\varepsilon((0,1),(0,1))=-1$; \textbf{(I2)} agreement with the parity of $\Gamma$:
+$\varepsilon((\gamma,0),(\gamma',0))=\mathrm{sgn}(\gamma,\gamma')$; \textbf{(I3)} the examples with $\eta=[\gamma]_2$:
+$\varepsilon((\gamma,[\gamma]_2),(\gamma',[\gamma']_2))=\mathrm{sgn}(\gamma,\gamma')$.
+\item For a morphism $c\colon\Gamma\to\Z_2$,
+$\varepsilon_c((\gamma,\eta),(\gamma',\eta')):=(-1)^{[\gamma]_2[\gamma']_2+c(\gamma)\eta'+\eta c(\gamma')+\eta\eta'}$.
+\end{enumerate}
+\src{\cite[point 1, \bg{,,В определени примери, където върху $\Gamma$ има определена четност \dots\ може да се случи $C^{(\gamma,\eta)}\ne0$ само ако $\eta=[\gamma]_2$. Да се изследва консистентността на тези определения``}]{NB1}; the answer of the author.}
+\uses{\cidref{BDR.01}, \cidx{ALG.13}}
+\lean{zsign, zsign\_\allowbreak{}zero, zsign\_\allowbreak{}one, zsign\_\allowbreak{}add, zsign\_\allowbreak{}mul\_\allowbreak{}self, sgnK\_\allowbreak{}eq\_\allowbreak{}zsign, parTot, parTot\_\allowbreak{}apply, parEta,
+parEta\_\allowbreak{}apply, par\_\allowbreak{}decomp, IsCommFactor, IsCommFactor.\allowbreak{}mul\_\allowbreak{}left, IsCommFactor.\allowbreak{}mul\_\allowbreak{}right, IsCommFactor.\allowbreak{}skew,
+IsCommFactor.\allowbreak{}right\_\allowbreak{}zero, IsCommFactor.\allowbreak{}left\_\allowbreak{}zero, eps\_\allowbreak{}zero\_\allowbreak{}left, ReqOrdinary, ReqParity, ReqDiagonal, epsC}
+\status{definition; the properties are proved.}
+\end{definition}
+
+\begin{proposition}[\cid{BDR.05}; the family $\varepsilon_c$]\label{prop:epsc}
+Every $\varepsilon_c$ is a commutation factor with (I1) and (I2). The sign of the parity (A) is $\varepsilon_{[\cdot]_2}$;
+$\varepsilon_0((\gamma,\eta),(\gamma',\eta'))=(-1)^{[\gamma]_2[\gamma']_2+\eta\eta'}$ (the convention (C)).
+\src{\cite[point 1]{NB1}; the answer of the author.}
+\uses{\cidref{BDR.01}, \cidx{ALG.13}}
+\lean{sgnK\_\allowbreak{}parTot, epsC\_\allowbreak{}zero, epsC\_\allowbreak{}isCommFactor, epsC\_\allowbreak{}reqOrdinary, epsC\_\allowbreak{}reqParity}
+\status{proved.}
+\end{proposition}
+
+\begin{theorem}[\cid{BDR.05}; classification]\label{thm:classif}
+Let $\varepsilon$ be a commutation factor on $\Gamma\times\Z_2$ and $\chi(\gamma):=\varepsilon((\gamma,0),(0,1))$. Then
+\begin{multline*}\varepsilon((\gamma,\eta),(\gamma',\eta'))=\varepsilon((\gamma,0),(\gamma',0))\\ \cdot\varepsilon((\gamma,0),(0,\eta'))\,
+\varepsilon((0,\eta),(\gamma',0))\,\varepsilon((0,\eta),(0,\eta'));\end{multline*}
+$\chi$ is multiplicative, $\chi(0)=1$, $\chi^2=1$,
+$\varepsilon((0,1),(\gamma,0))=\chi(\gamma)$. If $2\ne0$ in $\K$, then $\chi(\gamma)=\pm1$, $\chi=z\circ c$ for a unique
+morphism $c\colon\Gamma\to\Z_2$, and every commutation factor with (I1) and (I2) equals $\varepsilon_c$.
+\src{\cite[point 1]{NB1}; the answer of the author (\bg{,,в това число и най-общата``}).}
+\uses{\cidref{BDR.01}, \cidx{ALG.13}}
+\lean{eps\_\allowbreak{}expand, chi, chi\_\allowbreak{}sq, chi\_\allowbreak{}cases, chi\_\allowbreak{}add, chi\_\allowbreak{}zero, skew\_\allowbreak{}chi, neg\_\allowbreak{}one\_\allowbreak{}ne\_\allowbreak{}one, cOf, chi\_\allowbreak{}eq\_\allowbreak{}zsign,
+classification}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{BDR.05}; incompatibility; the parity (B)]\label{thm:incomp}
+If $\Gamma$ has an element of odd parity, no commutation factor satisfies (I1), (I2) and (I3) together: by (I1) and (I2)
+$\varepsilon((\gamma,1),(\gamma,1))=1$ for odd $\gamma$, while (I3) requires $-1$. The sign of the parity (B) satisfies
+(I1) and (I3); it satisfies (I2) if and only if the parity of $\Gamma$ is trivial. The sign of (A) does not satisfy (I3)
+when $\Gamma$ has an odd element.
+\src{\cite[point 1]{NB1}.}
+\uses{\cidref{BDR.01}, \cidx{ALG.13}}
+\lean{eps\_\allowbreak{}diag\_\allowbreak{}odd, no\_\allowbreak{}commFactor\_\allowbreak{}all\_\allowbreak{}three, parEta\_\allowbreak{}reqOrdinary, parEta\_\allowbreak{}reqDiagonal, parEta\_\allowbreak{}reqParity\_\allowbreak{}iff,
+parTot\_\allowbreak{}not\_\allowbreak{}reqDiagonal}
+\status{proved.}
+\end{theorem}
+
+\begin{proposition}[\cid{BDR.05}; odd differentials; $\Gamma=\Z_2$]\label{prop:oddd}
+In a graded vector space with $C^{(\gamma,\eta)}\ne0$ only for $\eta=[\gamma]_2$, a nonzero differential of degree
+$(\gamma_d,1)$ has $[\gamma_d]_2=1$; it is even for the parity (A) and odd for (B). For $\Gamma=\Z_2$ the parities are
+$0$ and $\mathrm{id}$, and the super sign $(-1)^{\gamma\gamma'}$ is the sign of a parity $p$ if and only if $p=\mathrm{id}$,
+i.e.\ $[\gamma]_2=\gamma$. In an $\varepsilon$-commutative algebra with $2\ne0$, $a\sq a=0$ for $a\in\A_g$ with
+$\varepsilon(g,g)=-1$; for $g=(1,1)$, $\Gamma=\Z_2$, $[\gamma]_2=\gamma$: $\varepsilon(g,g)=1$ for (A) and (C), $-1$ for (B).
+\src{\cite[general directions, \bg{,,ако $\Gamma=\Z_2$ нужно ли е непременно $[\gamma]_2=\gamma$``}; point 1]{NB1}.}
+\uses{\cidref{BDR.01}, \cidx{ALG.13}}
+\lean{par\_\allowbreak{}gd\_\allowbreak{}of\_\allowbreak{}diagonal, parTot\_\allowbreak{}gd, parEta\_\allowbreak{}gd, zmod2\_\allowbreak{}par\_\allowbreak{}cases, super\_\allowbreak{}sign\_\allowbreak{}iff, mul\_\allowbreak{}self\_\allowbreak{}eq\_\allowbreak{}zero, eps\_\allowbreak{}odd\_\allowbreak{}line}
+\status{proved.}
+\end{proposition}
+
+%======================================================================
+\section{Chevalley--Eilenberg cochains; the operators \texorpdfstring{$\iota_x$, $L_x$ and $d$}{iota, L and d}}
+
+\begin{definition}[\cid{BDR.06}; $\Gamma$-graded representation]\label{def:grrep}
+Let $\g$ be a $\Gamma$-graded Lie algebra (with parity $[\cdot]_2$) and $V$ a $\Gamma$-graded vector space. A
+\emph{$\Gamma$-graded representation} of $\g$ in $V$ is a morphism of algebras $\pi\colon\g\to\mathrm{GrLie}(\End^\bullet(V))$
+with $\pi(\g_\alpha)\subseteq\End^\alpha(V)$. As a linear map $\rho\colon\g\to\End(V)$ it satisfies
+$\rho(x)\in\End^\alpha(V)$ and $\rho([x,y])=\rho(x)\rho(y)-(-1)^{[\alpha]_2[\beta]_2}\rho(y)\rho(x)$ for $x\in\g_\alpha$,
+$y\in\g_\beta$.
+\src{\cite[point 2, \bg{,,$\Gamma$-градуирано представяне на $\g$ в $V$ е морфизъм: $\pi:\g\to\mathrm{GrLie}(\End^\bullet(V))$``}]{NB1}.}
+\uses{\cidx{ALG.08}, \cidx{DIF.03}, \cidx{DIF.04}, \cidx{DIF.05}}
+\lean{GrRep, GrRep.\allowbreak{}hom, GrRep.\allowbreak{}deg, GrRep.$\rho$, IsRepLin, IsRepLin.\allowbreak{}mem, IsRepLin.\allowbreak{}bracket, GrRep.\allowbreak{}isRepLin}
+\status{definition; the properties of $\rho$ are proved.}
+\end{definition}
+
+\begin{definition}[\cid{BDR.07}; cochains; contraction]\label{def:coch}
+$\mathrm{Coch}^n:=$ the $n$-linear maps $\g^n\to V$ ($\mathrm{Coch}^0\cong V$ by the value at the empty tuple). For
+$F\in\mathrm{Coch}^{n+1}$ and $x\in\g$, $\iota_xF:=F(x,\cdot,\dots,\cdot)\in\mathrm{Coch}^n$; $\iota_x:=0$ on
+$\mathrm{Coch}^0$; $F\mapsto(x\mapsto\iota_xF)$ is a linear isomorphism $\mathrm{Coch}^{n+1}\cong\mathrm{Hom}(\g,\mathrm{Coch}^n)$.
+A linear map on $\g$ is determined by its restrictions to the components $\g_\alpha$, and every family of linear maps on
+the components extends ($\mathrm{mkH}$); two $(n+1)$-cochains are equal if $\iota_x$ of them agree for all homogeneous $x$.
+\src{\cite[point 2, \bg{,,Да се въведе комплекса на Шевале--Ейленберг``}]{NB1}; the standard cochains \cite{CE48}.}
+\uses{\cidref{BDR.05}, \cidref{BDR.06}, \cidx{ALG.11}}
+\lean{Coch, $\iota$1, $\iota$1\_\allowbreak{}apply, $\iota$s, $\iota$s\_\allowbreak{}succ, $\iota$s\_\allowbreak{}zero, unc, $\iota$1\_\allowbreak{}unc, unc\_\allowbreak{}$\iota$1, ev0, const0,
+ev0\_\allowbreak{}const0, coch0\_\allowbreak{}ext, const0\_\allowbreak{}ev0, mkH, mkH\_\allowbreak{}of\_\allowbreak{}mem, coch\_\allowbreak{}ext}
+\status{definition; the properties are proved.}
+\end{definition}
+
+\begin{definition}[\cid{BDR.08}; the Lie derivative $L_x$ and the differential $d$]\label{def:Ld}
+Let $\varepsilon$ be a sign factor on $\Gamma\times\Z_2$; an $x\in\g_\alpha$ has degree $(\alpha,0)$, and as an argument of
+a cochain the degree $(\alpha,1)$. For $x\in\g_\alpha$ the operator $L_x$ on $\mathrm{Coch}^n$ is defined by recursion on
+$n$: $L_xv:=\rho(x)v$ on $\mathrm{Coch}^0=V$, and
+\[\iota_y(L_xF)=\varepsilon((\beta,1),(\alpha,0))\bigl(L_x\iota_yF-\iota_{[x,y]}F\bigr)\qquad(y\in\g_\beta).\]
+The differential $d\colon\mathrm{Coch}^n\to\mathrm{Coch}^{n+1}$ is defined by $\iota_x(dv):=\rho(x)v$ and
+\[\iota_x(dF)=L_xF+\varepsilon((\alpha,1),(0,1))\,d(\iota_xF)\qquad(x\in\g_\alpha).\]
+These formulas say that $[L_x,\iota_y]=\iota_{[x,y]}$ and $[\iota_x,d]=L_x$ (graded commutators for $\varepsilon$).
+\src{\cite[point 2]{NB1}; the Cartan formulas \cite{CE48}.}
+\uses{\cidref{BDR.07}}
+\lean{Lop, Lop\_\allowbreak{}zero, $\iota$1\_\allowbreak{}Lop, $\iota$s\_\allowbreak{}Lop, dop, $\iota$1\_\allowbreak{}dop\_\allowbreak{}zero, $\iota$1\_\allowbreak{}dop}
+\status{definition.}
+\end{definition}
+
+\begin{lemma}[sign rules]\label{lem:signs}
+For a commutation factor $\varepsilon$ on $\Gamma\times\Z_2$: $\varepsilon((\alpha+\delta,\eta),b)=
+\varepsilon((\alpha,0),b)\varepsilon((\delta,\eta),b)$ and the same in the second argument;
+$\varepsilon((\alpha,1),b)=\varepsilon((\alpha,0),b)\varepsilon((0,1),b)$ and the same in the second argument;
+$\varepsilon((0,1),(\alpha,0))=\varepsilon((\alpha,0),(0,1))$; $\varepsilon(a,(0,1))^2=1$; $\varepsilon\ne0$.
+\src{\cite[a tool]{NB1}.}
+\lean{e\_\allowbreak{}sum\_\allowbreak{}l, e\_\allowbreak{}sum\_\allowbreak{}r, e\_\allowbreak{}one\_\allowbreak{}l, e\_\allowbreak{}one\_\allowbreak{}r, e\_\allowbreak{}s\_\allowbreak{}hat, e\_\allowbreak{}s\_\allowbreak{}sq, e\_\allowbreak{}skew, e\_\allowbreak{}ne\_\allowbreak{}zero}
+\status{proved.}
+\end{lemma}
+
+\begin{theorem}[\cid{BDR.08}; Cartan formulas; $d^2=0$]\label{thm:cartan}
+Let $\varepsilon$ be a commutation factor with (I1) and (I2), $\g$ a $\Gamma$-graded Lie algebra and $\pi$ a graded
+representation. For $x\in\g_\alpha$, $y\in\g_\beta$ and every $n$-linear $F$ (alternating or not):
+\begin{gather*}L_xL_yF-\varepsilon((\alpha,0),(\beta,0))L_yL_xF=L_{[x,y]}F,\\ L_x(dF)=\varepsilon((\alpha,0),(0,1))\,d(L_xF),
+\qquad d(dF)=0.\end{gather*}
+\src{\cite[point 2]{NB1}.}
+\uses{\cidref{BDR.07}}
+\lean{Lop\_\allowbreak{}comm, Lop\_\allowbreak{}dop, dop\_\allowbreak{}dop}
+\status{proved.}
+\end{theorem}
+
+\begin{definition}[\cid{BDR.07}; homogeneous and $\varepsilon$-alternating cochains; $C^n_\gamma$]\label{def:CE}
+$F\in\mathrm{Coch}^n$ is \emph{homogeneous of internal degree $\gamma$} if $F(\g_{\beta_1},\dots,\g_{\beta_n})\subseteq
+V_{\gamma+\beta_1+\dots+\beta_n}$ (by recursion: $F(\,)\in V_\gamma$ for $n=0$; $\iota_xF$ is of degree $\gamma+\alpha$ for
+$x\in\g_\alpha$). $F$ is \emph{$\varepsilon$-alternating} if exchanging two adjacent arguments $x\in\g_\alpha$, $y\in\g_\beta$
+multiplies by $\varepsilon((\alpha,1),(\beta,1))$ (by recursion: $\iota_x\iota_yF=\varepsilon((\alpha,1),(\beta,1))
+\iota_y\iota_xF$, and every $\iota_xF$ is $\varepsilon$-alternating). The \emph{Chevalley--Eilenberg cochains}
+$C^n_\gamma$ are the homogeneous $\varepsilon$-alternating $n$-cochains of internal degree $\gamma$; their degree in
+$\Gamma\times\Z_2$ is $(\gamma,n\bmod2)$. The uniform forms: $\iota_x$ maps $C^n_\gamma$ to $C^{n-1}_{\gamma+\alpha}$.
+\src{\cite[point 2]{NB1}.}
+\uses{\cidref{BDR.05}, \cidref{BDR.06}, \cidx{ALG.11}}
+\lean{homC, swapC, altC, CE, mem\_\allowbreak{}homC\_\allowbreak{}zero, mem\_\allowbreak{}homC\_\allowbreak{}succ, mem\_\allowbreak{}altC\_\allowbreak{}succ, mem\_\allowbreak{}CE, forall\_\allowbreak{}of\_\allowbreak{}hom, $\iota$s\_\allowbreak{}mem\_\allowbreak{}homC,
+$\iota$s\_\allowbreak{}mem\_\allowbreak{}altC, $\iota$s\_\allowbreak{}$\iota$s\_\allowbreak{}swap}
+\status{definition; the characterizations are proved.}
+\end{definition}
+
+\begin{theorem}[\cid{BDR.07}, \cid{BDR.08}; $L_x$ and $d$ preserve the cochains]\label{thm:Ldmem}
+For $x\in\g_\alpha$: $L_x$ maps homogeneous cochains of degree $\gamma$ to degree $\gamma+\alpha$, and $d$ preserves the
+internal degree; with a commutation factor satisfying (I1), (I2), $L_x$ and $d$ preserve $\varepsilon$-alternation. Hence
+$d(C^n_\gamma)\subseteq C^{n+1}_\gamma$.
+\src{\cite[point 2]{NB1}.}
+\uses{\cidref{BDR.05}, \cidref{BDR.06}, \cidx{ALG.11}}
+\lean{Lop\_\allowbreak{}mem\_\allowbreak{}homC, dop\_\allowbreak{}mem\_\allowbreak{}homC, Lop\_\allowbreak{}swap, Lop\_\allowbreak{}mem\_\allowbreak{}altC, dop\_\allowbreak{}swap, dop\_\allowbreak{}mem\_\allowbreak{}altC}
+\status{proved.}
+\end{theorem}
+
+%======================================================================
+\section{The product of cochains}
+
+\begin{definition}[\cid{BDR.09}; the cup product]\label{def:cup}
+Let $(V,\sq)$ be an algebra. For an $n$-cochain $f$ with \emph{declared degree} $\varphi\in\Gamma\times\Z_2$ and an
+$n'$-cochain $g$, the $(n+n')$-cochain $f\cup g$ is defined by recursion on $n+n'$: $(f\cup g)(\,)=f(\,)\sq g(\,)$ for
+$n=n'=0$, and
+\[\iota_x(f\cup g)=\iota_xf\cup g+\varepsilon((\alpha,1),\varphi)\,f\cup\iota_xg\qquad(x\in\g_\alpha),\]
+where $\iota_xf$ has declared degree $\varphi+(\alpha,1)$; that is, $\iota_x$ is an $\varepsilon$-derivation of degree
+$(\alpha,1)$ of $\cup$. For $f\in C^n_\gamma$ the declared degree is $(\gamma,n\bmod2)$. The specialized forms for
+arities $0$ and $n+1$ are listed.
+\src{\cite[point 2, \bg{,,то нейните кохомологии имат структура на $(\Gamma\times\Z_2)$-градуирана алгебра \dots\ (да се опише конструкцията експлицитно.)``}]{NB1}.}
+\uses{\cidref{BDR.07}, \cidref{BDR.08}, \cidx{ALG.01}, \cidx{ALG.04}, \cidx{DIF.07}}
+\lean{ev, ev\_\allowbreak{}zero\_\allowbreak{}eq, cupN, ev0\_\allowbreak{}cupN, $\iota$1\_\allowbreak{}cupN, $\iota$1\_\allowbreak{}cupN\_\allowbreak{}l, $\iota$1\_\allowbreak{}cupN\_\allowbreak{}lr, $\iota$1\_\allowbreak{}cupN\_\allowbreak{}0l, $\iota$1\_\allowbreak{}cupN\_\allowbreak{}0r,
+$\iota$1\_\allowbreak{}cupN\_\allowbreak{}r, $\iota$s\_\allowbreak{}cupN}
+\status{definition; the characterizations are proved.}
+\end{definition}
+
+\begin{theorem}[\cid{BDR.09}; degrees and alternation]\label{thm:cupmem}
+If $(V,\sq)$ is a $\Gamma$-graded algebra, $f$ and $g$ are homogeneous of internal degrees $\gamma$, $\gamma'$, then
+$f\cup g$ is homogeneous of degree $\gamma+\gamma'$ (for every declared degree). For a commutation factor, $f\cup g$ is
+$\varepsilon$-alternating if $f$ and $g$ are. Hence $C^n_\gamma\cup C^{n'}_{\gamma'}\subseteq C^{n+n'}_{\gamma+\gamma'}$.
+\src{\cite[point 2]{NB1}.}
+\uses{\cidref{BDR.07}, \cidref{BDR.08}, \cidx{ALG.01}, \cidx{ALG.04}, \cidx{DIF.07}}
+\lean{cup\_\allowbreak{}mem\_\allowbreak{}homC, cup\_\allowbreak{}mem\_\allowbreak{}altC}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{BDR.09}; $L_x$ and $d$ are derivations of $\cup$]\label{thm:cupder}
+Let $\varepsilon$ be a commutation factor with (I1), (I2), $\g$ a $\Gamma$-graded Lie algebra acting on the $\Gamma$-graded
+algebra $V$ by graded derivations ($\rho(x)\in\mathrm{Der}^\alpha(V)$ for $x\in\g_\alpha$). For $f$ homogeneous of
+internal degree $\gamma$ with declared degree $\varphi=(\gamma,n\bmod2)$ and any $g$:
+\begin{gather*}L_x(f\cup g)=L_xf\cup g+\varepsilon((\alpha,0),\varphi)\,f\cup L_xg,\\
+d(f\cup g)=df\cup g+\varepsilon((0,1),\varphi)\,f\cup dg.\end{gather*}
+Auxiliary: $D_xF:=d(\iota_xF)$ ($0$ for $n=0$), so that $\iota_x(dF)=L_xF+\varepsilon((\alpha,1),(0,1))D_xF$ for every $n$;
+the parity and shift identities in $\Gamma\times\Z_2$.
+\src{\cite[point 2, \bg{,,ако $V$ е $\Gamma$-градуирана алгебра на която $\g$ действа (по $\pi$) чрез градуирани диференцирания``}]{NB1}.}
+\uses{\cidref{BDR.07}, \cidref{BDR.08}, \cidx{ALG.01}, \cidx{ALG.04}, \cidx{DIF.07}}
+\lean{e\_\allowbreak{}s\_\allowbreak{}sq\_\allowbreak{}l, par\_\allowbreak{}succ\_\allowbreak{}add\_\allowbreak{}one, shift\_\allowbreak{}shift, shift\_\allowbreak{}shift', pair\_\allowbreak{}sum, DI, DI\_\allowbreak{}zero, DI\_\allowbreak{}succ, $\iota$1\_\allowbreak{}dop', Lop\_\allowbreak{}cup,
+dop\_\allowbreak{}cup\_\allowbreak{}of, dop\_\allowbreak{}cup}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{BDR.09}; the type of $V$ passes to the cochains]\label{thm:cuptype}
+For a commutation factor $\varepsilon$:
+\begin{enumerate}[leftmargin=1.4em,label=(\roman*)]
+\item if $\sq$ is associative, then $(f\cup_\varphi g)\cup_{\varphi+\psi}k=f\cup_\varphi(g\cup_\psi k)$;
+\item if $a\sq b=c\,\varepsilon((\gamma,0),(\gamma',0))\,b\sq a$ for $a\in V_\gamma$, $b\in V_{\gamma'}$ (with a constant
+$c$; $c=1$: graded commutative, $c=-1$: graded anticommutative), then $f\cup g=c\,\varepsilon(\varphi,\psi)\,g\cup f$ for
+$f$, $g$ homogeneous with declared degrees $\varphi=(\gamma,n\bmod 2)$, $\psi=(\gamma',n'\bmod2)$;
+\item if $V$ satisfies the Jacobi identity $\varepsilon(\gamma'',\gamma)a(bc)+\varepsilon(\gamma,\gamma')b(ca)+
+\varepsilon(\gamma',\gamma'')c(ab)=0$ (degrees $(\cdot,0)$), then
+$\varepsilon(\chi,\varphi)\,f\cup(g\cup k)+\varepsilon(\varphi,\psi)\,g\cup(k\cup f)+\varepsilon(\psi,\chi)\,k\cup(f\cup g)=0$
+for homogeneous $f,g,k$ with declared degrees $\varphi,\psi,\chi$ as in (ii).
+\end{enumerate}
+\src{\cite[point 2, \bg{,,При това, типа се запазва както по-горе``}]{NB1}.}
+\uses{\cidref{BDR.07}, \cidref{BDR.08}, \cidx{ALG.01}, \cidx{ALG.04}, \cidx{DIF.07}}
+\lean{cup\_\allowbreak{}assoc, cup\_\allowbreak{}comm, cup\_\allowbreak{}jacobi}
+\status{proved.}
+\end{theorem}
+
+%======================================================================
+\section{The Chevalley--Eilenberg complex and the algebra of its cohomology}
+
+\begin{lemma}[grading of a direct sum by fibres]\label{lem:fiber}
+For a direct sum $\bigoplus_iM_i$ and a map $\deg\colon I\to G$, the subspaces of the elements whose components vanish
+outside $\deg^{-1}(g)$ form a $G$-grading; $\mathrm{lof}_i(v)$ lies in the fibre over $\deg(i)$; a property that is
+preserved by sums and holds for $0$ and for every $\mathrm{lof}_i(v)$ with $\deg i=g$ holds on the fibre over $g$.
+\src{\cite[a tool]{NB1}.}
+\lean{fiberSub, lof\_\allowbreak{}mem\_\allowbreak{}fiberSub, isGraded\_\allowbreak{}fiberSub, fiberSub\_\allowbreak{}induction}
+\status{definition; the properties are proved.}
+\end{lemma}
+
+\begin{definition}[\cid{BDR.10}; the Chevalley--Eilenberg complex]\label{def:CEtot}
+$CE:=\bigoplus_{(n,\gamma)}C^n_\gamma$ with the $(\Gamma\times\Z_2)$-grading $CE^{(\gamma,\eta)}:=\bigoplus_{n\equiv\eta}
+C^n_\gamma$ (the fibres of $(n,\gamma)\mapsto(\gamma,n\bmod2)$), and the differential $d\colon CE\to CE$ that maps
+$C^n_\gamma$ to $C^{n+1}_\gamma$ by Definition~\ref{def:Ld}.
+\src{\cite[point 2, \bg{,,Да се въведе комплекса на Шевале--Ейленберг като $(\Gamma\times\Z_2)$-градуиран комплекс и неговите кохомологии``}]{NB1}.}
+\uses{\cidref{BDR.02}, \cidref{BDR.07}, \cidref{BDR.08}, \cidref{BDR.09}}
+\lean{CEtot, degG, CEg, CEg\_\allowbreak{}isGraded, lof\_\allowbreak{}mem\_\allowbreak{}CEg, dop\_\allowbreak{}mem\_\allowbreak{}CE, dCE, dTot, dTot\_\allowbreak{}lof, degG\_\allowbreak{}succ}
+\status{definition.}
+\end{definition}
+
+\begin{theorem}[\cid{BDR.10}; the complex]\label{thm:ceComplex}
+For a commutation factor with (I1) and (I2), $(CE,d)$ is a $\Gamma$-graded complex with $\gamma_d=0$: $d$ has degree
+$(0,1)$ and $d^2=0$.
+\src{\cite[point 2]{NB1}.}
+\uses{\cidref{BDR.02}, \cidref{BDR.07}, \cidref{BDR.08}, \cidref{BDR.09}}
+\lean{ce\_\allowbreak{}isGammaComplex}
+\status{proved.}
+\end{theorem}
+
+\begin{definition}[\cid{BDR.10}; the algebra of cochains]\label{def:algCE}
+For a $\Gamma$-graded algebra $V$ and a commutation factor, $\cup\colon C^n_\gamma\times C^{n'}_{\gamma'}\to
+C^{n+n'}_{\gamma+\gamma'}$ (declared degree $(\gamma,n\bmod2)$) extends bilinearly to a product on $CE$; $CE$ with $\cup$
+is a $(\Gamma\times\Z_2)$-graded algebra. Tools: two-variable induction on homogeneous elements; equality of
+$\mathrm{lof}$ at equal indices written differently; additive cancellation on $CE$.
+\src{\cite[point 2]{NB1}.}
+\uses{\cidref{BDR.02}, \cidref{BDR.07}, \cidref{BDR.08}, \cidref{BDR.09}}
+\lean{cup\_\allowbreak{}mem\_\allowbreak{}CE, cupCE, cupCE\_\allowbreak{}val, cupL, mTot, algCE, algCE\_\allowbreak{}lof, degG\_\allowbreak{}add, CEtot.\allowbreak{}instIsRightCancelAdd,
+algCE\_\allowbreak{}induction$_2$, algCE\_\allowbreak{}isGradedAlg, lof\_\allowbreak{}cupN\_\allowbreak{}congr, lof\_\allowbreak{}val\_\allowbreak{}congr, lof\_\allowbreak{}congr$_3$, cupN\_\allowbreak{}heq}
+\status{definition; the grading is proved.}
+\end{definition}
+
+\begin{theorem}[\cid{BDR.10}; $d$ is an $\varepsilon$-derivation]\label{thm:ceder}
+If $\g$ acts on $V$ by graded derivations, then $d$ is an $\varepsilon$-derivation of degree $(0,1)$ of the algebra
+$(CE,\cup)$: $d(a\cup b)=da\cup b+\varepsilon((0,1),g)\,a\cup db$ for $a\in CE^g$.
+\src{\cite[point 2]{NB1}.}
+\uses{\cidref{BDR.02}, \cidref{BDR.07}, \cidref{BDR.08}, \cidref{BDR.09}}
+\lean{dTot\_\allowbreak{}algCE\_\allowbreak{}lof, ce\_\allowbreak{}isEpsDer}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{BDR.10}; the type is preserved on the cochains]\label{thm:cetype}
+If $V$ is associative, graded commutative, graded anticommutative or a $\Gamma$-graded Lie algebra, then $(CE,\cup)$ is
+associative, $\varepsilon$-commutative, $\varepsilon$-anticommutative or an $\varepsilon$-Lie algebra, respectively.
+\src{\cite[point 2, \bg{,,При това, типа се запазва както по-горе``}]{NB1}.}
+\uses{\cidref{BDR.02}, \cidref{BDR.07}, \cidref{BDR.08}, \cidref{BDR.09}}
+\lean{algCE\_\allowbreak{}assoc\_\allowbreak{}lof, algCE\_\allowbreak{}isAssoc, algCE\_\allowbreak{}comm\_\allowbreak{}lof, algCE\_\allowbreak{}comm\_\allowbreak{}gen, algCE\_\allowbreak{}isEpsCommAlg, algCE\_\allowbreak{}isEpsAnticommAlg,
+algCE\_\allowbreak{}jacobi\_\allowbreak{}lof, algCE\_\allowbreak{}isEpsLieAlg}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{BDR.11}; the cohomology of the Chevalley--Eilenberg complex]\label{thm:ceH}
+Let $\g$ be a $\Gamma$-graded Lie algebra acting by a graded representation by graded derivations on the $\Gamma$-graded
+algebra $V$, and $\varepsilon$ a commutation factor with (I1) and (I2). Then $H^\bullet(CE)=\bigoplus_gH^g(CE)$ with
+$[a]\cdot[b]=[a\cup b]$ is a $(\Gamma\times\Z_2)$-graded algebra; if $V$ is associative, graded commutative, graded
+anticommutative or a $\Gamma$-graded Lie algebra, then $H^\bullet(CE)$ is associative, $\varepsilon$-commutative,
+$\varepsilon$-anticommutative or an $\varepsilon$-Lie algebra (Theorems~\ref{thm:cohalg} and \ref{thm:cohtype} applied to
+Theorems~\ref{thm:ceComplex}, \ref{thm:ceder}, \ref{thm:cetype}).
+\src{\cite[point 2, \bg{,,Да се докаже, че: ако $V$ е $\Gamma$-градуирана алгебра на която $\g$ действа (по $\pi$) чрез градуирани диференцирания, то нейните кохомологии имат структура на $(\Gamma\times\Z_2)$-градуирана алгебра``}]{NB1}.}
+\uses{\cidref{BDR.04}, \cidref{BDR.10}}
+\lean{ceH, ceH\_\allowbreak{}isGradedAlg, ceH\_\allowbreak{}isAssoc, ceH\_\allowbreak{}isEpsCommAlg, ceH\_\allowbreak{}isEpsAnticommAlg, ceH\_\allowbreak{}isEpsLieAlg}
+\status{proved.}
+\end{theorem}
+
+\begin{convention}[\cid{BDR.05}; the alternatives]\label{conv:alt}
+For the sign of the Chevalley--Eilenberg complex the following alternatives are named: \textbf{(A)}
+$\varepsilon_A:=\varepsilon_{[\cdot]_2}$, the sign of the total parity $[\gamma]_2+\eta$; \textbf{(C)}
+$\varepsilon_C:=\varepsilon_0=(-1)^{[\gamma]_2[\gamma']_2+\eta\eta'}$ (bigraded); the general family $\varepsilon_c$. Each
+of them is a commutation factor with (I1) and (I2), and for $2\ne0$ there are no others (Theorem~\ref{thm:classif}). Every
+later use states in which alternative it works.
+\src{\cite[the answer of the author (\bg{,,изследвай всички възможности и ги укажи, а при по-нататъшни приложения ще се пита в коя алтернатива да работим``})]{NB1}.}
+\uses{\cidref{BDR.01}, \cidx{ALG.13}}
+\lean{epsA, epsB, epsC\_\allowbreak{}admissible, epsA\_\allowbreak{}eq}
+\status{definition; the admissibility is proved.}
+\end{convention}
+
+\begin{proposition}[\cid{BDR.10}; explicit formulas in low degrees]\label{prop:explicit}
+For $v\in V=C^0$, $f,g\in\mathrm{Coch}^1$, $x\in\g_\alpha$, $y\in\g_\beta$, declared degree $\varphi$:
+\begin{align*}(dv)(x)&=\rho(x)v,\\ (df)(x,y)&=\varepsilon((\beta,1),(\alpha,0))\bigl(\rho(x)f(y)-f([x,y])\bigr)\\&\quad+
+\varepsilon((\alpha,1),(0,1))\,\rho(y)f(x),\\
+(f\cup g)(x,y)&=\varepsilon((\beta,1),\varphi+(\alpha,1))\,f(x)\sq g(y)\\&\quad+\varepsilon((\alpha,1),\varphi)\,f(y)\sq g(x),
+\end{align*}
+$(v\cup g)(x)=\varepsilon((\alpha,1),\varphi)\,v\sq g(x)$, $(f\cup w)(x)=f(x)\sq w$. For $\Gamma=0$ these are the classical
+$(df)(x,y)=\rho(x)f(y)-\rho(y)f(x)-f([x,y])$ and $(f\cup g)(x,y)=f(x)g(y)-f(y)g(x)$.
+\src{\cite[point 2, \bg{,,(да се опише конструкцията експлицитно.)``}]{NB1}.}
+\uses{\cidref{BDR.02}, \cidref{BDR.07}, \cidref{BDR.08}, \cidref{BDR.09}}
+\lean{dop\_\allowbreak{}zero\_\allowbreak{}explicit, dop\_\allowbreak{}one\_\allowbreak{}explicit, cup\_\allowbreak{}one\_\allowbreak{}one\_\allowbreak{}explicit, cup\_\allowbreak{}zero\_\allowbreak{}one\_\allowbreak{}explicit, cup\_\allowbreak{}one\_\allowbreak{}zero\_\allowbreak{}explicit}
+\status{proved.}
+\end{proposition}
+
+\begin{definition}[\cid{BDR.12}; basic algebraic de Rham complex]\label{def:badr}
+The zero bracket makes every $\Gamma$-graded space an (abelian) $\Gamma$-graded Lie algebra. For a finite-dimensional
+abelian $\g$ the Chevalley--Eilenberg complex $(CE,d)$ is called the \emph{basic algebraic de Rham complex}; it is a
+$\Gamma$-graded complex.
+\src{\cite[point 2, \bg{,,В случая на всяка крайно-мерна абелева $\g$ горния комплекс ще наричаме ,,базисен алгебричен комплекс на Де Рам``''}]{NB1}.}
+\uses{\cidref{BDR.10}, \cidx{DIF.05}}
+\lean{isGradedLieAlg\_\allowbreak{}zeroAlg, BasicDeRham, basicDeRhamD, basicDeRham\_\allowbreak{}isGammaComplex}
+\status{definition; the properties are proved.}
+\end{definition}
+
+\begin{bpremark}[register of duplicates]\label{rem:dup}
+The register of the notions of \cite{NB1} that have analogues in Mathlib is a Lean list (Appendix~B).
+\src{the author's rules for the formalization.}
+\lean{Duplicates.\allowbreak{}registry, Duplicates.\allowbreak{}countBy}
+\status{definition.}
+\end{bpremark}
+
+%======================================================================
+\appendix
+\section{Foundations dossier: notions taken from Mathlib}
+
+By decision of the author, standard linear algebra and everything below it are taken from Mathlib
+\cite{Mathlib} (v4.37.0, pinned). The notions below are used in this formalization. \cite{Lang} is cited by chapter and
+section, \cite{BourbakiE} by chapter, section and subsection; the references are those checked for the earlier blueprints
+of the project.
+
+{\raggedright\begin{description}[leftmargin=0pt,itemsep=4pt,font=\normalfont\bfseries]
+\item[Field; vector space; linear and bilinear maps.] \emph{Mathlib:} \texttt{Field}, \texttt{Module},
+\texttt{LinearMap}, \texttt{LinearMap.mk$_2$}, \texttt{LinearMap.flip}, \texttt{LinearMap.restrict},
+\texttt{LinearEquiv}, \texttt{Module.End}.\newline
+\emph{Meaning:} as in \cite{NN} \S\S1--2; a bilinear map is a linear map into a space of linear maps; the restriction of a
+linear map to subspaces that it maps into each other; a linear isomorphism is a bijective linear map with its
+inverse.\newline
+\emph{Textbook:} [L] III.1--2, XVI.1.\newline
+\emph{In this project:} $\rho$, $L_x$, $d$, $\cup$ (\S\S5--7).
+
+\item[Multilinear maps; currying.] \emph{Mathlib:} \texttt{MultilinearMap}, \texttt{MultilinearMap.curryLeft},
+\texttt{LinearMap.uncurryLeft}, \texttt{multilinearCurryLeftEquiv}, \texttt{MultilinearMap.constOfIsEmpty}.\newline
+\emph{Meaning:} an $n$-linear map $\g^n\to V$ is linear in each argument; for $n+1$ arguments, fixing the first one gives a
+linear map from $\g$ to the $n$-linear maps, and this is a linear isomorphism; a $0$-linear map is a constant.\newline
+\emph{Textbook:} [L] XVI.1.\newline
+\emph{In this project:} the cochains $\mathrm{Coch}^n$ and the contraction $\iota_x$ (Definition~\ref{def:coch}).
+
+\item[Subspaces; kernel, image; intersections and sums.] \emph{Mathlib:} \texttt{Submodule}, \texttt{LinearMap.ker},
+\texttt{LinearMap.range}, \texttt{Submodule.map}, \texttt{Submodule.comap}, $\sqcap$, \texttt{iInf}, \texttt{iSup},
+\texttt{iSupIndep}, \texttt{DirectSum.IsInternal}.\newline
+\emph{Meaning:} as in \cite{NN} \S\S1, 7; the intersection of a family of subspaces; the sum of a family is the subspace it
+generates; internal means that the sum map from the direct sum is bijective (= the grading 1) of \cite{NMN}).\newline
+\emph{Textbook:} [L] III.1, III.3; [B] II.1.6, II.1.8.\newline
+\emph{In this project:} cocycles and coboundaries (Definition~\ref{def:cohom}); homogeneous and alternating cochains
+(Definition~\ref{def:CE}).
+
+\item[Quotient space.] \emph{Mathlib:} \texttt{Submodule.Quotient}, \texttt{Submodule.mkQ}, \texttt{Submodule.liftQ},
+\texttt{LinearMap.quotKerEquivRange}, \texttt{Submodule.quotEquivOfEq}.\newline
+\emph{Meaning:} the quotient by the relation $v_1\sim v_2$ iff $v_1-v_2\in L$, with its universal property.\newline
+\emph{Textbook:} [L] III.1, III.6.\newline
+\emph{In this project:} $H^g(C)$ and $\Ker d/\mathrm{Im}\,d$ (Definition~\ref{def:cohom}, Proposition~\ref{prop:Hiso}).
+
+\item[Product and direct sum.] \emph{Mathlib:} \texttt{Prod}, \texttt{DirectSum}, \texttt{DirectSum.lof},
+\texttt{DirectSum.toModule}, \texttt{DirectSum.component}.\newline
+\emph{Meaning:} pairs with componentwise operations; families with finitely many nonzero entries, their inclusions and
+the linear maps out of them.\newline
+\emph{Textbook:} [L] III.3.\newline
+\emph{In this project:} $\Gamma\times\Z_2$, $H^\bullet(C)$, $CE$ and its grading (Lemma~\ref{lem:fiber},
+Definition~\ref{def:CEtot}).
+
+\item[The field with two elements.] \emph{Mathlib:} \texttt{ZMod 2}.\newline
+\emph{Meaning:} $\Z/2\Z$ with its addition and multiplication; parities are additive maps into it.\newline
+\emph{Textbook:} [L] II.1.\newline
+\emph{In this project:} $\Gamma\times\Z_2$, parities and signs (\S4).
+\end{description}\par}
+
+\noindent\textbf{Not taken from Mathlib} (defined exactly as in the manuscript or from the author's notions): graded
+complexes, cocycles, coboundaries, cohomology, the algebra of the cohomology, sign and commutation factors, graded
+representations, the Chevalley--Eilenberg cochains, $\iota_x$, $L_x$, $d$, the product $\cup$, the Chevalley--Eilenberg
+complex and the basic algebraic de Rham complex. The algebras, gradings, parities, graded Lie algebras, graded
+derivations and $\End^\bullet(V)$ are the author's notions of \cite{NMN}, \cite{NMM} and \cite{NP1}.
+
+%======================================================================
+\section{Register of duplicate notions (manuscript \texorpdfstring{$\leftrightarrow$}{<->} Mathlib)}
+
+The register is generated from the Lean file \texttt{Duplicates.lean}; every name is checked by Lean. Kinds: \textbf{T} taken
+from Mathlib, \textbf{D} own name for a Mathlib object, \textbf{C} compared on the author's instruction, \textbf{C-tool}
+compared only as a tool, \textbf{N} not compared. By the author's rule, an own definition is compared with Mathlib only on
+instruction; for this manuscript there was no such instruction.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.12\linewidth}
+>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}
+>{\raggedright\arraybackslash}p{0.07\linewidth}@{}}
+\toprule
+Place & Notion: own Lean names & Mathlib & Kind\\\midrule\endhead
+point 1 & $\Gamma$-graded complex: \texttt{IsGrComplex}, \texttt{IsGammaComplex} & \texttt{HomologicalComplex}, \texttt{CochainComplex} (indexed by a \texttt{ComplexShape}) & N\\
+point 1 & cohomology $H^g(C)$, $H^\bullet(C)$: \texttt{H}, \texttt{Htot}, \texttt{cocycles}, \texttt{coboundaries} & \texttt{HomologicalComplex.\allowbreak{}homology} & N\\
+point 1, Theorem & the algebra of the cohomology: \texttt{algH} & \texttt{HomologicalComplex.\allowbreak{}homology} & N\\
+point 1 & commutation factors; (I1)--(I3); $\varepsilon_c$: \texttt{IsCommFactor}, \texttt{ReqOrdinary}, \texttt{ReqParity}, \texttt{ReqDiagonal}, \texttt{epsC} & --- (no commutation factors in Mathlib) & N\\
+point 2 & graded representation: \texttt{GrRep} & \texttt{LieModule}, \texttt{LieRingModule} (not graded) & N\\
+point 2 & Chevalley--Eilenberg cochains: \texttt{Coch}, \texttt{homC}, \texttt{altC}, \texttt{CE}, \texttt{CEtot}, \texttt{CEg} & \texttt{MultilinearMap}, \texttt{AlternatingMap} (no signs), \texttt{LieModule.\allowbreak{}Cohomology.\allowbreak{}twoCochain} (degree $\le2$) & N\\
+point 2 & the differential, $L_x$, the Cartan formulas: \texttt{Lop}, \texttt{dop}, \texttt{dTot} & \texttt{LieModule.\allowbreak{}Cohomology.\allowbreak{}d$_{12}$}, \texttt{LieModule.\allowbreak{}Cohomology.\allowbreak{}d$_{23}$} & N\\
+point 2 & the product $\cup$ and the algebra of cochains: \texttt{cupN}, \texttt{cupCE}, \texttt{algCE} & --- & N\\
+point 2 & the algebra of the Chevalley--Eilenberg cohomology: \texttt{ceH} & --- & N\\
+point 2 & basic algebraic de Rham complex: \texttt{BasicDeRham}, \texttt{basicDeRhamD} & \texttt{IsLieAbelian} & N\\
+\bottomrule
+\end{longtable}}
+
+%======================================================================
+\section{Independent back-translation: result}
+
+An independent agent received only the outputs of \texttt{\#check} (with binder types) for all
+declarations of the namespace and the bodies of the definitions without comments (with the bodies of the definitions of
+\cite{NMN}, \cite{NMM} and \cite{NP1} on which they rest); it did not see the manuscript \cite{NB1}, this document or the
+\texttt{.lean} files. It wrote a translation into mathematical English with 22 ``NOTE'' lines. All 294 names it received are covered, and it found no
+statement that looks false. The comparison with this blueprint, point by point:
+
+\begin{enumerate}[leftmargin=1.4em,label=(\arabic*)]
+\item \emph{Agreement.} The translation describes exactly the definitions and statements of \S\S1--7 above: the
+$\varepsilon$-notions for an arbitrary sign factor and their agreement with the author's notions for
+$\varepsilon=\mathrm{sgn}_p$; $G$-graded and $\Gamma$-graded complexes, cocycles, coboundaries, $H^g(C)$, $H^\bullet(C)$ and
+$H^\bullet(C)\cong\Ker d/\mathrm{Im}\,d$; the subalgebra $\Ker d$, the ideal $\mathrm{Im}\,d$ and the algebra of the
+cohomology with the preservation of the type; commutation factors, the requirements (I1)--(I3), the family
+$\varepsilon_c$, the classification for $2\ne0$, the incompatibility of (I1)--(I3) when $\Gamma$ has an odd element, the
+case $\Gamma=\Z_2$; graded representations; the cochains with the contraction $\iota_x$ in the first argument, the
+recursive $L_x$ and $d$ with the Cartan formulas, $[L_x,L_y]_\varepsilon=L_{[x,y]}$, $[L_x,d]_\varepsilon=0$, $d^2=0$;
+homogeneous and $\varepsilon$-alternating cochains; the product $\cup$, its derivation rules, associativity,
+$\varepsilon$-commutativity and the Jacobi identity; the complex $CE$ and the algebras of its cochains and of its
+cohomology; the alternatives (A), (C), $\varepsilon_c$; the explicit formulas in degrees $\le2$; the basic algebraic de
+Rham complex.
+\item \emph{Hypotheses (fixed).} The hypothesis that equality in $G$ is decidable was not used in the statements of
+Lemma~\ref{lem:fiber} (the inclusion of the summands into the fibres and the induction over a fibre); it was removed. In
+Theorem~\ref{thm:cetype} (in the lemma on $\varepsilon$-commutativity of the cochain product, \texttt{algCE\_comm\_gen})
+the requirement (I2) was not used; it was removed, and the theorems that use this statement were adapted; the build
+passes. In the register of duplicate notions (Appendix~B) the theorem on $\varepsilon$-anticommutativity of the algebra of
+the cohomology was added to the row of point~1, Theorem, and the Mathlib column of the row on commutation factors now
+says that Mathlib has no such notion.
+\item \emph{Stronger hypotheses than needed.} Some statements assume more than their proofs use: the graded Lie algebra
+$\g$ where only its grading is used (the cochain product and its algebra, \S7), the whole graded representation where only
+the bracket rule is used ($d^2=0$, Theorem~\ref{thm:cartan}), and, in a few lemmas on cochains, that $\Gamma$ is an abelian
+group. They follow the manuscript, which states them for graded Lie algebras and their representations, and every
+grading of the project is indexed by an abelian group; they are left as they are.
+\item \emph{Points that are as intended.} The new argument of a cochain is the first one ($\iota_x$), and $d$ is defined
+by the Cartan recursion $\iota_xd=L_x+\varepsilon((\alpha,1),(0,1))\,d\,\iota_x$ on all multilinear maps; on
+$\varepsilon$-alternating cochains it is the Chevalley--Eilenberg differential \cite{CE48}, and $d^2=0$ holds on all
+multilinear maps (Theorem~\ref{thm:cartan}). The $\varepsilon$-alternation is taken with respect to the shifted degrees
+$(\alpha,1)$, so its meaning depends on the chosen alternative (A), (C) or $\varepsilon_c$ (Convention~\ref{conv:alt});
+in characteristic~$2$ it is antisymmetry, as for the graded notions of \cite{NMN} and \cite{NMM}. The degree $\varphi$ of
+the product is a declared degree; every statement that needs it assumes that it is the actual degree, and the product of
+$CE$ uses the actual degree. $CE$ is the direct sum of the spaces $C^n_\gamma$ of homogeneous cochains, graded by
+$\Gamma\times\Z_2$ through $(\gamma,n\bmod2)$, as the manuscript asks; the cohomology is therefore graded by
+$\Gamma\times\Z_2$. The cohomology is the quotient of the cocycles by the coboundaries contained in them, which under
+$d^2=0$ are all coboundaries. The basic algebraic de Rham complex is, as in the manuscript, the name of the
+Chevalley--Eilenberg complex for a finite-dimensional abelian $\g$ (Definition~\ref{def:badr}); finite dimension and
+commutativity restrict where the name is used and are not needed by its properties. In the register the column of
+theorems lists, as in the earlier registers of the project, the main theorems on the own notion. The lemmas
+\texttt{*.congr\_simp} and \texttt{GrRep.ctorIdx} are generated by Lean and are not results.
+\end{enumerate}
+No serious discrepancy between the manuscript and the Lean code was found.
+
+%======================================================================
+\section{Register of concepts}\label{app:register}
+
+Every concept of \cite{NB1} has an identifier BDR.$n$ from the project's register of concepts. It stands in parentheses after the number of each item that defines or states the concept (for example Definition~5.1 (BDR.06)), and the Uses line of an item lists the concepts on which it depends; identifiers ALA.$n$, ALG.$n$, DIF.$n$ and POL.$n$ refer to the blueprints of \cite{NN}, \cite{NMN}, \cite{NMM} and \cite{NP1}. The table lists the concepts in the order in which \cite{NB1} introduces them. \emph{Items}: the items of this blueprint that carry the identifier; \emph{Mathlib}: the corresponding Mathlib notions recorded in the register (tool: used only inside proofs; foundation: standard linear algebra taken from Mathlib; D, as in Appendix~B: own name for a Mathlib object). The relation of each notion to Mathlib is described in Appendices~A and~B; by the author's rule an own definition is not identified with a Mathlib notion without the author's instruction.
+
+{\footnotesize\setlength{\tabcolsep}{2.5pt}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.125\linewidth}>{\raggedright\arraybackslash}p{0.075\linewidth}>{\raggedright\arraybackslash}p{0.125\linewidth}>{\raggedright\arraybackslash}p{0.205\linewidth}@{}}
+\toprule
+ID & Concept & Source & Items & Uses & Mathlib\\\midrule\endhead
+\conceptgroup{1}{Graded notions with an arbitrary sign factor}
+\conceptrow{BDR.01}{$\varepsilon$-derivation, $\varepsilon$-commutative, $\varepsilon$-anticommutative and $\varepsilon$-Lie algebras for an arbitrary sign factor; the author's notions for $\varepsilon=\mathrm{sgn}$}{\cite[general directions]{NB1}}{\citem{1.1}, \citem{1.2}}{\cidx{ALG.12}, \cidx{ALG.13}, \cidx{DIF.01}, \cidx{DIF.05}, \cidx{DIF.07}, \cidx{POL.09}}{---}
+\conceptgroup{2}{Graded complexes and their cohomology}
+\conceptrow{BDR.02}{$G$-graded complex; $\Gamma$-graded complex: $d\in\End^{(\gamma_d,1)}(C)$, $d^2=0$}{\cite[point 1]{NB1}}{\citem{2.1}}{\cidx{ALG.11}, \cidx{DIF.01}}{\texttt{Homological\allowbreak{}Complex} (not compared)}
+\conceptrow{BDR.03}{cocycles, coboundaries, $H^g(C)$, $H^\bullet(C)=\bigoplus_gH^g(C)\cong\Ker d/\mathrm{Im}\,d$}{\cite[point 1]{NB1}}{\citem{2.2}, \citem{2.4}}{\cidref{BDR.02}, \cidx{ALA.19}, \cidx{ALA.22}}{\texttt{Homological\allowbreak{}Complex.\allowbreak{}homology} (not compared)}
+\conceptgroup{3}{The algebra of the cohomology}
+\conceptrow{BDR.04}{the algebra of the cohomology $[a]\cdot[b]=[a\sq b]$; the type is preserved (Theorem a), b))}{\cite[point 1, Theorem]{NB1}}{\citem{3.1}, \citem{3.2}}{\cidref{BDR.01}, \cidref{BDR.03}, \cidx{ALG.04}, \cidx{ALG.12}}{---}
+\conceptgroup{4}{Consistency of the sign conventions on \texorpdfstring{$\Gamma\times\Z_2$}{Gamma x Z2}}
+\conceptrow{BDR.05}{commutation factors on $\Gamma\times\Z_2$; requirements (I1)--(I3); the family $\varepsilon_c$, classification, incompatibility; the alternatives (A), (C), $\varepsilon_c$}{\cite[point 1]{NB1}}{\citem{4.1}, \citem{4.2}, \citem{4.3}, \citem{4.4}, \citem{4.5}, \citem{7.8}}{\cidref{BDR.01}, \cidx{ALG.13}}{--- (cf.\ \cite{Sch79})}
+\conceptgroup{5}{Chevalley--Eilenberg cochains; the operators \texorpdfstring{$\iota_x$, $L_x$ and $d$}{iota, L and d}}
+\conceptrow{BDR.06}{$\Gamma$-graded representation $\pi\colon\g\to\mathrm{GrLie}(\End^\bullet(V))$}{\cite[point 2]{NB1}}{\citem{5.1}}{\cidx{ALG.08}, \cidx{DIF.03}, \cidx{DIF.04}, \cidx{DIF.05}}{\texttt{LieModule} (not compared)}
+\conceptrow{BDR.07}{Chevalley--Eilenberg cochains: $n$-linear, homogeneous, $\varepsilon$-alternating; the contraction $\iota_x$}{\cite[point 2]{NB1}}{\citem{5.2}, \citem{5.6}, \citem{5.7}}{\cidref{BDR.05}, \cidref{BDR.06}, \cidx{ALG.11}}{\texttt{Multilinear\allowbreak{}Map} (foundation); \texttt{Alternating\allowbreak{}Map} (not compared)}
+\conceptrow{BDR.08}{$L_x$ and the differential $d$; the Cartan formulas; $d^2=0$}{\cite[point 2]{NB1}}{\citem{5.3}, \citem{5.5}, \citem{5.7}}{\cidref{BDR.07}}{\texttt{LieModule.\allowbreak{}Cohomology.\allowbreak{}d$_{12}$} (not compared)}
+\conceptgroup{6}{The product of cochains}
+\conceptrow{BDR.09}{the product $\cup$ of cochains; $\iota_x$, $L_x$, $d$ are derivations of $\cup$; the type of $V$ passes to the cochains}{\cite[point 2]{NB1}}{\citem{6.1}, \citem{6.2}, \citem{6.3}, \citem{6.4}}{\cidref{BDR.07}, \cidref{BDR.08}, \cidx{ALG.01}, \cidx{ALG.04}, \cidx{DIF.07}}{---}
+\conceptgroup{7}{The Chevalley--Eilenberg complex and the algebra of its cohomology}
+\conceptrow{BDR.10}{the Chevalley--Eilenberg complex $CE=\bigoplus C^n_\gamma$ as a $\Gamma$-graded complex; the algebra of cochains}{\cite[point 2]{NB1}}{\citem{7.2}, \citem{7.3}, \citem{7.4}, \citem{7.5}, \citem{7.6}, \citem{7.9}}{\cidref{BDR.02}, \cidref{BDR.07}, \cidref{BDR.08}, \cidref{BDR.09}}{---}
+\conceptrow{BDR.11}{the algebra of the Chevalley--Eilenberg cohomology; the type is preserved}{\cite[point 2]{NB1}}{\citem{7.7}}{\cidref{BDR.04}, \cidref{BDR.10}}{---}
+\conceptrow{BDR.12}{basic algebraic de Rham complex (finite-dimensional abelian $\g$)}{\cite[point 2]{NB1}}{\citem{7.10}}{\cidref{BDR.10}, \cidx{DIF.05}}{\texttt{Is\allowbreak{}Lie\allowbreak{}Abelian} (not compared)}
+\bottomrule
+\end{longtable}}
+
+%======================================================================
+\begin{thebibliography}{Mathlib}
+\addcontentsline{toc}{section}{References}
+
+\bibitem[NB1]{NB1} \href{https://drive.google.com/file/d/1uuqsaHfAhz2uIRnODhhy6eg68GU3I-ho/view}{$\Gamma$-graded complexes, their cohomology and the Chevalley--Eilenberg complex}, typeset of \href{https://drive.google.com/file/d/1rwe3fegYi1ICKHP7lwx5Xq0L39kcrmq2/view}{handwritten notes}.
+
+\bibitem[NP1]{NP1} \href{https://drive.google.com/file/d/1jp1eQHoJm_8koJssgMPJtEaFeIbZQ3g6/view}{Polynomials with coefficients in graded spaces}, typeset of \href{https://drive.google.com/file/d/1yP2xHRE3jQVXeg02mSLmAoMAfRgoC3YI/view}{handwritten notes}.
+
+\bibitem[NMM]{NMM} \href{https://drive.google.com/file/d/1PgZSvdZAXB7yWLNE0LJUqVlMahD-n_Gn/view}{\bg{Градуирани диференцирания}} (\emph{Graded morphisms, graded Lie algebras and graded derivations}), typeset of \href{https://drive.google.com/file/d/11iIIdW_oKKbHaMGNU8ZFS9gjWofmXOf8/view}{handwritten notes}.
+
+\bibitem[NMN]{NMN} \href{https://drive.google.com/file/d/1PYM-_V8YoaDZyaV5DP5SfEBJG93h8VV5/view}{\bg{Общо понятие за алгебра}} (\emph{The general notion of algebra}), typeset of \href{https://drive.google.com/file/d/12kTgt7Jaaa3kRb5SR5jcTGUTJmuh7qyW/view}{handwritten notes}.
+
+\bibitem[NN]{NN} \href{https://drive.google.com/file/d/1m0uJ_0GIHfugZ09Lnc2rhkAl9Y5rGY_J/view}{\bg{Конспект по линейна алгебра за напреднали}} (\emph{Synopsis of Advanced Linear Algebra}), typeset of \href{https://drive.google.com/file/d/12DfGvh3Cy4U84gLBuhBIHKdOrX_RizOk/view}{handwritten notes} (\href{https://drive.google.com/file/d/12DfGvh3Cy4U84gLBuhBIHKdOrX_RizOk/view}{part~1}, \href{https://drive.google.com/file/d/1-Vs0JD0D84P1JZwcSz7yAwYLNvctZaj0/view}{part~2}).
+
+\bibitem[CE]{CE48} C.~Chevalley and S.~Eilenberg, Cohomology theory of Lie groups and Lie algebras, \emph{Trans. Amer. Math.
+Soc.} \textbf{63} (1948), 85--124. DOI: \href{https://doi.org/10.1090/S0002-9947-1948-0024908-8}{10.1090/S0002-9947-1948-0024908-8}.
+
+\bibitem[Sch]{Sch79} M.~Scheunert, Generalized Lie algebras, \emph{J. Math. Phys.} \textbf{20} (1979), 712--720 (commutation
+factors). DOI: \href{https://doi.org/10.1063/1.524113}{10.1063/1.524113}.
+
+\bibitem[L]{Lang} S.~Lang, \emph{Algebra}, revised third edition, Graduate Texts in Mathematics 211, Springer, New York, 2002.
+DOI: \href{https://doi.org/10.1007/978-1-4613-0041-0}{10.1007/978-1-4613-0041-0}.
+
+\bibitem[B]{BourbakiE} N.~Bourbaki, \emph{Algebra I, Chapters 1--3}, Elements of Mathematics, Springer, Berlin, 1989 (English
+translation of 1974); the French second edition \cite{BourbakiF} has the same chapters.
+
+\bibitem[BF]{BourbakiF} N.~Bourbaki, \emph{Alg\`ebre, Chapitres 1 \`a 3}, 2nd ed., Springer, Berlin, 2007.
+DOI: \href{https://doi.org/10.1007/978-3-540-33850-5}{10.1007/978-3-540-33850-5}.
+
+\bibitem[Mathlib]{Mathlib} The mathlib Community, The Lean mathematical library, in: \emph{Proceedings of the 9th ACM SIGPLAN International
+Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, pp.~367--381.
+DOI: \href{https://doi.org/10.1145/3372885.3373824}{10.1145/3372885.3373824}. Version used: Mathlib v4.37.0 (pinned).
+
+\bibitem[Lean4]{Lean4} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in: \emph{Automated Deduction --
+CADE~28}, Lecture Notes in Computer Science, Springer, 2021, pp.~625--635.
+DOI: \href{https://doi.org/10.1007/978-3-030-79876-5_37}{10.1007/978-3-030-79876-5\_37}. Version used: Lean v4.37.0.
+\end{thebibliography}
+
+\end{document}

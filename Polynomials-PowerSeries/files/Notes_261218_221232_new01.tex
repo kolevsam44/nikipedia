@@ -1,0 +1,152 @@
+\documentclass[12pt]{article}
+
+% STYLE
+\usepackage[T2A,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,bulgarian]{babel}
+%\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{indentfirst}
+
+%%% ДА СЕ БЛОКИРА ЗА A4-формат:
+\geometry{paperwidth=120mm,paperheight=251.75mm,left=8pt,right=8pt,top=8pt,bottom=8pt,heightrounded}\setstretch{1.2}
+
+%%% Включи за препратки:
+\usepackage[unicode=true,pdfencoding=auto,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\usepackage{amsmath, amssymb, amsfonts, amsthm, mathtools}
+\numberwithin{equation}{section}
+
+\usepackage{textcomp}
+
+\usepackage{mathrsfs}
+
+\usepackage{tikz}
+\usetikzlibrary{
+arrows.meta,
+calc,
+decorations.pathreplacing,
+matrix,
+positioning
+}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Забележка}[section]
+
+%%% ------------------------------------------------------------------
+%%% ДОБАВКИ КЪМ ШАПКАТА (за този документ)
+%%% ------------------------------------------------------------------
+\usepackage{xcolor}
+\usepackage{soulutf8}          % жълт маркер: \hl{...}
+\sethlcolor{yellow}
+\usepackage{enumitem}
+
+% Маркиране на корекции/допълнения (жълт маркер върху черния текст)
+\newcommand{\corr}[1]{\hl{#1}}                                              % текст (може да съдържа $...$)
+\newcommand{\hlm}[1]{{\setlength{\fboxsep}{1pt}\colorbox{yellow}{$#1$}}}     % кратка формула в реда
+\newcommand{\hlt}[1]{{\setlength{\fboxsep}{1pt}\colorbox{yellow}{#1}}}       % кратък текст в изнесена формула
+\newcommand{\hld}[1]{{\setlength{\fboxsep}{2pt}\colorbox{yellow}{$\displaystyle #1$}}} % формула в изнесен ред
+% по-дълъг допълнителен блок (жълт фон, черен текст; пренася се между страници)
+\usepackage[breakable]{tcolorbox}
+\newtcolorbox{yblock}{breakable,colback=yellow,colframe=yellow,boxrule=0pt,arc=0pt,left=2pt,right=2pt,top=2pt,bottom=2pt,before skip=4pt,after skip=4pt}
+
+% Цветове от ръкописа
+\definecolor{msred}{RGB}{220,50,40}
+
+% Означения
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\A}{\mathscr{A}}
+\newcommand{\vx}{\vec{\mathrm{x}}}
+\newcommand{\sq}{\mathbin{\square}}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Mat}{Mat}
+\DeclareMathOperator{\GL}{GL}
+\usepackage{stmaryrd}
+\newcommand{\ps}[1]{[\![#1]\!]}
+\newcommand{\pd}{\partial}
+\newcommand{\Uu}{\mathscr{U}}
+\newcommand{\pt}[1]{\par\medskip\noindent\textbf{#1}\ }
+\newcommand{\und}[1]{\underline{#1}}
+\setlength{\emergencystretch}{3em}
+\begin{document}
+
+\begin{center}
+\corr{[Ръкопис Notes\_261218\_221232, 1 стр., 18.12.2026; главен раздел ,,Polynomials and Power Series``]}
+\end{center}
+
+Продължаване с описанието на
+
+\pt{1)} $\K\ps{\vx}$, $V\ps{\vx}$, $\A\ps{\vx}$ по аналогични точки на точките от Notes\_261218\_215931.pdf
+\begin{yblock}
+\textbf{Формални степенни редове.} $V\ps{\vx}:=\{\,P=\sum_{\alpha\in\N^N}v_\alpha\vx^\alpha\,\}$ -- всички фамилии
+$(v_\alpha)_{\alpha\in\N^N}$, $v_\alpha\in V$ (без условие за крайност); $\K\ps{\vx}$ -- при $V=\K$. Влагане $V[\vx]\subseteq V\ps{\vx}$
+(полиномите -- редовете с крайно много $v_\alpha\ne0$). Сумата и умножението със скалар -- покоефициентно.
+
+\smallskip
+\textbf{Умножение в $\A\ps{\vx}$.} $\bigl(\sum_\alpha a_\alpha\vx^\alpha\bigr)\sq\bigl(\sum_\beta b_\beta\vx^\beta\bigr):=
+\sum_\gamma\bigl(\sum_{\alpha+\beta=\gamma}a_\alpha\sq b_\beta\bigr)\vx^\gamma$ -- вътрешните суми са крайни; върху полиномите това е
+умножението на $\A[\vx]$; при $\A=\K$ влагането $\K[\vx]\subseteq\K\ps{\vx}$ е морфизъм на алгебри с $1$.
+Ако $\A$ е асоциативна, градуирано комутативна, градуирано антикомутативна, градуирана на Ли, то $\A\ps{\vx}$ е от същия тип;
+ако $e$ е единица на $\A$, то $e\,\vx^0$ е единица на $\A\ps{\vx}$. Ако $V$ е $\A$-модул ($\A$ -- асоциативна, с $1$), то $V\ps{\vx}$
+е $\A\ps{\vx}$-модул със същата формула.
+
+\smallskip
+\textbf{Градуировка: три алтернативи} (при всяко приложение се уточнява в коя се работи). Нека
+$V=\bigoplus_{\gamma\in\Gamma}V^\gamma$ и $V^\gamma\ps{\vx}\subseteq V\ps{\vx}$ -- редовете с коефициенти във $V^\gamma$.
+\begin{itemize}[leftmargin=1.6em,topsep=2pt,itemsep=1pt]
+\item[(I)] Всички редове: $V\ps{\vx}^\gamma:=V^\gamma\ps{\vx}$. Сумата $\sum_\gamma V^\gamma\ps{\vx}$ е пряка, но при $N\ge1$ и безкрайно много
+$\gamma$ с $V^\gamma\ne0$ тя не е цялото $V\ps{\vx}$ (ред с коефициенти в безкрайно много компоненти).
+\item[(II)] Градуираните редове: $V\ps{\vx}_{\mathrm{gr}}:=\bigoplus_{\gamma}V^\gamma\ps{\vx}$ -- $\Gamma$-градуирано пространство;
+$\A\ps{\vx}_{\mathrm{gr}}$ е $\Gamma$-градуирана алгебра от типа на $\A$, $V\ps{\vx}_{\mathrm{gr}}$ -- градуиран $\A\ps{\vx}_{\mathrm{gr}}$-модул.
+\item[(III)] Крайни градуировки: ако $V^\gamma\ne0$ само за крайно много $\gamma$, то $V\ps{\vx}=\bigoplus_\gamma V^\gamma\ps{\vx}$ и
+(I), (II) съвпадат.
+\end{itemize}
+
+\smallskip
+\textbf{Pullback.} За $A\in\Mat_N(\K)$: $A^*P:=P(A\vx)=\sum_\alpha v_\alpha(A\vx)^\alpha$; тъй като $(A\vx)^\alpha$ е хомогенен
+полином от степен $|\alpha|:=\alpha_1+\dots+\alpha_N$, коефициентът пред $\vx^\beta$ е крайната сума
+$\sum_{|\alpha|=|\beta|}c_{\alpha\beta}v_\alpha$. Имаме $A^*\in\End^0(V\ps{\vx})$ (и $A^*$ запазва $V\ps{\vx}_{\mathrm{gr}}$),
+$(AB)^*=B^*A^*$, $1^*=\mathrm{id}$; за $A\in\GL(N,\K)$: $A\mapsto A^{*-1}=(A^{-1})^*$ е действие на $\GL(N,\K)$ върху $V\ps{\vx}$,
+продължаващо действието върху $V[\vx]$.
+\end{yblock}
+
+\pt{2)} Въведи диференциранията от степен $0$: $\pd_{x_j}\equiv\dfrac{\pd}{\pd x_j}$ върху
+\[
+\K[\vx],\ V[\vx],\ \A[\vx]\quad\text{и}\quad\K\ps{\vx},\ V\ps{\vx},\ \A\ps{\vx}
+\]
+\begin{yblock}
+$\pd_{x_j}\bigl(\sum_\alpha v_\alpha\vx^\alpha\bigr):=\sum_\alpha\alpha_j\,v_\alpha\,\vx^{\alpha-e_j}$ ($e_j$ -- $j$-тият единичен
+мултииндекс; членовете с $\alpha_j=0$ отпадат), т.е. коефициентът пред $\vx^\alpha$ е $(\alpha_j+1)\,v_{\alpha+e_j}$; същата формула
+-- за полиномите и за редовете; при $V=\K$: $\pd_{x_j}x_k=\delta_{jk}$. Свойства: $\pd_{x_j}\in\End^0$ (запазва $V^\gamma[\vx]$,
+$V^\gamma\ps{\vx}$ и $V\ps{\vx}_{\mathrm{gr}}$); $\pd_{x_j}$ е градуирано диференциране от степен $0$ на $\A[\vx]$ и на $\A\ps{\vx}$:
+$\pd_{x_j}(a\sq b)=(\pd_{x_j}a)\sq b+a\sq\pd_{x_j}b$; $\pd_{x_j}\pd_{x_k}=\pd_{x_k}\pd_{x_j}$; $\pd_{x_j}$ върху редовете продължава
+$\pd_{x_j}$ върху полиномите.
+\end{yblock}
+
+\pt{3)} Въведи понятието (линейна/формална\hlt{)} топология върху линейно пространство и попълнения и покажи, че
+$\K\ps{\vx}$, $V\ps{\vx}$, $\A\ps{\vx}$ са такива попълнения, като произведенията и диференциранията са непрекъснати.
+\begin{yblock}
+\textbf{Линейна топология} върху линейно пространство $V$: непразно множество $\Uu$ от подпространства (околности на $0$), насочено
+надолу: за $U_1,U_2\in\Uu$ има $U\in\Uu$, $U\subseteq U_1\cap U_2$. Отворени множества: $S$, за които $\forall v\in S\ \exists U\in\Uu$:
+$v+U\subseteq S$. \textbf{Отделимост}: $\bigcap\Uu=0$. \textbf{Пълнота}: всяка съгласувана фамилия $(c_U)_{U\in\Uu}$
+($c_U-c_{U'}\in U'$ при $U\subseteq U'$) има граница $v$: $v-c_U\in U$ за всяко $U\in\Uu$. \textbf{Непрекъснатост}: линейно
+$f\colon(V,\Uu)\to(W,\mathscr W)$ -- $\forall U'\in\mathscr W\ \exists U\in\Uu$: $f(U)\subseteq U'$; билинейно $B$ -- за всички $v,w$ и
+$U''$ има $U,U'$ с $B(v+U,w+U')\subseteq B(v,w)+U''$. Индуцирана топология по линейно $\iota\colon V\to W$: $\{\iota^{-1}(U')\}$.
+
+\smallskip
+\textbf{Попълнение} на $(V,\Uu)$: $(W,\mathscr W,\iota)$ с $W$ отделимо и пълно, $\iota$ непрекъснато, $\Uu$ индуцирана от $\iota$
+($\forall U\in\Uu\ \exists U'\in\mathscr W$: $\iota^{-1}(U')\subseteq U$) и $\iota(V)$ гъсто ($\forall w,\ \forall U'\ \exists v$:
+$w-\iota v\in U'$). Непрекъснатите (би)линейни продължения от $\iota(V)$ са единствени.
+
+\smallskip
+\textbf{Формална топология} върху $V\ps{\vx}$: $\Uu=\{O_n\mid n\in\N\}$, $O_n:=\{P\mid v_\alpha=0\ \text{при}\ |\alpha|<n\}$ (редовете
+от ред $\ge n$); върху $V[\vx]$, $\K[\vx]$, $\A[\vx]$ -- индуцираната. \textbf{Теорема.} $V\ps{\vx}$ е отделимо и пълно;
+$V\ps{\vx}$, $\K\ps{\vx}$, $\A\ps{\vx}$ са попълнения на $V[\vx]$, $\K[\vx]$, $\A[\vx]$; произведенията в $\A\ps{\vx}$ (в частност в
+$\K\ps{\vx}$) и действието на $\A\ps{\vx}$ върху $V\ps{\vx}$ са непрекъснати; $\pd_{x_j}$ ($\pd_{x_j}O_{n+1}\subseteq O_n$) и $A^*$
+($A^*O_n\subseteq O_n$) са непрекъснати; същото за полиномите; те са единствените непрекъснати продължения от полиномите.
+\end{yblock}
+
+\end{document}

@@ -1,0 +1,624 @@
+\documentclass[12pt]{article}
+
+% STYLE
+\usepackage[T2A,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,bulgarian]{babel}
+%\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{indentfirst}
+
+%%% ДА СЕ БЛОКИРА ЗА A4-формат:
+\geometry{paperwidth=120mm,paperheight=251.75mm,left=8pt,right=8pt,top=8pt,bottom=8pt,heightrounded}\setstretch{1.2}
+
+%%% Включи за препратки:
+\usepackage[unicode=true,pdfencoding=auto,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\usepackage{amsmath, amssymb, amsfonts, amsthm, mathtools}
+\numberwithin{equation}{section}
+
+\usepackage{textcomp}
+
+\usepackage{mathrsfs}
+
+\usepackage{tikz}
+\usetikzlibrary{
+arrows.meta,
+calc,
+decorations.pathreplacing,
+matrix,
+positioning
+}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Забележка}[section]
+%%% ------------------------------------------------------------------
+%%% ДОБАВКИ КЪМ ШАПКАТА (за този документ)
+%%% ------------------------------------------------------------------
+\usepackage{xcolor}
+\usepackage{enumitem}
+\newcommand{\bg}[1]{\foreignlanguage{bulgarian}{#1}}
+
+% Означения (както в конспекта)
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\A}{\mathscr{A}}
+\newcommand{\fg}{\mathfrak{g}}
+\newcommand{\fh}{\mathfrak{h}}
+\newcommand{\sq}{\mathbin{\square}}
+\newcommand{\gr}{\mathrm{gr}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Der}{Der}
+\DeclareMathOperator{\GrLie}{GrLie}
+\DeclareMathOperator{\charop}{char}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Com}{Com}
+\DeclareMathOperator{\Fock}{Fock}
+\newcommand{\Sym}{\mathscr{S}}            % симетрична група
+
+% Редове „Source / Lean / Status“
+\definecolor{leangreen}{RGB}{0,110,50}
+\definecolor{srcblue}{RGB}{0,60,140}
+\newcommand{\src}[1]{\par\noindent{\raggedright\small\color{srcblue}\textbf{Source:} #1\par}}
+\newcommand{\lean}[1]{\par\noindent{\raggedright\small\color{leangreen}\textbf{Lean:} \texttt{#1}\par}}
+\newcommand{\status}[1]{\par\noindent{\raggedright\small\textbf{Status:} #1\par}}
+
+% тесен формат: позволява по-разредени редове вместо препълване
+\setlength{\emergencystretch}{3em}
+
+% Теоремни среди на английски (средата remark от шапката е „Забележка“)
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{convention}[definition]{Convention}
+\newtheorem{bpremark}[definition]{Remark}
+\theoremstyle{plain}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{exercise}[definition]{Exercise}
+
+
+
+\usepackage{longtable,booktabs,array}
+%%% ------------------------------------------------------------------
+%%% Concept identifiers (BlueprintRules B-ids): \cid in item headings (the first occurrence of an
+%%% identifier is the target of its links), \cidref / \cidx in Uses lines (\cidx: identifier of the
+%%% other blueprint), \uses, and the rows of the register of concepts.
+\makeatletter
+\newcommand{\cid}[1]{\@ifundefined{cid@#1}{\global\@namedef{cid@#1}{}\hypertarget{cid:#1}{#1}}{#1}}
+\makeatother
+\newcommand{\cidref}[1]{\hyperlink{cid:#1}{#1}}
+\newcommand{\cidx}[1]{#1}
+\newcommand{\citem}[1]{#1}
+\newcommand{\headbreak}{\leavevmode\par}
+\newcommand{\uses}[1]{\par\noindent{\raggedright\small\textbf{Uses:} #1\par}}
+\newcommand{\conceptgroup}[2]{\multicolumn{6}{@{}p{\linewidth}@{}}{\rule{0pt}{2.6ex}\textbf{\S#1\ #2}}\\[1pt]}
+\newcommand{\conceptrow}[6]{\cidref{#1} & #2 & #3 & #4 & #5 & #6\\}
+
+\title{Blueprint DIF of the formalization:\\[2pt]
+\emph{graded morphisms, graded Lie algebras and graded derivations}\\[2pt]
+\large --- definitions and statements only}
+\author{PersonalBasicMath / Basic Differential Algebra}
+\date{18 December 2026}
+
+\begin{document}
+\selectlanguage{english}
+\maketitle
+
+\noindent This document lists every definition and statement of the author's manuscript \cite{NMM} as formalized in
+Lean~4 \cite{Lean4} with Mathlib \cite{Mathlib}, in mathematical English and without proofs, together with the developments
+of the typeset text (the graded Jacobi identity written out, the definitions of graded Lie algebras and
+graded Lie subalgebras, the transfer of the lecture notes to an arbitrary graded algebra). Each item has four lines:
+\textbf{Source} (the place in \cite{NMM}, cited as \cite[\emph{place}]{NMM}), \textbf{Uses} (the concepts on which the
+item depends), \textbf{Lean} (the names of the Lean declarations, namespace \texttt{PersonalBasicMath.DiffAlg}, files
+\texttt{D01}--\texttt{D05}) and
+\textbf{Status}. An identifier in parentheses after the number of an item, such as (DIF.01), names the concept of the
+manuscript that the item defines or states; Appendix~D is the register of these concepts (identifiers ALG.$n$ refer to the
+blueprint of \cite{NMN}, identifiers ALA.$n$ to the blueprint of \cite{NN}).
+
+\tableofcontents
+
+\section*{Conventions}
+\addcontentsline{toc}{section}{Conventions}
+
+\begin{itemize}[leftmargin=1.2em]
+\item $\Gamma$ is an arbitrary additive abelian group and $\K$ an arbitrary field. ``$\Gamma$-graded vector space'',
+``$\Gamma$-graded algebra'' and the parity $[\cdot]_2\colon\Gamma\to\Z_2$ are the notions 1)--3) of \cite{NMN}
+(Definitions ALG.11--ALG.13 of its blueprint): a grading is a family of subspaces $(V_\gamma)_{\gamma\in\Gamma}$ with
+$V=\bigoplus_\gamma V_\gamma$; a graded algebra (general) $(\A,\sq)$ need not be associative or unital; the sign is
+$(-1)^{[\gamma]_2[\gamma']_2}$ for a chosen morphism of abelian groups $[\cdot]_2\colon\Gamma\to\Z_2$.
+\item ``Proved'' means that Lean has checked the proof completely: no \texttt{sorry}, and only the three standard axioms
+of Lean (propositional extensionality, choice, quotient soundness).
+\item The author's definitions are the definitions in Lean. They are \emph{not} identified with Mathlib notions; Mathlib has no graded Lie algebras and no graded derivations (Appendix~B).
+\item Standard linear algebra (vector spaces, linear maps, the ring $\End(V)$ of linear endomorphisms with composition,
+subspaces, direct sums) is taken from Mathlib by the author's permission; Appendix~A lists these notions with textbook
+references.
+\item The manuscript states Theorem~A for differential forms $\Omega(M)$ on a manifold $M$ and asks to transfer it to an
+arbitrary $\Gamma$-graded algebra. Manifolds are outside the foundations of the project; the formalization proves the
+transferred statement for every graded algebra, and the case $\Gamma=\Z$ with $[t]_2=t\bmod2$ literally in the form of the
+lecture notes (\S4).
+\item Every Lean declaration of the namespace appears in some \textbf{Lean} line (checked by a script), except the
+recursors \texttt{rec}, \texttt{recOn}, \texttt{casesOn} of structures and the equation lemmas \texttt{eq\_1} of
+definitions, generated automatically by Lean.
+\item Appendix~B is the register of notions that exist both in the manuscript and in Mathlib; Appendix~C reports the
+independent back-translation of the Lean code.
+\item Appendix~D is the register of the concepts of the manuscript with their identifiers DIF.$n$.
+\end{itemize}
+
+%======================================================================
+\section{Graded morphisms, \texorpdfstring{$\Hom^\bullet(V,W)$}{Hom(V,W)} and \texorpdfstring{$\End^\bullet(V)$}{End(V)} (p.~1)}
+
+\begin{definition}[\cid{DIF.01}; graded morphism of degree $\gamma$]\label{def:grmor}
+Let $V=\bigoplus_\gamma V_\gamma$ and $W=\bigoplus_\gamma W_\gamma$ be $\Gamma$-graded vector spaces over $\K$. A
+\emph{graded morphism of degree $\gamma\in\Gamma$} is a linear map $X\colon V\to W$ such that
+$X(V_{\gamma'})\subseteq W_{\gamma+\gamma'}$ for every $\gamma'\in\Gamma$.
+They form a subspace $\Hom^\gamma(V,W)$ of $\Hom(V,W)$.
+\src{\cite[p.~1, \bg{,,Градуиран морфизъм от степен $\gamma\in\Gamma$ наричаме изображение\ldots``}]{NMM}.}
+\uses{\cidx{ALA.03}, \cidx{ALA.06}, \cidx{ALG.11}}
+\lean{homDeg, mem\_\allowbreak{}homDeg}
+\status{definition.}
+\end{definition}
+
+\begin{definition}[\cid{DIF.02}; $\Hom^\bullet(V,W)$]\label{def:homgr}
+$\Hom^\bullet(V,W):=\bigoplus_{\gamma\in\Gamma}\Hom^\gamma(V,W)$, taken as the sum of the subspaces $\Hom^\gamma(V,W)$
+in $\Hom(V,W)$, with the grading $\Hom^\bullet(V,W)_\gamma:=\Hom^\gamma(V,W)$.
+\src{\cite[p.~1, \bg{,,Пишем $X\in\Hom^\gamma(V,W)$ и $\Hom^\bullet(V,W)=\bigoplus\Hom^\gamma(V,W)$``}]{NMM}.}
+\uses{\cidref{DIF.01}, \cidx{ALA.22}, \cidx{ALA.23}}
+\lean{homGr, homGrDeg, homDeg\_\allowbreak{}le\_\allowbreak{}homGr}
+\status{definition.}
+\end{definition}
+
+\begin{proposition}[\cid{DIF.02}; $\Hom^\bullet(V,W)$ is $\Gamma$-graded]\label{prop:homgr}
+(i) The sum of the subspaces $\Hom^\gamma(V,W)$, $\gamma\in\Gamma$, of $\Hom(V,W)$ is direct: if $\sum_\gamma X_\gamma=0$
+is a finite sum with $X_\gamma\in\Hom^\gamma(V,W)$, then $X_\gamma=0$ for every $\gamma$.
+(ii) Hence $\Hom^\bullet(V,W)=\bigoplus_\gamma\Hom^\gamma(V,W)$ is a $\Gamma$-graded vector space.
+(iii) The external direct sum $\bigoplus_\gamma\Hom^\gamma(V,W)$ is mapped isomorphically onto $\Hom^\bullet(V,W)$ by
+$(X_\gamma)_\gamma\mapsto\sum_\gamma X_\gamma$.
+\src{\cite[p.~1, \bg{,,е $\Gamma$-градуирано линейно пространство``}]{NMM}.}
+\uses{\cidref{DIF.01}, \cidx{ALA.22}, \cidx{ALA.23}}
+\lean{homDeg\_\allowbreak{}iSupIndep, homGr\_\allowbreak{}isGraded, homGrEquiv, homGrEquiv\_\allowbreak{}of}
+\status{proved.}
+\end{proposition}
+
+\begin{definition}[\cid{DIF.03}; $\End^\bullet(V)$]\label{def:endgr}
+$\End^\bullet(V):=\Hom^\bullet(V,V)$ with the multiplication $X\sq Y:=X\circ Y$ (composition) and the grading
+$\End^\bullet(V)_\gamma:=\End^\gamma(V):=\Hom^\gamma(V,V)$. As a set it is a subalgebra of the algebra $\End(V)$ of all
+linear endomorphisms, containing $\mathrm{id}_V$.
+\src{\cite[p.~1, \bg{,,$\End(V):=\Hom^\bullet(V,V)$ е $\Gamma$-градуирана асоциативна алгебра``}]{NMM}.}
+\uses{\cidref{DIF.02}, \cidx{ALG.04}, \cidx{ALG.12}}
+\lean{endAlg, endAlg\_\allowbreak{}mul\_\allowbreak{}coe, endDeg, mem\_\allowbreak{}endDeg, endGr, endGr\_\allowbreak{}toSubmodule, endOne, homGr\_\allowbreak{}mul\_\allowbreak{}mem}
+\status{definition.}
+\end{definition}
+
+\begin{proposition}[\cid{DIF.03}; $\End^\bullet(V)$ is a graded associative unital algebra]\label{prop:endgr}
+(i) $\End^\gamma(V)\circ\End^{\gamma'}(V)\subseteq\End^{\gamma+\gamma'}(V)$ and $\mathrm{id}_V\in\End^0(V)$.
+(ii) $\End^\bullet(V)$ is a $\Gamma$-graded algebra (2) of \cite{NMN}); it is associative, and $\mathrm{id}_V$ is its unit,
+of degree $0$.
+\src{\cite[p.~1, \bg{,,е $\Gamma$-градуирана асоциативна алгебра``}]{NMM}.}
+\uses{\cidref{DIF.02}, \cidx{ALG.04}, \cidx{ALG.12}}
+\lean{mul\_\allowbreak{}mem\_\allowbreak{}homDeg, one\_\allowbreak{}mem\_\allowbreak{}homDeg, endDeg\_\allowbreak{}isGraded, endAlg\_\allowbreak{}isGradedAlg, endAlg\_\allowbreak{}isAssoc, endAlg\_\allowbreak{}isUnitElem,
+endOne\_\allowbreak{}mem\_\allowbreak{}endDeg}
+\status{proved.}
+\end{proposition}
+
+\begin{bpremark}[auxiliary declarations of \S1]\label{rem:aux1}
+(a) If the sum of a family of subspaces $(T_\gamma)$ of $M$ is direct and an injective linear map $\iota\colon N\to M$ has
+$\iota(N)\subseteq\sum_\gamma(\iota(N)\cap T_\gamma)$, then $N=\bigoplus_\gamma\iota^{-1}(T_\gamma)$.
+(b) The restriction of a multiplication to a subspace $H$ with $H\sq H\subseteq H$ is an algebra structure on $H$.
+\lean{isGraded\_\allowbreak{}comap\_\allowbreak{}of\_\allowbreak{}injective, restrictAlg, restrictAlg\_\allowbreak{}mul\_\allowbreak{}coe}
+\status{(tool); proved.}
+\end{bpremark}
+
+%======================================================================
+\section{The graded commutator and \texorpdfstring{$\Gamma$}{Gamma}-graded Lie algebras (p.~1)}
+
+\begin{definition}[\cid{DIF.04}; graded commutator; $\GrLie(\A)$]\label{def:grbr}
+Let $(\A,\sq)$ be a $\Gamma$-graded algebra and $[\cdot]_2\colon\Gamma\to\Z_2$ a parity (3) of \cite{NMN}). For
+$a\in\A_\gamma$, $a'\in\A_{\gamma'}$
+\[[a,a']_{\gr}:=a\sq a'-(-1)^{[\gamma]_2[\gamma']_2}\,a'\sq a,\]
+extended bilinearly to all of $\A$. Explicitly, for arbitrary $a,b\in\A$ with even and odd parts
+$a_0:=\sum_{[\gamma]_2=0}a_\gamma$, $a_1:=\sum_{[\gamma]_2=1}a_\gamma$:
+$[a,b]_{\gr}=a\sq b-b\sq a_0-(b_0-b_1)\sq a_1$.
+$\GrLie(\A)$ denotes $\A$ with the multiplication $[\cdot,\cdot]_{\gr}$.
+\src{\cite[p.~1, \bg{,,$\lbrack{}a,a'\rbrack{}_{\gr}=aa'-(-1)^{|\gamma|_2|\gamma'|_2}a'a$ -- градуиран комутатор``}]{NMM} and \cite[p.~1, \bg{,,означаваме с $\GrLie(\A)$``}]{NMM}.}
+\uses{\cidx{ALG.12}, \cidx{ALG.13}}
+\lean{evenP, parSign, grBr, grLie, grLie\_\allowbreak{}mul}
+\status{definition.}
+\end{definition}
+
+\begin{proposition}[\cid{DIF.04}; the author's formula; the bilinear extension is unique]\label{prop:grbr}
+(i) For $a\in\A_\gamma$, $a'\in\A_{\gamma'}$: $[a,a']_{\gr}=a\sq a'-(-1)^{[\gamma]_2[\gamma']_2}a'\sq a$.
+(ii) $[\cdot,\cdot]_{\gr}$ is the only bilinear map $\A\times\A\to\A$ with property (i).
+(iii) $[\A_\gamma,\A_{\gamma'}]_{\gr}\subseteq\A_{\gamma+\gamma'}$.
+\src{\cite[p.~1, the graded commutator]{NMM}.}
+\uses{\cidx{ALG.12}, \cidx{ALG.13}}
+\lean{grBr\_\allowbreak{}homog, grBr\_\allowbreak{}unique, grLie\_\allowbreak{}mul\_\allowbreak{}mem}
+\status{proved.}
+\end{proposition}
+
+\begin{definition}[\cid{DIF.05}; $\Gamma$-graded Lie algebra]\label{def:grlie}
+Let $[\cdot]_2\colon\Gamma\to\Z_2$ be a parity. A \emph{$\Gamma$-graded Lie algebra} is a $\Gamma$-graded algebra
+$(\fg,[\cdot,\cdot])$ (2) of \cite{NMN}: $\fg=\bigoplus_\gamma\fg_\gamma$, $[\fg_\alpha,\fg_\beta]\subseteq\fg_{\alpha+\beta}$)
+in which for all $a\in\fg_\alpha$, $b\in\fg_\beta$, $c\in\fg_\gamma$
+\begin{itemize}[leftmargin=1.2em]
+\item (graded antisymmetry) $[a,b]=-(-1)^{[\alpha]_2[\beta]_2}[b,a]$;
+\item (graded Jacobi identity)
+\begin{align*}&(-1)^{[\alpha]_2[\gamma]_2}[a,[b,c]]+(-1)^{[\beta]_2[\alpha]_2}[b,[c,a]]\\&\quad+(-1)^{[\gamma]_2[\beta]_2}[c,[a,b]]=0.\end{align*}
+\end{itemize}
+\src{\cite[p.~1, \bg{,,да се дефинира ,,$\Gamma$-градуирана алгебра на Ли``\,``}]{NMM} and \cite[p.~1, \bg{,,градуираното тъждество на Якоби (да се изпише)``}]{NMM}.}
+\uses{\cidref{DIF.04}, \cidx{ALG.12}, \cidx{ALG.13}}
+\lean{IsGradedLieAlg, IsGradedLieAlg.\allowbreak{}mk, IsGradedLieAlg.\allowbreak{}toIsGradedAlg, IsGradedLieAlg.\allowbreak{}antisymm, IsGradedLieAlg.\allowbreak{}jacobi}
+\status{definition.}
+\end{definition}
+
+\begin{proposition}[\cid{DIF.05}; the Leibniz form of the Jacobi identity]\label{prop:leibniz}
+In a $\Gamma$-graded Lie algebra, for $a\in\fg_\alpha$, $b\in\fg_\beta$, $c\in\fg_\gamma$:
+$[a,[b,c]]=[[a,b],c]+(-1)^{[\alpha]_2[\beta]_2}[b,[a,c]]$.
+\src{\cite[p.~1, \bg{,,равносилно (,,Лайбниц``)``}]{NMM}.}
+\uses{\cidref{DIF.04}, \cidx{ALG.12}, \cidx{ALG.13}}
+\lean{IsGradedLieAlg.\allowbreak{}leibniz}
+\status{proved.}
+\end{proposition}
+
+\begin{theorem}[\cid{DIF.05}; $\GrLie(\A)$ is a graded Lie algebra]\label{thm:grlie}
+If $\A$ is an \emph{associative} $\Gamma$-graded algebra, then $\GrLie(\A)$, with the same grading, is a $\Gamma$-graded
+Lie algebra (the induced $\Gamma$-graded Lie algebra).
+\src{\cite[p.~1, \bg{,,Тогава $\lbrack{}\cdot,\cdot\rbrack{}_{\gr}$ изпълнява градуираното тъждество на Якоби\ldots\ и означаваме с
+$\GrLie(\A)$ -- индуцираната $\Gamma$-градуирана алгебра на Ли``}]{NMM}.}
+\uses{\cidref{DIF.04}, \cidx{ALG.12}, \cidx{ALG.13}}
+\lean{grLie\_\allowbreak{}isGradedLieAlg}
+\status{proved.}
+\end{theorem}
+
+\begin{definition}[\cid{DIF.06}; graded subspace; graded Lie subalgebra]\label{def:grsub}
+Let $\fg=\bigoplus_\gamma\fg_\gamma$ be graded. A subspace $\fh\subseteq\fg$ is \emph{graded} if every element of $\fh$ is
+a sum of homogeneous elements of $\fh$, i.e.\ $\fh=\sum_\gamma(\fh\cap\fg_\gamma)$; its grading is
+$\fh_\gamma:=\fh\cap\fg_\gamma$. A \emph{graded Lie subalgebra} of a $\Gamma$-graded Lie algebra $\fg$ is a graded subspace
+$\fh$ with $[\fh,\fh]\subseteq\fh$.
+\src{\cite[p.~1, \bg{,,градуирана подалгебра на Ли``}]{NMM}.}
+\uses{\cidref{DIF.05}}
+\lean{IsGradedSubspace, restrictGr, IsGradedLieSubalg, IsGradedLieSubalg.\allowbreak{}mk, IsGradedLieSubalg.\allowbreak{}isGradedSubspace,
+IsGradedLieSubalg.\allowbreak{}mul\_\allowbreak{}mem}
+\status{definition.}
+\end{definition}
+
+\begin{proposition}[\cid{DIF.06}; graded Lie subalgebras are graded Lie algebras]\label{prop:grsub}
+(i) For a graded $\fg$, a subspace $\fh$ is graded if and only if $\fh=\bigoplus_\gamma(\fh\cap\fg_\gamma)$.
+(ii) A graded Lie subalgebra $\fh$ of a $\Gamma$-graded Lie algebra, with the restricted bracket and the grading
+$\fh\cap\fg_\gamma$, is a $\Gamma$-graded Lie algebra.
+\src{\cite[p.~1, \bg{,,градуирана подалгебра на Ли``}]{NMM}.}
+\uses{\cidref{DIF.05}}
+\lean{IsGradedSubspace.\allowbreak{}isGraded, isGradedSubspace\_\allowbreak{}iff, IsGradedLieSubalg.\allowbreak{}isGradedLieAlg}
+\status{proved.}
+\end{proposition}
+
+\begin{bpremark}[auxiliary declaration of \S2]\label{rem:aux2}
+Every element of $\Z_2$ is $0$ or $1$.
+\lean{zmod2\_\allowbreak{}cases}
+\status{(tool); proved.}
+\end{bpremark}
+
+%======================================================================
+\section{Graded derivations and the Theorem (p.~1)}
+
+\begin{definition}[\cid{DIF.07}; graded derivation; $\Der^\gamma(\A)$, $\Der^\bullet(\A)$]\label{def:der}
+Let $(\A,\sq)$ be a $\Gamma$-graded algebra with a parity $[\cdot]_2$. A \emph{graded derivation of degree $\gamma$} is an
+$X\in\End^\gamma(\A)$ such that
+\[X(a\sq a')=X(a)\sq a'+(-1)^{[\gamma]_2[\gamma']_2}\,a\sq X(a')\]
+for $a\in\A_{\gamma'}$, $a'\in\A$. They form a subspace $\Der^\gamma(\A)$ of
+$\End^\gamma(\A)$, and $\Der^\bullet(\A):=\bigoplus_\gamma\Der^\gamma(\A)\subseteq\End^\bullet(\A)$ (the sum is
+direct because $\Der^\gamma(\A)\subseteq\End^\gamma(\A)$). As a subspace of the algebra $\End^\bullet(\A)$ it is denoted
+$\Der^\bullet(\A)$ as well.
+\src{\cite[p.~1, \bg{,,Нека $(\A,\square)$ е $\Gamma$-градуирана алгебра. Тогава $\Gamma$-градуирано диференциране от степен
+$\gamma\in\Gamma$ е $X\in\End^\gamma(\A)$, такова че\ldots``}]{NMM}.}
+\uses{\cidref{DIF.03}, \cidx{ALG.12}, \cidx{ALG.13}}
+\lean{derDeg, mem\_\allowbreak{}derDeg, derDeg\_\allowbreak{}le\_\allowbreak{}homDeg, derGr, derGr\_\allowbreak{}le\_\allowbreak{}homGr, derSub, mem\_\allowbreak{}derSub}
+\status{definition.}
+\end{definition}
+
+\begin{proposition}[\cid{DIF.07}; the components of $\Der^\bullet(\A)$]\label{prop:dercomp}
+(i) The sum of the subspaces $\Der^\gamma(\A)$ is direct.
+(ii) $\Der^\bullet(\A)\cap\End^\gamma(\A)=\Der^\gamma(\A)$ for every $\gamma$: the homogeneous components of
+$\Der^\bullet(\A)$, as a graded subspace of $\End^\bullet(\A)$, are exactly the $\Der^\gamma(\A)$.
+\src{\cite[p.~1, \bg{,,Пишем: $X\in\Der^\gamma(\A)$ и $\Der^\bullet(\A):=\bigoplus\Der^\gamma(\A)$``}]{NMM}.}
+\uses{\cidref{DIF.03}, \cidx{ALG.12}, \cidx{ALG.13}}
+\lean{derDeg\_\allowbreak{}iSupIndep, derGr\_\allowbreak{}inf\_\allowbreak{}homDeg}
+\status{proved.}
+\end{proposition}
+
+\begin{theorem}[\cid{DIF.09}; Theorem A for an arbitrary graded algebra]\label{thm:A}
+Let $(\A,\sq)$ be a $\Gamma$-graded algebra, \emph{not necessarily associative or graded commutative}, with a parity
+$[\cdot]_2$. If $X\in\Der^\gamma(\A)$ and $Y\in\Der^\delta(\A)$, then
+\[[X,Y]_{\gr}=X\circ Y-(-1)^{[\gamma]_2[\delta]_2}\,Y\circ X\in\Der^{\gamma+\delta}(\A).\]
+\src{\cite[p.~2, \bg{,,Теорема А.``}]{NMM}, transferred to an arbitrary $\Gamma$-graded algebra as asked in \cite[p.~2, \bg{,,Да се пренесе това определение за произволна $\Gamma$-градуирана алгебра``}]{NMM}.}
+\uses{\cidref{DIF.07}}
+\lean{grComm\_\allowbreak{}mem\_\allowbreak{}derDeg}
+\status{proved. Answer to the question of p.~2 (\bg{,,Да се изследва нужна ли е и градуирана
+комутативност``}): graded commutativity is not needed, and neither is associativity.}
+\end{theorem}
+
+\begin{theorem}[\cid{DIF.08}; the Theorem of p.~1]\label{thm:der}
+For every $\Gamma$-graded algebra $\A$ and parity $[\cdot]_2$, $\Der^\bullet(\A)$ is a $\Gamma$-graded Lie subalgebra of
+$\GrLie(\End^\bullet(\A))$. Consequently $\Der^\bullet(\A)$, with the bracket $[X,Y]_{\gr}=X\circ
+Y-(-1)^{[\gamma]_2[\delta]_2}Y\circ X$ and the grading $\Der^\bullet(\A)\cap\End^\gamma(\A)=\Der^\gamma(\A)$, is a
+$\Gamma$-graded Lie algebra.
+\src{\cite[p.~1, \bg{,,Теорема. $\Der^\bullet(\A)$ е $\Gamma$-градуирана подалгебра на Ли на $\GrLie(\End^\bullet(\A))$``}]{NMM}.}
+\uses{\cidref{DIF.04}, \cidref{DIF.06}, \cidref{DIF.07}, \cidref{DIF.09}}
+\lean{derSub\_\allowbreak{}isGradedLieSubalg, derSub\_\allowbreak{}isGradedLieAlg}
+\status{proved. Only the associativity of $\End^\bullet(\A)$ (composition) is used, not that of $\A$.}
+\end{theorem}
+
+\begin{bpremark}[auxiliary declarations of \S3]\label{rem:aux3}
+$\Der^\gamma(\A)\subseteq\End^\bullet(\A)$; induction over $\Der^\bullet(\A)=\bigoplus_\gamma\Der^\gamma(\A)$.
+\lean{derDeg\_\allowbreak{}le\_\allowbreak{}homGr, derSub\_\allowbreak{}induction}
+\status{(tool); proved.}
+\end{bpremark}
+
+%======================================================================
+\section{The case \texorpdfstring{$\Gamma=\Z$}{Gamma = Z} (p.~2--3)}
+
+\begin{proposition}[\cid{DIF.10}; the sign for $\Gamma=\Z$]\label{prop:signZ}
+For $\Gamma=\Z$ with the parity $[t]_2=t\bmod2$: $(-1)^{[t]_2[n]_2}=(-1)^{tn}$ for all $t,n\in\Z$.
+\src{\cite[p.~2, \bg{,,Пренасяне``}]{NMM}.}
+\uses{\cidref{DIF.07}, \cidref{DIF.09}, \cidx{ALG.21}}
+\lean{sgn\_\allowbreak{}parZ\_\allowbreak{}cast}
+\status{proved.}
+\end{proposition}
+
+\begin{definition}[\cid{DIF.10}; derivation of degree $t$]\label{def:derZ}
+Let $(\A,\sq)$ be a $\Z$-graded algebra (in the notes $\A=\Omega(M)$ and $\sq=\wedge$). A linear operator
+$T\colon\A\to\A$ with $T(\A_r)\subseteq\A_{r+t}$ for every $r\in\Z$ is called a \emph{derivation of degree $t$} if
+\[T(\alpha\sq\beta)=(T\alpha)\sq\beta+(-1)^{t|\alpha|}\,\alpha\sq T\beta\]
+for $\alpha\in\A_{|\alpha|}$, $\beta\in\A$.
+This is exactly the definition of p.~1 for $\Gamma=\Z$, $[t]_2=t\bmod2$: $T$ is a derivation of degree $t$ if and only if
+$T\in\Der^t(\A)$.
+\src{\cite[p.~2, \bg{,,Извадка от лекционни записки: Един линеен оператор $T\colon\Omega^r(M)\to\Omega^{r+t}(M)$ определен при
+всяко $r\in\{0,\dots,n=\dim M\}$\ldots\ се нарича диференциране от степен $t$``}; \bg{,,Пренасяне``}]{NMM}.}
+\uses{\cidref{DIF.07}, \cidref{DIF.09}, \cidx{ALG.21}}
+\lean{IsDiffZ, isDiffZ\_\allowbreak{}iff}
+\status{definition; the equivalence is proved.}
+\end{definition}
+
+\begin{theorem}[\cid{DIF.10}; Theorem A]\label{thm:AZ}
+Let $T$ and $S$ be derivations of degrees $t$ and $s$ of a $\Z$-graded algebra $\A$, and
+$R:=[T,S]^{\gr}:=TS-(-1)^{ts}ST$. Then $R$ is a derivation of degree $r=t+s$:
+\[R(\alpha\sq\beta)=(R\alpha)\sq\beta+(-1)^{r|\alpha|}\,\alpha\sq R\beta\]
+for $\alpha\in\A_{|\alpha|}$, $\beta\in\A$.
+\src{\cite[p.~2, \bg{,,Теорема А. Ако $T$ и $S$ са диференцирания от степени $t$ и $s$\ldots``}]{NMM}; \cite[p.~3, \bg{,,Решение``}]{NMM}.}
+\uses{\cidref{DIF.07}, \cidref{DIF.09}, \cidx{ALG.21}}
+\lean{theoremA, theoremA\_\allowbreak{}leibniz}
+\status{proved; no associativity and no graded commutativity of $\A$ are assumed.}
+\end{theorem}
+
+\begin{proposition}[\cid{DIF.10}; $\Lambda(V)$: degrees outside $\N$]\label{prop:altneg}
+For the exterior algebra $\Lambda(V)=\bigoplus_n\Lambda^n(V)$ of \cite{NMN} (\S8 of its blueprint), graded by $\Z$:
+$\Lambda^k(V)=0$ for $k<0$ (the analogue of $\Omega^k(M):=0$ for $k\notin\{0,\dots,n\}$). $\Lambda(V)$ is a $\Z$-graded
+algebra (ALG.21), so Definition~\ref{def:derZ}, Theorem~\ref{thm:AZ} and Theorem~\ref{thm:der} apply to it.
+\src{\cite[p.~2, \bg{,,$\Omega^k(M):=0$ при $k\notin\{0,\dots,n\}$``}]{NMM}.}
+\uses{\cidref{DIF.07}, \cidref{DIF.09}, \cidx{ALG.21}}
+\lean{altGr\_\allowbreak{}neg}
+\status{proved.}
+\end{proposition}
+
+\begin{bpremark}[not formalized]\label{rem:notform}
+The algebra $\Omega(M)$ of differential forms on a manifold $M$ and the operators $d$, $\iota_\xi$, $L_\xi$ are outside the
+foundations of the project; the remark \bg{,,Внимание``} of p.~2 on the order of differential operators (a derivation is a
+differential operator of order $\le1$) is not formalized. The general statements above contain the case of
+$\Omega(M)$ once $\Omega(M)$ is available as a $\Z$-graded algebra.
+\end{bpremark}
+
+%======================================================================
+\section{Checkable examples: the degree operator}
+
+\begin{definition}[\cid{DIF.11}; the degree operator]\label{def:degop}
+For a $\Z$-graded vector space $\A=\bigoplus_n\A_n$ the \emph{degree operator} $N\colon\A\to\A$ is the linear map with
+$N(a)=n\,a$ for $a\in\A_n$. It lies in $\End^0(\A)$.
+\src{not in \cite{NMM}; an example for Definition~\ref{def:der}.}
+\uses{\cidref{DIF.03}, \cidref{DIF.07}}
+\lean{degOp, degOp\_\allowbreak{}of\_\allowbreak{}mem, degOp\_\allowbreak{}mem\_\allowbreak{}homDeg}
+\status{definition; the formula is proved.}
+\end{definition}
+
+\begin{proposition}[\cid{DIF.11}; the degree operator is a derivation]\label{prop:degop}
+Let $\A$ be a $\Z$-graded algebra. (i) For every parity, $N\in\Der^0(\A)$: $N(a\sq a')=N(a)\sq a'+a\sq N(a')$.
+(ii) For every $X\in\End^t(\A)$: $N\circ X-X\circ N=t\,X$; this is also $[N,X]_{\gr}$, since
+$(-1)^{[0]_2[t]_2}=1$.
+\src{not in \cite{NMM}; an example for Definition~\ref{def:der} and Theorem~\ref{thm:der}.}
+\uses{\cidref{DIF.03}, \cidref{DIF.07}}
+\lean{degOp\_\allowbreak{}mem\_\allowbreak{}derDeg, degOp\_\allowbreak{}comm, degOp\_\allowbreak{}grComm}
+\status{proved.}
+\end{proposition}
+
+\begin{proposition}[\cid{DIF.11}; $\mathrm{id}$ is not a derivation]\label{prop:idnot}
+If $a\sq a'\ne0$ for some $a\in\A_{\gamma'}$ and $a'\in\A$, then $\mathrm{id}_\A\notin\Der^\gamma(\A)$ for every
+$\gamma$. (So the unit of $\End^\bullet(\A)$ is not in $\Der^\bullet(\A)$, which is a Lie subalgebra but not a unital
+subalgebra.)
+\src{not in \cite{NMM}; an example for Definitions~\ref{def:endgr} and~\ref{def:der}.}
+\uses{\cidref{DIF.03}, \cidref{DIF.07}}
+\lean{one\_\allowbreak{}not\_\allowbreak{}mem\_\allowbreak{}derDeg}
+\status{proved.}
+\end{proposition}
+
+The register of duplicate notions is the Lean file \texttt{Duplicates}:
+\lean{Duplicates.\allowbreak{}registry, Duplicates.\allowbreak{}countBy}
+
+%======================================================================
+\appendix
+\section{Foundations dossier: notions taken from Mathlib}
+
+By decision of the author, standard linear algebra is taken from Mathlib \cite{Mathlib} (v4.37.0, pinned).
+The notions below are used in this formalization; they are already in the dossiers of the blueprints of \cite{NN} and
+\cite{NMN}, whose textbook references were checked against the published tables of contents.
+\cite{Lang} is cited by chapter and section, \cite{BourbakiE} by chapter and section.
+
+{\raggedright\begin{description}[leftmargin=0pt,itemsep=4pt,font=\normalfont\bfseries]
+\item[Field; $\Z/2\Z$; integer powers.] \emph{Mathlib:} \texttt{Field}, \texttt{ZMod 2}, \texttt{Int.castAddHom},
+integer powers \texttt{zpow}.\newline
+\emph{Meaning:} commutative ring with $0\ne1$ in which every nonzero element is invertible; the residues modulo $2$;
+$x^n$ for $n\in\Z$.\newline
+\emph{Textbook:} [L] II.1, I.4.\newline \emph{In this project:} the scalars $\K$; the parities $[\gamma]_2$; the sign
+$(-1)^{tn}$ (Proposition~\ref{prop:signZ}).
+
+\item[Vector space, linear map, bilinear map.] \emph{Mathlib:} \texttt{Module}, \texttt{LinearMap},
+\texttt{LinearMap.mk$_2$}, \texttt{LinearMap.flip}, \texttt{LinearMap.compl$_{12}$}.\newline
+\emph{Meaning:} as in \cite{NN} \S\S1--2; a bilinear map is a linear map into $\Hom$; $\mathrm{flip}$ exchanges the two
+arguments, $\mathrm{compl}_{12}$ precomposes both arguments with linear maps.\newline
+\emph{Textbook:} [L] III.1--2, XVI.1.\newline
+\emph{In this project:} the graded commutator (Definition~\ref{def:grbr}).
+
+\item[Subspaces, sums, independence.] \emph{Mathlib:} \texttt{Submodule},
+\texttt{Submodule.comap}, \texttt{Submodule.map}, the lattice operations $\sqcup$, $\sqcap$, $\bigsqcup$,
+\texttt{iSupIndep}.\newline
+\emph{Meaning:} subspaces ordered by inclusion; $\bigsqcup_\gamma T_\gamma$ is the sum of subspaces; the family is
+independent if each $T_\gamma$ meets the sum of the others only in $0$.\newline
+\emph{Textbook:} [L] III.1, III.3.\newline
+\emph{In this project:} $\Hom^\bullet(V,W)$, $\Der^\bullet(\A)$, graded subspaces (\S\S1--3).
+
+\item[Direct sum, internal direct sum.] \emph{Mathlib:} \texttt{DirectSum}, \texttt{DirectSum.IsInternal},
+\texttt{DirectSum.toModule}.\newline
+\emph{Meaning:} families with finitely many nonzero entries; a family of subspaces is internal if the sum map from the
+direct sum is bijective (= the grading 1) of \cite{NMN}).\newline
+\emph{Textbook:} [L] III.3.\newline
+\emph{In this project:} Proposition~\ref{prop:homgr}; the degree operator (Definition~\ref{def:degop}).
+
+\item[The algebra of endomorphisms.] \emph{Mathlib:} \texttt{Module.End} (the ring of linear endomorphisms, with
+composition as multiplication and $\mathrm{id}$ as unit), \texttt{Subalgebra}.\newline
+\emph{Meaning:} $\End(V)$ is an associative unital $\K$-algebra; a subalgebra is a subspace closed under multiplication
+and containing the unit.\newline
+\emph{Textbook:} [L] III.1 (the ring $\End_A(M)$); [B] III.1 (algebras, subalgebras).\newline
+\emph{In this project:} $\End^\bullet(V)$ (Definition~\ref{def:endgr}); its multiplication is the composition of
+$\End(V)$ restricted to $\Hom^\bullet(V,V)$ (Appendix~B, kind D).
+\end{description}\par}
+
+\noindent\textbf{Not taken from Mathlib} (defined exactly as in the manuscript): graded morphisms, $\Hom^\bullet$,
+$\End^\bullet$ as a graded algebra, the graded commutator, $\Gamma$-graded Lie algebras and Lie subalgebras, graded
+derivations, $\Der^\bullet$, derivations of degree $t$. Mathlib has the ungraded analogues only (Appendix~B); the graded
+notions agree with the classical ones of \cite{BourbakiE} Ch.~III (derivations of graded algebras) and, for
+$\Gamma=\Z_2$, with Lie superalgebras \cite{Kac}; by the author's rule these are not compared without instruction.
+
+%======================================================================
+\section{Register of duplicate notions (manuscript \texorpdfstring{$\leftrightarrow$}{<->} Mathlib)}
+
+Generated from the Lean file \texttt{Duplicates.lean};
+every name is checked by Lean. Kinds: \textbf{T} taken from Mathlib, \textbf{D} own name for a Mathlib object,
+\textbf{C} compared on the author's instruction, \textbf{C-tool} compared only as a tool, \textbf{N} not compared. By the
+author's rule an own definition is compared with Mathlib only on instruction; for this manuscript there was no such
+instruction. Mathlib has no graded Lie algebras and no graded derivations; the analogues listed are the ungraded notions.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.10\linewidth}
+>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}
+>{\raggedright\arraybackslash}p{0.08\linewidth}@{}}
+\toprule
+Place & Notion: own Lean names & Mathlib & Kind\\\midrule\endhead
+p. 1 & graded morphism of degree $\gamma$, $\Hom^\gamma(V,W)$: \texttt{homDeg} & \texttt{LinearMap} & N\\
+p. 1 & $\Hom^\bullet(V,W)$: \texttt{homGr}, \texttt{homGrDeg}, \texttt{homGrEquiv} & \texttt{DirectSum.\allowbreak{}IsInternal} & N\\
+p. 1 & $\End^\bullet(V)$: \texttt{endAlg}, \texttt{endGr}, \texttt{endDeg} & \texttt{Module.\allowbreak{}End}, \texttt{Subalgebra} & D\\
+p. 1 & graded commutator, $\GrLie(\A)$: \texttt{grBr}, \texttt{grLie} & \texttt{Ring.\allowbreak{}lie\_\allowbreak{}def} (ungraded) & N\\
+p. 1 & $\Gamma$-graded Lie algebra: \texttt{IsGradedLieAlg} & \texttt{LieRing}, \texttt{LieAlgebra} & N\\
+p. 1 & graded Lie subalgebra: \texttt{IsGradedLieSubalg}, \texttt{IsGradedSubspace}, \texttt{restrictGr} & \texttt{LieSubalgebra} & N\\
+p. 1 & graded derivation, $\Der^\gamma(\A)$, $\Der^\bullet(\A)$: \texttt{derDeg}, \texttt{derGr}, \texttt{derSub} & \texttt{Derivation}, \texttt{LieDerivation} (degree $0$) & N\\
+p. 2 & derivation of degree $t$ (notes, $\Gamma=\Z$): \texttt{IsDiffZ} & \texttt{Derivation} & N\\
+\bottomrule
+\end{longtable}}
+
+%======================================================================
+\section{Independent back-translation: result}
+
+An independent agent received only the outputs of \texttt{\#check} (with binder types) for all
+declarations of the namespace and the bodies of the definitions without comments (with the bodies of the few
+definitions of \cite{NMN} on which they rest); it did not see the manuscript \cite{NMM}, this document or the
+\texttt{.lean} files. It wrote a translation into mathematical English with 29 ``NOTE'' lines. All 81 names it received are covered. The comparison
+with this blueprint, point by point:
+
+\begin{enumerate}[leftmargin=1.4em,label=(\arabic*)]
+\item \emph{Agreement.} The translation describes exactly the definitions and statements of \S\S1--5 above: graded
+morphisms of degree $\gamma$ with the shift $\gamma+\gamma'$; $\Hom^\bullet$ as the (direct) sum of the $\Hom^\gamma$ inside
+$\Hom(V,W)$; $\End^\bullet$ with the composition, associative, with unit $\mathrm{id}$ of degree $0$; the graded commutator,
+with the author's formula on homogeneous elements and uniqueness of the bilinear extension; graded antisymmetry
+$[a,b]=-(-1)^{[\alpha]_2[\beta]_2}[b,a]$ and the Jacobi identity with the signs $(\alpha,\gamma)$, $(\beta,\alpha)$,
+$(\gamma,\beta)$; the left Leibniz rule of a graded derivation with the sign $(-1)^{[\deg X]_2[\deg a]_2}$; Theorem~A
+without associativity and without graded commutativity; associativity is used only for $\GrLie(\A)$ of an algebra, and the
+Theorem of p.~1 uses only the associativity of $\End^\bullet(\A)$. The agent found nothing mathematically false.
+\item \emph{Names (fixed).} Two names did not describe their statements: \texttt{derDeg\_le\_endGr} (the statement is
+$\Der^\gamma(\A)\subseteq\Hom^\bullet(\A,\A)$) and \texttt{endGr\_isGraded} (the grading of the carrier of
+$\End^\bullet$); they were renamed \texttt{derDeg\_le\_homGr} and \texttt{endDeg\_isGraded}.
+\item \emph{Characteristic $2$ and $3$.} Definition~\ref{def:grlie} has exactly the two axioms of the definition
+(graded antisymmetry and the graded Jacobi identity). Over the author's fields $\R$, $\mathbb{C}$ (and whenever $2$ and $3$ are
+invertible) this is the usual notion \cite{Kac}; in characteristic $2$ or $3$ the usual definition adds $[a,a]=0$ for
+even $a$, resp.\ $[x,[x,x]]=0$ for odd $x$. The formalization keeps the author's two axioms for every field.
+\item \emph{Points that are as intended.} $\Hom^\bullet$, $\End^\bullet$, $\Der^\bullet$ consist of \emph{finite} sums of
+homogeneous elements (this is $\bigoplus$); an element of $\Der^\bullet(\A)$ is a sum of derivations of different degrees
+and need not itself satisfy a Leibniz rule. The bracket is encoded globally by the even and odd parts and agrees with the
+author's formula (Proposition~\ref{prop:grbr}). A graded Lie subalgebra is a graded subspace closed under the bracket of
+the ambient graded Lie algebra (Definition~\ref{def:grsub}); the Lie axioms come from the ambient algebra. The parallel
+carriers ($\Hom^\gamma$ in $\Hom(V,W)$ and in $\Hom^\bullet$; the subalgebra \texttt{endGr} and the algebra
+\texttt{endAlg}; $\Der^\bullet$ in $\End(\A)$ and in $\End^\bullet(\A)$) are the same sets
+(\texttt{endGr\_toSubmodule}, \texttt{mem\_derSub}). \texttt{theoremA\_leibniz} and \texttt{degOp\_grComm} write out
+special cases on purpose.
+\end{enumerate}
+No serious discrepancy between the manuscript and the Lean code was found.
+
+%======================================================================
+\section{Register of concepts}\label{app:register}
+
+Every concept of \cite{NMM} has an identifier DIF.$n$ from the project's register of concepts. It stands in parentheses after the number of each item that defines or states the concept (for example Definition~2.6 (DIF.06)), and the Uses line of an item lists the concepts on which it depends; identifiers ALG.$n$ and ALA.$n$ refer to the blueprints of \cite{NMN} and \cite{NN}. The table lists the concepts in the order in which \cite{NMM} introduces them. \emph{Items}: the items of this blueprint that carry the identifier; \emph{Mathlib}: the corresponding Mathlib notions recorded in the register (tool: used only inside proofs; foundation: standard linear algebra taken from Mathlib; D, as in Appendix~B: own name for a Mathlib object). The relation of each notion to Mathlib is described in Appendices~A and~B; by the author's rule an own definition is not identified with a Mathlib notion without the author's instruction.
+
+{\footnotesize\setlength{\tabcolsep}{2.5pt}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.125\linewidth}>{\raggedright\arraybackslash}p{0.075\linewidth}>{\raggedright\arraybackslash}p{0.125\linewidth}>{\raggedright\arraybackslash}p{0.205\linewidth}@{}}
+\toprule
+ID & Concept & Source & Items & Uses & Mathlib\\\midrule\endhead
+\conceptgroup{1}{Graded morphisms, \texorpdfstring{$\Hom^\bullet(V,W)$}{Hom(V,W)} and \texorpdfstring{$\End^\bullet(V)$}{End(V)} (p.~1)}
+\conceptrow{DIF.01}{graded morphism of degree $\gamma$: a linear $X\colon V\to W$ with $X(V_{\gamma'})\subseteq W_{\gamma+\gamma'}$; $\Hom^\gamma(V,W)$}{\cite[p.~1]{NMM}}{\citem{1.1}}{\cidx{ALA.03}, \cidx{ALA.06}, \cidx{ALG.11}}{\texttt{LinearMap} (foundation)}
+\conceptrow{DIF.02}{$\Hom^\bullet(V,W)=\bigoplus_\gamma\Hom^\gamma(V,W)$, a $\Gamma$-graded space (the sum is direct; the external direct sum is mapped isomorphically)}{\cite[p.~1]{NMM}}{\citem{1.2}, \citem{1.3}}{\cidref{DIF.01}, \cidx{ALA.22}, \cidx{ALA.23}}{\texttt{Direct\allowbreak{}Sum.\allowbreak{}Is\allowbreak{}Internal} (foundation)}
+\conceptrow{DIF.03}{$\End^\bullet(V)$, a $\Gamma$-graded associative algebra with the composition and the unit $\mathrm{id}_V\in\End^0(V)$}{\cite[p.~1]{NMM}}{\citem{1.4}, \citem{1.5}}{\cidref{DIF.02}, \cidx{ALG.04}, \cidx{ALG.12}}{\texttt{Module.\allowbreak{}End}, \texttt{Subalgebra} (D)}
+\conceptgroup{2}{The graded commutator and \texorpdfstring{$\Gamma$}{Gamma}-graded Lie algebras (p.~1)}
+\conceptrow{DIF.04}{graded commutator $[a,a']_{\gr}=aa'-(-1)^{[\gamma]_2[\gamma']_2}a'a$, extended bilinearly; $\GrLie(\A)$}{\cite[p.~1]{NMM}}{\citem{2.1}, \citem{2.2}}{\cidx{ALG.12}, \cidx{ALG.13}}{\texttt{Ring.\allowbreak{}lie\_\allowbreak{}def} (ungraded; not compared)}
+\conceptrow{DIF.05}{$\Gamma$-graded Lie algebra: graded antisymmetry and the graded Jacobi identity; the Leibniz form; $\GrLie(\A)$ for an associative $\A$}{\cite[p.~1]{NMM}}{\citem{2.3}, \citem{2.4}, \citem{2.5}}{\cidref{DIF.04}, \cidx{ALG.12}, \cidx{ALG.13}}{\texttt{LieRing}, \texttt{LieAlgebra} (ungraded; not compared)}
+\conceptrow{DIF.06}{graded Lie subalgebra $\fh=\bigoplus_\gamma(\fh\cap\fg_\gamma)$, $[\fh,\fh]\subseteq\fh$}{\cite[p.~1]{NMM}}{\citem{2.6}, \citem{2.7}}{\cidref{DIF.05}}{\texttt{Lie\allowbreak{}Subalgebra} (not compared)}
+\conceptgroup{3}{Graded derivations and the Theorem (p.~1)}
+\conceptrow{DIF.07}{graded derivation of degree $\gamma$: $X(a\sq a')=X(a)\sq a'+(-1)^{[\gamma]_2[\gamma']_2}a\sq X(a')$ for $a\in\A_{\gamma'}$, $a'\in\A$; $\Der^\gamma(\A)$, $\Der^\bullet(\A)\subseteq\End^\bullet(\A)$}{\cite[p.~1]{NMM}}{\citem{3.1}, \citem{3.2}}{\cidref{DIF.03}, \cidx{ALG.12}, \cidx{ALG.13}}{\texttt{Derivation}, \texttt{Lie\allowbreak{}Derivation} (degree $0$; not compared)}
+\conceptrow{DIF.08}{Theorem: $\Der^\bullet(\A)$ is a $\Gamma$-graded Lie subalgebra of $\GrLie(\End^\bullet(\A))$}{\cite[p.~1]{NMM}}{\citem{3.4}}{\cidref{DIF.04}, \cidref{DIF.06}, \cidref{DIF.07}, \cidref{DIF.09}}{---}
+\conceptrow{DIF.09}{Theorem A for an arbitrary $\Gamma$-graded algebra: $[X,Y]_{\gr}\in\Der^{\gamma+\delta}(\A)$; graded commutativity is not needed}{\cite[p.~2--3]{NMM}}{\citem{3.3}}{\cidref{DIF.07}}{---}
+\conceptgroup{4}{The case \texorpdfstring{$\Gamma=\Z$}{Gamma = Z} (p.~2--3)}
+\conceptrow{DIF.10}{the case $\Gamma=\Z$: derivation of degree $t$, $T(\alpha\sq\beta)=T\alpha\sq\beta+(-1)^{t|\alpha|}\alpha\sq T\beta$; Theorem A with $R=TS-(-1)^{ts}ST$, $r=t+s$}{\cite[p.~2--3]{NMM}}{\citem{4.1}, \citem{4.2}, \citem{4.3}, \citem{4.4}}{\cidref{DIF.07}, \cidref{DIF.09}, \cidx{ALG.21}}{\texttt{Derivation} (not compared)}
+\conceptgroup{5}{Checkable examples: the degree operator}
+\conceptrow{DIF.11}{examples: the degree operator $N\in\Der^0(\A)$; $[N,X]=t\,X$ for $X\in\End^t(\A)$; $\mathrm{id}$ is not a derivation}{not in \cite{NMM}}{\citem{5.1}, \citem{5.2}, \citem{5.3}}{\cidref{DIF.03}, \cidref{DIF.07}}{---}
+\bottomrule
+\end{longtable}}
+
+%======================================================================
+\begin{thebibliography}{Mathlib}
+\addcontentsline{toc}{section}{References}
+
+\bibitem[NMM]{NMM} \href{https://drive.google.com/file/d/1PgZSvdZAXB7yWLNE0LJUqVlMahD-n_Gn/view}{\bg{Градуирани диференцирания}} (\emph{Graded morphisms, graded Lie algebras and graded derivations}), typeset of \href{https://drive.google.com/file/d/11iIIdW_oKKbHaMGNU8ZFS9gjWofmXOf8/view}{handwritten notes}.
+
+\bibitem[NMN]{NMN} \href{https://drive.google.com/file/d/1PYM-_V8YoaDZyaV5DP5SfEBJG93h8VV5/view}{\bg{Общо понятие за алгебра}} (\emph{The general notion of algebra}), typeset of \href{https://drive.google.com/file/d/12kTgt7Jaaa3kRb5SR5jcTGUTJmuh7qyW/view}{handwritten notes}.
+
+\bibitem[NN]{NN} \href{https://drive.google.com/file/d/1m0uJ_0GIHfugZ09Lnc2rhkAl9Y5rGY_J/view}{\bg{Конспект по линейна алгебра за напреднали}} (\emph{Synopsis of Advanced Linear Algebra}), typeset of \href{https://drive.google.com/file/d/12DfGvh3Cy4U84gLBuhBIHKdOrX_RizOk/view}{handwritten notes} (\href{https://drive.google.com/file/d/12DfGvh3Cy4U84gLBuhBIHKdOrX_RizOk/view}{part~1}, \href{https://drive.google.com/file/d/1-Vs0JD0D84P1JZwcSz7yAwYLNvctZaj0/view}{part~2}).
+
+\bibitem[L]{Lang} S.~Lang, \emph{Algebra}, revised third edition, Graduate Texts in Mathematics 211, Springer, New York, 2002.
+DOI: \href{https://doi.org/10.1007/978-1-4613-0041-0}{10.1007/978-1-4613-0041-0}.
+
+\bibitem[B]{BourbakiE} N.~Bourbaki, \emph{Algebra I, Chapters 1--3}, Elements of Mathematics, Springer, Berlin, 1989 (English
+translation of 1974); Ch.~III treats algebras, graded algebras and their derivations; the French second edition \cite{BourbakiF} has the same chapters.
+
+\bibitem[BF]{BourbakiF} N.~Bourbaki, \emph{Alg\`ebre, Chapitres 1 \`a 3}, 2nd ed., Springer, Berlin, 2007.
+DOI: \href{https://doi.org/10.1007/978-3-540-33850-5}{10.1007/978-3-540-33850-5}.
+
+\bibitem[K]{Kac} V.~G.~Kac, Lie superalgebras, \emph{Advances in Mathematics} 26 (1977), no.~1, 8--96.
+DOI: \href{https://doi.org/10.1016/0001-8708(77)90017-2}{10.1016/0001-8708(77)90017-2}.
+
+\bibitem[Mathlib]{Mathlib} The mathlib Community, The Lean mathematical library, in: \emph{Proceedings of the 9th ACM SIGPLAN International
+Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, pp.~367--381.
+DOI: \href{https://doi.org/10.1145/3372885.3373824}{10.1145/3372885.3373824}. Version used: Mathlib v4.37.0 (pinned).
+
+\bibitem[Lean4]{Lean4} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in: \emph{Automated Deduction --
+CADE~28}, Lecture Notes in Computer Science, Springer, 2021, pp.~625--635.
+DOI: \href{https://doi.org/10.1007/978-3-030-79876-5_37}{10.1007/978-3-030-79876-5\_37}. Version used: Lean v4.37.0.
+\end{thebibliography}
+
+\end{document}

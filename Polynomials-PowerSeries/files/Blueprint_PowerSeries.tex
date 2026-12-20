@@ -1,0 +1,849 @@
+\documentclass[12pt]{article}
+
+% STYLE
+\usepackage[T2A,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,bulgarian]{babel}
+%\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{indentfirst}
+
+%%% ДА СЕ БЛОКИРА ЗА A4-формат:
+\geometry{paperwidth=120mm,paperheight=251.75mm,left=8pt,right=8pt,top=8pt,bottom=8pt,heightrounded}\setstretch{1.2}
+
+%%% Включи за препратки:
+\usepackage[unicode=true,pdfencoding=auto,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\usepackage{amsmath, amssymb, amsfonts, amsthm, mathtools}
+\numberwithin{equation}{section}
+
+\usepackage{textcomp}
+
+\usepackage{mathrsfs}
+
+\usepackage{tikz}
+\usetikzlibrary{
+arrows.meta,
+calc,
+decorations.pathreplacing,
+matrix,
+positioning
+}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Забележка}[section]
+%%% ------------------------------------------------------------------
+%%% ДОБАВКИ КЪМ ШАПКАТА (за този документ)
+%%% ------------------------------------------------------------------
+\usepackage{xcolor}
+\usepackage{enumitem}
+\newcommand{\bg}[1]{\foreignlanguage{bulgarian}{#1}}
+
+% Означения (както в конспекта)
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\A}{\mathscr{A}}
+\newcommand{\vx}{\vec{\mathrm{x}}}
+\newcommand{\sq}{\mathbin{\square}}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Mat}{Mat}
+\DeclareMathOperator{\GL}{GL}
+\usepackage{stmaryrd}
+\newcommand{\ps}[1]{[\![#1]\!]}
+\newcommand{\pd}{\partial}
+\newcommand{\Uu}{\mathscr{U}}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Com}{Com}
+\DeclareMathOperator{\Fock}{Fock}
+\newcommand{\Sym}{\mathscr{S}}            % симетрична група
+
+% Редове „Source / Lean / Status“
+\definecolor{leangreen}{RGB}{0,110,50}
+\definecolor{srcblue}{RGB}{0,60,140}
+\newcommand{\src}[1]{\par\noindent{\raggedright\small\color{srcblue}\textbf{Source:} #1\par}}
+\newcommand{\lean}[1]{\par\noindent{\raggedright\small\color{leangreen}\textbf{Lean:} \texttt{#1}\par}}
+\newcommand{\status}[1]{\par\noindent{\raggedright\small\textbf{Status:} #1\par}}
+
+% тесен формат: позволява по-разредени редове вместо препълване
+\setlength{\emergencystretch}{3em}
+
+% Теоремни среди на английски (средата remark от шапката е „Забележка“)
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{convention}[definition]{Convention}
+\newtheorem{bpremark}[definition]{Remark}
+\theoremstyle{plain}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{exercise}[definition]{Exercise}
+
+
+
+\usepackage{longtable,booktabs,array}
+%%% ------------------------------------------------------------------
+%%% Concept identifiers (BlueprintRules B-ids): \cid in item headings (the first occurrence of an
+%%% identifier is the target of its links), \cidref / \cidx in Uses lines (\cidx: identifier of the
+%%% other blueprint), \uses, and the rows of the register of concepts.
+\makeatletter
+\newcommand{\cid}[1]{\@ifundefined{cid@#1}{\global\@namedef{cid@#1}{}\hypertarget{cid:#1}{#1}}{#1}}
+\makeatother
+\newcommand{\cidref}[1]{\hyperlink{cid:#1}{#1}}
+\newcommand{\cidx}[1]{#1}
+\newcommand{\citem}[1]{#1}
+\newcommand{\headbreak}{\leavevmode\par}
+\newcommand{\uses}[1]{\par\noindent{\raggedright\small\textbf{Uses:} #1\par}}
+\newcommand{\conceptgroup}[2]{\multicolumn{6}{@{}p{\linewidth}@{}}{\rule{0pt}{2.6ex}\textbf{\S#1\ #2}}\\[1pt]}
+\newcommand{\conceptrow}[6]{\cidref{#1} & #2 & #3 & #4 & #5 & #6\\}
+
+\title{Blueprint PSR of the formalization:\\[2pt]
+\emph{formal power series, their derivations and the formal topology}\\[2pt]
+\large --- definitions and statements only}
+\author{PersonalBasicMath /\\ Polynomials and Power Series}
+\date{18 December 2026}
+
+\begin{document}
+\selectlanguage{english}
+\maketitle
+
+\noindent This document lists every definition and statement of the author's manuscript \cite{NP2} as formalized in
+Lean~4 \cite{Lean4} with Mathlib \cite{Mathlib}, in mathematical English and without proofs. The manuscript continues
+\cite{NP1}. Each item has four lines: \textbf{Source} (the place in \cite{NP2}, cited as \cite[\emph{place}]{NP2}),
+\textbf{Uses} (the concepts on which the item depends), \textbf{Lean} (the names of the Lean declarations, namespace
+\texttt{PersonalBasicMath.PowSer}, files \texttt{Q01}--\texttt{Q07}) and \textbf{Status}. An
+identifier in parentheses after the number of an item, such as (PSR.01), names the concept of the manuscript that the
+item defines or states; Appendix~D is the register of these concepts (identifiers ALA.$n$, ALG.$n$, DIF.$n$ and
+POL.$n$ refer to the blueprints of \cite{NN}, \cite{NMN}, \cite{NMM} and \cite{NP1}).
+
+\tableofcontents
+
+\section*{Conventions}
+\addcontentsline{toc}{section}{Conventions}
+
+\begin{itemize}[leftmargin=1.2em]
+\item $\K$ is an arbitrary field, $N$ an arbitrary natural number (the case $N=0$ is allowed) and $\Gamma$ an
+arbitrary additive abelian group. $\vx=(x_1,\dots,x_N)$ are the formal variables; in Lean the index $j$ runs over
+$\{0,\dots,N-1\}$ (the type \texttt{Fin N}).
+\item Multi-indices $\alpha\in\N^N$, their sum and the notions $\K[\vx]$, $V[\vx]$, $V[\vx]^\gamma$, $\A[\vx]$, the
+pullback $A^*$ and the action of $\GL(N,\K)$ are those of \cite{NP1} (POL.01--POL.10). For a multi-index,
+$|\alpha|:=\alpha_1+\dots+\alpha_N$; $e_j$ is the multi-index with $1$ in place $j$ and $0$ elsewhere; $\alpha\le\beta$
+means $\alpha_j\le\beta_j$ for every $j$; $(n,\dots,n)$ is the multi-index with all entries $n$.
+\item ``$\Gamma$-graded vector space'', ``$\Gamma$-graded algebra'' (general: neither associativity nor a unit is
+assumed), the parity $[\cdot]_2\colon\Gamma\to\Z_2$ with the sign $(-1)^{[\gamma]_2[\gamma']_2}$, ``graded commutative''
+and ``module over an associative unital algebra'' are the notions 1)--4) of \cite{NMN} (ALG.11--ALG.14); the
+$\Gamma$-graded Lie algebras, the graded morphisms of degree $0$, $\End^0$, and the graded derivations of degree $0$,
+$\mathrm{Der}^0$, are the notions of \cite{NMM} (DIF.05, DIF.01, DIF.07); ``graded anticommutative'' is POL.09.
+\item For a $\Gamma$-graded space $V$ the space of power series $V\ps{\vx}$ is graded in one of three ways, the
+\emph{alternatives} (I), (II), (III) of \S3, all of which are formalized. By the author's decision, every
+later use of $V\ps{\vx}$ for a graded $V$ states in which alternative it works.
+\item ``Proved'' means that Lean has checked the proof completely: no \texttt{sorry}, and only the three standard axioms
+of Lean (propositional extensionality, choice, quotient soundness).
+\item The author's definitions are the definitions in Lean. They are \emph{not} identified with Mathlib notions. In particular Mathlib's power series (\texttt{MvPowerSeries}), its derivative of power series and its
+topologies are not used; Mathlib's multivariate polynomials serve only as a tool inside the proof that $A^*$ preserves
+the degree in $\vx$ (Appendix~B, kind C-tool).
+\item Standard linear algebra (vector spaces, linear and bilinear maps, spaces of functions, subspaces and their sums,
+direct sums, finite families, matrices and invertible matrices) and finite and infinite sets are taken from Mathlib by
+the author's permission; Appendix~A lists these notions with textbook references.
+\item Every Lean declaration of the namespace appears in some \textbf{Lean} line (checked by a script), except the
+recursors \texttt{rec}, \texttt{recOn}, \texttt{casesOn}, the constructor lemmas of structures and the equation lemmas
+generated automatically by Lean.
+\item Appendix~B is the register of notions that exist both in the manuscript and in Mathlib; Appendix~C reports the
+independent back-translation of the Lean code.
+\item Appendix~D is the register of the concepts of the manuscript with their identifiers PSR.$n$.
+\end{itemize}
+
+%======================================================================
+\section{Formal power series with coefficients in a vector space}
+
+\begin{definition}[\cid{PSR.01}; $V\ps{\vx}$]\label{def:powv}
+For a vector space $V$ over $\K$,
+\[V\ps{\vx}:=V\ps{x_1,\dots,x_N}\]
+is the space of formal power series $P=\sum_{\alpha\in\N^N}v_\alpha\vx^\alpha$ with coefficients in $V$: an element is an
+arbitrary family $(v_\alpha)_{\alpha\in\N^N}$ in $V$ (no finiteness condition), that is, a function $\N^N\to V$, with the
+componentwise addition and multiplication by scalars; $P_\alpha:=v_\alpha$ is the coefficient of $\vx^\alpha$. A
+polynomial $p\in V[\vx]$ (a finite family) is regarded as the power series with the same coefficients; this inclusion
+$V[\vx]\to V\ps{\vx}$ is linear and injective.
+\src{\cite[point 1), \bg{,,$V\ps{\vx}:=\{\,P=\sum_{\alpha\in\N^N}v_\alpha\vx^\alpha\,\}$ -- всички фамилии $(v_\alpha)_{\alpha\in\N^N}$, $v_\alpha\in V$ (без условие за крайност)``}]{NP2}.}
+\uses{\cidx{ALA.04}, \cidx{POL.03}}
+\lean{PowV, ofPoly, ofPoly\_\allowbreak{}apply, ofPoly\_\allowbreak{}injective}
+\status{definition; the properties are proved.}
+\end{definition}
+
+\begin{definition}[\cid{PSR.01}; truncation and agreement up to $\gamma$]\label{def:trunc}
+For $\gamma\in\N^N$ and $P\in V\ps{\vx}$ the \emph{truncation} $\mathrm{trunc}_\gamma P:=\sum_{\alpha\le\gamma}P_\alpha
+\vx^\alpha\in V[\vx]$ is the polynomial with the coefficients of $P$ at the multi-indices $\alpha\le\gamma$ and $0$
+elsewhere; $P\mapsto\mathrm{trunc}_\gamma P$ is linear. Two series $P,Q$ \emph{agree up to} $\gamma$ if $P_\alpha=Q_\alpha$
+for every $\alpha\le\gamma$. Agreement up to $\gamma$ is reflexive, symmetric and transitive, implies agreement up to
+every $\delta\le\gamma$, and is preserved by sums and by multiplication by scalars; $P$ agrees with
+$\mathrm{trunc}_\gamma P$ up to $\gamma$; if $P$ and $Q$ agree up to every $\gamma$, then $P=Q$.
+\src{\cite[point 1), \bg{,,Сумата и умножението със скалар -- покоефициентно``}]{NP2}; a tool for transferring identities
+from polynomials to power series.}
+\uses{\cidx{ALA.04}, \cidx{POL.03}}
+\lean{trunc, trunc\_\allowbreak{}apply, Agree, Agree.\allowbreak{}refl, Agree.\allowbreak{}symm, Agree.\allowbreak{}trans, Agree.\allowbreak{}mono, Agree.\allowbreak{}add, Agree.\allowbreak{}smul,
+agree\_\allowbreak{}ofPoly\_\allowbreak{}trunc, eq\_\allowbreak{}of\_\allowbreak{}agree}
+\status{definition; the properties are proved.}
+\end{definition}
+
+\begin{definition}[\cid{PSR.02}; product of series induced by a bilinear map]\label{def:powbilin}
+Let $f\colon U\times W\to Z$ be a bilinear map of vector spaces. It induces the bilinear map
+$\hat f\colon U\ps{\vx}\times W\ps{\vx}\to Z\ps{\vx}$,
+\[\hat f\Bigl(\sum_\alpha u_\alpha\vx^\alpha,\ \sum_\beta w_\beta\vx^\beta\Bigr):=\sum_\gamma\Bigl(\sum_{\alpha+\beta=\gamma}
+f(u_\alpha,w_\beta)\Bigr)\vx^\gamma;\]
+the inner sums are finite. (i) On polynomials $\hat f$ is the product of polynomials induced by $f$ (POL.08), whose
+coefficients are $\sum_{\alpha+\beta=\gamma}f(p_\alpha,q_\beta)$. (ii) The coefficient of $\hat f(P,Q)$ at $\gamma$
+depends only on the coefficients of $P$ and $Q$ at the multi-indices $\le\gamma$; hence $\hat f(P,Q)$ agrees up to
+$\gamma$ with the polynomial $f(\mathrm{trunc}_\gamma P,\mathrm{trunc}_\gamma Q)$. (iii) If $(U^\gamma)$, $(W^\gamma)$,
+$(Z^\gamma)$ are families of subspaces indexed by a set $\Gamma$ with an addition and $f(U^\gamma\times W^\delta)\subseteq
+Z^{\gamma+\delta}$, then $\hat f$ sends $U^\gamma\ps{\vx}\times W^\delta\ps{\vx}$ into $Z^{\gamma+\delta}\ps{\vx}$
+(the notation of Definition~\ref{def:powdeg}).
+\src{\cite[point 1), \bg{,,Умножение в $\A\ps{\vx}$. $\bigl(\sum_\alpha a_\alpha\vx^\alpha\bigr)\sq\bigl(\sum_\beta b_\beta\vx^\beta\bigr):=\ldots$ -- вътрешните суми са крайни``}]{NP2}.}
+\uses{\cidref{PSR.01}, \cidx{POL.08}, \cidx{POL.09}, \cidx{ALG.04}, \cidx{DIF.05}}
+\lean{powBilinFun, powBilin, powBilin\_\allowbreak{}apply, sum\_\allowbreak{}antidiagonal\_\allowbreak{}single, polyBilin\_\allowbreak{}apply, ofPoly\_\allowbreak{}polyBilin,
+powBilin\_\allowbreak{}agree, powBilin\_\allowbreak{}agree\_\allowbreak{}trunc, powBilin\_\allowbreak{}mem}
+\status{definition; the properties are proved.}
+\end{definition}
+
+%======================================================================
+\section{The algebras \texorpdfstring{$\A\ps{\vx}$}{A[[x]]} and \texorpdfstring{$\K\ps{\vx}$}{K[[x]]}; the module \texorpdfstring{$V\ps{\vx}$}{V[[x]]}}
+
+\begin{definition}[\cid{PSR.02}; the algebra $\A\ps{\vx}$]\label{def:powalgx}
+Let $(\A,\sq)$ be an algebra in the sense of \cite{NMN}. The algebra $\A\ps{\vx}$ is the space $\A\ps{\vx}$ with the
+multiplication induced by $\sq$ (Definition~\ref{def:powbilin}):
+\[\Bigl(\sum_\alpha a_\alpha\vx^\alpha\Bigr)\sq\Bigl(\sum_\beta b_\beta\vx^\beta\Bigr):=\sum_\gamma\Bigl(\sum_{\alpha+\beta=\gamma}a_\alpha\sq b_\beta\Bigr)\vx^\gamma.\]
+On polynomials this is the multiplication of $\A[\vx]$ (POL.08). The coefficient of a product at $\gamma$ depends only
+on the coefficients of the factors at the multi-indices $\le\gamma$.
+\src{\cite[point 1), \bg{,,върху полиномите това е умножението на $\A[\vx]$``}]{NP2}.}
+\uses{\cidref{PSR.01}, \cidx{POL.08}, \cidx{POL.09}, \cidx{ALG.04}, \cidx{DIF.05}}
+\lean{powAlgX, powAlgX\_\allowbreak{}mul, powAlgX\_\allowbreak{}mul\_\allowbreak{}apply, ofPoly\_\allowbreak{}polyAlgX\_\allowbreak{}mul, powAlgX\_\allowbreak{}agree}
+\status{definition; the formulas are proved.}
+\end{definition}
+
+\begin{theorem}[\cid{PSR.02}; $\A\ps{\vx}$ is of the same type as $\A$]\label{thm:powsame}
+Let $(\A,\sq)$ be an algebra.
+(i) If $\A$ is associative, then $\A\ps{\vx}$ is associative.
+(ii) If $e$ is a unit of $\A$, then $e\,\vx^0$ is a unit of $\A\ps{\vx}$.
+Let moreover $(\A^\gamma)_{\gamma\in\Gamma}$ and $[\cdot]_2$ be a grading and a parity, and call a series
+\emph{homogeneous of degree $\gamma$} if all its coefficients lie in $\A^\gamma$. For homogeneous series $P$, $Q$, $R$
+of degrees $\gamma$, $\gamma'$, $\gamma''$:
+(iii) if $\A$ is a $\Gamma$-graded algebra, then $P\sq Q$ is homogeneous of degree $\gamma+\gamma'$;
+(iv) if $\A$ is graded commutative, then $P\sq Q=(-1)^{[\gamma]_2[\gamma']_2}Q\sq P$;
+(v) if $a\sq a'=-(-1)^{[\gamma]_2[\gamma']_2}a'\sq a$ for $a\in\A^\gamma$, $a'\in\A^{\gamma'}$, then
+$P\sq Q=-(-1)^{[\gamma]_2[\gamma']_2}Q\sq P$;
+(vi) if $\A$ is a $\Gamma$-graded Lie algebra, then $P\sq Q=-(-1)^{[\gamma]_2[\gamma']_2}Q\sq P$ and
+\begin{multline*}(-1)^{[\gamma]_2[\gamma'']_2}P\sq(Q\sq R)+(-1)^{[\gamma']_2[\gamma]_2}Q\sq(R\sq P)\\
++(-1)^{[\gamma'']_2[\gamma']_2}R\sq(P\sq Q)=0.\end{multline*}
+\src{\cite[point 1), \bg{,,Ако $\A$ е асоциативна, градуирано комутативна, градуирано антикомутативна, градуирана на Ли, то $\A\ps{\vx}$ е от същия тип; ако $e$ е единица на $\A$, то $e\,\vx^0$ е единица на $\A\ps{\vx}$``}]{NP2}.}
+\uses{\cidref{PSR.01}, \cidx{POL.08}, \cidx{POL.09}, \cidx{ALG.04}, \cidx{DIF.05}}
+\lean{powAlgX\_\allowbreak{}isAssoc, powAlgX\_\allowbreak{}isUnitElem, powAlgX\_\allowbreak{}mul\_\allowbreak{}mem, powAlgX\_\allowbreak{}comm, powAlgX\_\allowbreak{}anticomm, powAlgX\_\allowbreak{}antisymm,
+powAlgX\_\allowbreak{}jacobi}
+\status{proved. Gradings of $\A\ps{\vx}$ itself are the subject of \S3.}
+\end{theorem}
+
+\begin{definition}[\cid{PSR.03}; $\K\ps{\vx}$ and the inclusion $\K{[}\vx{]}\to\K\ps{\vx}$]\label{def:powalgk}
+$\K\ps{\vx}$ is the algebra $\A\ps{\vx}$ of Definition~\ref{def:powalgx} for the field $\A=\K$ with its own
+multiplication. The inclusion $\iota\colon\K[\vx]\to\K\ps{\vx}$ sends a polynomial $p=\sum_\alpha p_\alpha\vx^\alpha$ to
+the series with the coefficients $p_\alpha$ (the coefficients in the monomial basis, POL.02). Then: $\iota$ is linear and
+injective, $\iota(pq)=\iota(p)\,\iota(q)$ and $\iota(1)=1\,\vx^0$; $\K\ps{\vx}$ is associative and commutative with the
+unit $1\,\vx^0$.
+\src{\cite[point 1), \bg{,,$\K\ps{\vx}$ -- при $V=\K$``; ,,при $\A=\K$ влагането $\K[\vx]\subseteq\K\ps{\vx}$ е морфизъм на алгебри с $1$``}]{NP2}.}
+\uses{\cidref{PSR.02}, \cidx{POL.01}, \cidx{POL.02}}
+\lean{powAlgK, polyToPow, polyToPow\_\allowbreak{}mul, polyToPow\_\allowbreak{}one, polyToPow\_\allowbreak{}injective, powAlgK\_\allowbreak{}isAssoc, powAlgK\_\allowbreak{}isComm,
+powAlgK\_\allowbreak{}isUnitElem}
+\status{definition; the properties are proved.}
+\end{definition}
+
+\begin{definition}[\cid{PSR.04}; the $\A\ps{\vx}$-module $V\ps{\vx}$]\label{def:powmodule}
+Let $\A$ be an algebra with an element $e$ and $V$ an $\A$-module in the sense of \cite{NMN}, point 4). Then $V\ps{\vx}$
+is an $\A\ps{\vx}$-module (with the element $e\,\vx^0$) under the action induced by the action of $\A$
+(Definition~\ref{def:powbilin}):
+\[\Bigl(\sum_\alpha a_\alpha\vx^\alpha\Bigr)\cdot\Bigl(\sum_\beta v_\beta\vx^\beta\Bigr):=\sum_\gamma\Bigl(\sum_{\alpha+\beta=\gamma}a_\alpha\cdot v_\beta\Bigr)\vx^\gamma.\]
+\src{\cite[point 1), \bg{,,Ако $V$ е $\A$-модул ($\A$ -- асоциативна, с $1$), то $V\ps{\vx}$ е $\A\ps{\vx}$-модул със същата формула``}]{NP2}.}
+\uses{\cidref{PSR.02}, \cidx{POL.10}, \cidx{ALG.14}}
+\lean{powModule, powModule\_\allowbreak{}act}
+\status{definition; the module axioms are proved.}
+\end{definition}
+
+%======================================================================
+\section{Gradings of \texorpdfstring{$V\ps{\vx}$}{V[[x]]}: the alternatives (I), (II), (III)}
+
+\begin{definition}[\cid{PSR.05}; (I) the components $V^\gamma\ps{\vx}$]\label{def:powdeg}
+Let $(V^\gamma)_{\gamma\in\Gamma}$ be a family of subspaces of $V$. For $\gamma\in\Gamma$,
+\[V\ps{\vx}^\gamma:=V^\gamma\ps{\vx}=\{\,P\in V\ps{\vx}\mid P_\alpha\in V^\gamma\ \text{for every}\ \alpha\,\};\]
+it is a subspace of $V\ps{\vx}$. A polynomial lies in $V^\gamma\ps{\vx}$ if and only if it lies in $V[\vx]^\gamma$
+(POL.04), and every truncation of a series in $V^\gamma\ps{\vx}$ lies in $V[\vx]^\gamma$.
+\src{\cite[point 1), \bg{,,(I) Всички редове: $V\ps{\vx}^\gamma:=V^\gamma\ps{\vx}$``}]{NP2}.}
+\uses{\cidref{PSR.01}, \cidx{POL.04}, \cidx{ALG.11}, \cidx{ALA.22}}
+\lean{powDeg, mem\_\allowbreak{}powDeg, ofPoly\_\allowbreak{}mem\_\allowbreak{}powDeg, trunc\_\allowbreak{}mem\_\allowbreak{}polyDeg}
+\status{definition; the properties are proved.}
+\end{definition}
+
+\begin{theorem}[\cid{PSR.05}; (I) a direct sum that may be smaller than $V\ps{\vx}$]\label{thm:powdeg}
+Let $V=\bigoplus_{\gamma\in\Gamma}V^\gamma$ be a $\Gamma$-graded vector space.
+(i) The sum $\sum_\gamma V^\gamma\ps{\vx}$ is direct: the family $(V^\gamma\ps{\vx})_\gamma$ is independent.
+(ii) If $N\ge1$ and $V^\gamma\ne0$ for infinitely many $\gamma$, then $\sum_\gamma V^\gamma\ps{\vx}\ne V\ps{\vx}$.
+\src{\cite[point 1), \bg{,,Сумата $\sum_\gamma V^\gamma\ps{\vx}$ е пряка, но при $N\ge1$ и безкрайно много $\gamma$ с $V^\gamma\ne0$ тя не е цялото $V\ps{\vx}$``}]{NP2}.}
+\uses{\cidref{PSR.01}, \cidx{POL.04}, \cidx{ALG.11}, \cidx{ALA.22}}
+\lean{powDeg\_\allowbreak{}iSupIndep, powDeg\_\allowbreak{}iSup\_\allowbreak{}ne\_\allowbreak{}top}
+\status{proved.}
+\end{theorem}
+
+\begin{definition}[\cid{PSR.06}; (II) the graded power series]\label{def:powgr}
+Let $V=\bigoplus_\gamma V^\gamma$ be a $\Gamma$-graded vector space. The space of \emph{graded power series} is the sum
+\[V\ps{\vx}_{\mathrm{gr}}:=\bigoplus_{\gamma\in\Gamma}V^\gamma\ps{\vx}\subseteq V\ps{\vx},\]
+with the components $V^\gamma\ps{\vx}$. In general: if $(W_\gamma)$ is an independent family of subspaces of a space
+$W$, then its sum $S=\sum_\gamma W_\gamma$ is $\Gamma$-graded by the subspaces $W_\gamma$ (regarded in $S$); and an
+algebra multiplication of $W$ under which a subspace $S$ is closed restricts to an algebra multiplication of $S$.
+\begin{flushleft}\textbf{Theorem.} $V\ps{\vx}_{\mathrm{gr}}$ is a $\Gamma$-graded vector space.\end{flushleft}
+\src{\cite[point 1), \bg{,,(II) Градуираните редове: $V\ps{\vx}_{\mathrm{gr}}:=\bigoplus_{\gamma}V^\gamma\ps{\vx}$ -- $\Gamma$-градуирано пространство``}]{NP2}.}
+\uses{\cidref{PSR.02}, \cidref{PSR.04}, \cidref{PSR.05}, \cidx{ALG.12}, \cidx{ALG.13}, \cidx{ALG.14}, \cidx{DIF.05}}
+\lean{powGr, powGrDeg, restrictFamily, isGraded\_\allowbreak{}restrict\_\allowbreak{}iSup, powGr\_\allowbreak{}isGraded, algRestrict, algRestrict\_\allowbreak{}mul\_\allowbreak{}coe}
+\status{definition; the theorem is proved.}
+\end{definition}
+
+\begin{theorem}[\cid{PSR.06}; (II) $\A\ps{\vx}_{\mathrm{gr}}$ is of the same type as $\A$]\label{thm:powgralg}
+Let $\A$ be a $\Gamma$-graded algebra. Then $\A\ps{\vx}_{\mathrm{gr}}$ is closed under the multiplication of
+$\A\ps{\vx}$, and with the restricted multiplication and the components $\A^\gamma\ps{\vx}$:
+(i) $\A\ps{\vx}_{\mathrm{gr}}$ is a $\Gamma$-graded algebra;
+(ii) it is associative if $\A$ is associative;
+(iii) if $e$ is a unit of $\A$, then $e\,\vx^0\in\A\ps{\vx}_{\mathrm{gr}}$ and it is a unit of
+$\A\ps{\vx}_{\mathrm{gr}}$;
+(iv) it is graded commutative, graded anticommutative, or a $\Gamma$-graded Lie algebra, if $\A$ is, respectively.
+\src{\cite[point 1), \bg{,,$\A\ps{\vx}_{\mathrm{gr}}$ е $\Gamma$-градуирана алгебра от типа на $\A$``}]{NP2}.}
+\uses{\cidref{PSR.02}, \cidref{PSR.04}, \cidref{PSR.05}, \cidx{ALG.12}, \cidx{ALG.13}, \cidx{ALG.14}, \cidx{DIF.05}}
+\lean{powGr\_\allowbreak{}mul\_\allowbreak{}mem, powGrAlgX, powGrAlgX\_\allowbreak{}isGradedAlg, powGrAlgX\_\allowbreak{}isAssoc, unit\_\allowbreak{}mem\_\allowbreak{}powGr,
+powGrAlgX\_\allowbreak{}isUnitElem, powGrAlgX\_\allowbreak{}isGradedCommAlg, powGrAlgX\_\allowbreak{}isGradedAnticommAlg, powGrAlgX\_\allowbreak{}isGradedLieAlg}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{PSR.06}; (II) $V\ps{\vx}_{\mathrm{gr}}$ is a graded $\A\ps{\vx}_{\mathrm{gr}}$-module]\label{thm:powgrmod}
+Let $\A$ be a $\Gamma$-graded associative algebra with unit $e$ and $V$ a $\Gamma$-graded $\A$-module. Then
+(i) $\A^\gamma\ps{\vx}\cdot V^\delta\ps{\vx}\subseteq V^{\gamma+\delta}\ps{\vx}$ for the action of
+Definition~\ref{def:powmodule}; (ii) $\A\ps{\vx}_{\mathrm{gr}}\cdot V\ps{\vx}_{\mathrm{gr}}\subseteq
+V\ps{\vx}_{\mathrm{gr}}$; (iii) with the restricted action, $V\ps{\vx}_{\mathrm{gr}}$ is a $\Gamma$-graded
+$\A\ps{\vx}_{\mathrm{gr}}$-module.
+\src{\cite[point 1), \bg{,,$V\ps{\vx}_{\mathrm{gr}}$ -- градуиран $\A\ps{\vx}_{\mathrm{gr}}$-модул``}]{NP2}.}
+\uses{\cidref{PSR.02}, \cidref{PSR.04}, \cidref{PSR.05}, \cidx{ALG.12}, \cidx{ALG.13}, \cidx{ALG.14}, \cidx{DIF.05}}
+\lean{powModule\_\allowbreak{}act\_\allowbreak{}mem, powGr\_\allowbreak{}act\_\allowbreak{}mem, powGrModule, powGrModule\_\allowbreak{}isGraded}
+\status{definition (the restricted action); the properties are proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{PSR.07}; (III) finite gradings]\label{thm:powfin}
+Let $V=\bigoplus_\gamma V^\gamma$ be a $\Gamma$-graded vector space with $V^\gamma\ne0$ for only finitely many $\gamma$.
+(i) Every $v\in V$ is the sum of its components in these finitely many degrees.
+(ii) $V\ps{\vx}=\bigoplus_\gamma V^\gamma\ps{\vx}$, i.e. $V\ps{\vx}$ with the components $V^\gamma\ps{\vx}$ is
+$\Gamma$-graded, and $V\ps{\vx}_{\mathrm{gr}}=V\ps{\vx}$, so that (I) and (II) coincide.
+(iii) If $\A$ is a $\Gamma$-graded algebra with only finitely many $\A^\gamma\ne0$, then $\A\ps{\vx}$ with the components
+$\A^\gamma\ps{\vx}$ is a $\Gamma$-graded algebra, which is graded commutative, graded anticommutative, or a
+$\Gamma$-graded Lie algebra, if $\A$ is, respectively.
+(iv) If moreover $\A$ is associative with unit $e$ and $V$ is a $\Gamma$-graded $\A$-module, both with finitely many
+nonzero components, then $V\ps{\vx}$ is a $\Gamma$-graded $\A\ps{\vx}$-module.
+\src{\cite[point 1), \bg{,,(III) Крайни градуировки: ако $V^\gamma\ne0$ само за крайно много $\gamma$, то $V\ps{\vx}=\bigoplus_\gamma V^\gamma\ps{\vx}$ и (I), (II) съвпадат``}]{NP2}.}
+\uses{\cidref{PSR.05}, \cidref{PSR.06}}
+\lean{sum\_\allowbreak{}proj\_\allowbreak{}of\_\allowbreak{}finite, powDeg\_\allowbreak{}isGraded\_\allowbreak{}of\_\allowbreak{}finite, powGr\_\allowbreak{}eq\_\allowbreak{}top\_\allowbreak{}of\_\allowbreak{}finite, powAlgX\_\allowbreak{}isGradedAlg\_\allowbreak{}of\_\allowbreak{}finite,
+powAlgX\_\allowbreak{}isGradedCommAlg\_\allowbreak{}of\_\allowbreak{}finite, powAlgX\_\allowbreak{}isGradedAnticommAlg\_\allowbreak{}of\_\allowbreak{}finite, powAlgX\_\allowbreak{}isGradedLieAlg\_\allowbreak{}of\_\allowbreak{}finite,
+powModule\_\allowbreak{}isGraded\_\allowbreak{}of\_\allowbreak{}finite}
+\status{proved.}
+\end{theorem}
+
+%======================================================================
+\section{The pullback \texorpdfstring{$A^*$}{A*} on \texorpdfstring{$V\ps{\vx}$}{V[[x]]} and the action of \texorpdfstring{$\GL(N,\K)$}{GL(N,K)}}
+
+\begin{proposition}[\cid{PSR.08}; $A^*$ preserves the degree in $\vx$]\label{prop:pullhom}
+Let $A\in\Mat_N(\K)$. (i) $(A\vx)^\alpha$ is a homogeneous polynomial of degree $|\alpha|$. (ii) Hence the coefficient
+of $\vx^\beta$ in $A^*(v\,\vx^\alpha)$ is $0$ if $|\beta|\ne|\alpha|$. (iii) For $p,q\in V[\vx]$: if $p_\alpha=q_\alpha$
+for every $\alpha$ with $|\alpha|=|\beta|$, then $(A^*p)_\beta=(A^*q)_\beta$.
+\src{\cite[point 1), \bg{,,тъй като $(A\vx)^\alpha$ е хомогенен полином от степен $|\alpha|:=\alpha_1+\dots+\alpha_N$, коефициентът пред $\vx^\beta$ е крайната сума $\sum_{|\alpha|=|\beta|}c_{\alpha\beta}v_\alpha$``}]{NP2}.}
+\uses{\cidref{PSR.01}, \cidref{PSR.05}, \cidref{PSR.06}, \cidx{POL.05}, \cidx{POL.06}, \cidx{DIF.01}}
+\lean{isHomogeneous\_\allowbreak{}linSub\_\allowbreak{}prod, pull\_\allowbreak{}single\_\allowbreak{}apply\_\allowbreak{}eq\_\allowbreak{}zero, pull\_\allowbreak{}apply\_\allowbreak{}congr; tool: coeffEquiv\_\allowbreak{}eq\_\allowbreak{}coeff,
+equivMv\_\allowbreak{}X}
+\status{proved. The isomorphism of \cite{NP1} between $\K[\vx]$ and Mathlib's \texttt{MvPolynomial} and Mathlib's
+homogeneous polynomials are used only as a tool (Appendix~B, kind C-tool).}
+\end{proposition}
+
+\begin{definition}[\cid{PSR.08}; the pullback on $V\ps{\vx}$]\label{def:powpull}
+For $A\in\Mat_N(\K)$ the \emph{pullback} $A^*\colon V\ps{\vx}\to V\ps{\vx}$, $P(\vx)\mapsto P(A\vx)$, is the linear map
+\begin{gather*}A^*\Bigl(\sum_\alpha v_\alpha\vx^\alpha\Bigr):=\sum_\alpha v_\alpha(A\vx)^\alpha,\\
+(A^*P)_\beta:=\bigl(A^*\,\mathrm{trunc}_{(n,\dots,n)}P\bigr)_\beta,\quad n=|\beta|,\end{gather*}
+where on the right $A^*$ is the pullback of polynomials (POL.05); the coefficient of $\vx^\beta$ is the finite sum
+$\sum_{|\alpha|=|\beta|}c_{\alpha\beta}v_\alpha$ with $(A\vx)^\alpha=\sum_\beta c_{\alpha\beta}\vx^\beta$. Then:
+$(A^*P)_\beta$ depends only on the coefficients $P_\alpha$ with $|\alpha|=|\beta|$, and equals $(A^*q)_\beta$ for every
+polynomial $q$ with these coefficients; $A^*$ on power series extends $A^*$ on polynomials. Auxiliary: $\alpha_j\le|\alpha|$,
+and $|\alpha|\le n$ implies $\alpha\le(n,\dots,n)$.
+\src{\cite[point 1), \bg{,,Pullback. За $A\in\Mat_N(\K)$: $A^*P:=P(A\vx)=\sum_\alpha v_\alpha(A\vx)^\alpha$``}]{NP2}.}
+\uses{\cidref{PSR.01}, \cidref{PSR.05}, \cidref{PSR.06}, \cidx{POL.05}, \cidx{POL.06}, \cidx{DIF.01}}
+\lean{powPull, powPull\_\allowbreak{}apply, powPull\_\allowbreak{}apply\_\allowbreak{}eq, powPull\_\allowbreak{}apply\_\allowbreak{}congr, powPull\_\allowbreak{}ofPoly, apply\_\allowbreak{}le\_\allowbreak{}degree, box,
+le\_\allowbreak{}box\_\allowbreak{}of\_\allowbreak{}degree\_\allowbreak{}le, le\_\allowbreak{}box\_\allowbreak{}of\_\allowbreak{}degree\_\allowbreak{}lt}
+\status{definition; the properties are proved.}
+\end{definition}
+
+\begin{theorem}[\cid{PSR.08}; $A^*\in\End^0(V\ps{\vx})$, $(AB)^*=B^*A^*$]\label{thm:powpull}
+Let $A,B\in\Mat_N(\K)$. (i) $(AB)^*=B^*\circ A^*$ and $1^*=\mathrm{id}$ on $V\ps{\vx}$. (ii) For every family of
+subspaces $(V^\gamma)$ of $V$, $A^*(V^\gamma\ps{\vx})\subseteq V^\gamma\ps{\vx}$, i.e. $A^*\in\End^0$ for the components
+of alternative (I). (iii) For every family of subspaces, $A^*$ maps $V\ps{\vx}_{\mathrm{gr}}$ into itself (alternative
+(II)).
+\src{\cite[point 1), \bg{,,Имаме $A^*\in\End^0(V\ps{\vx})$ (и $A^*$ запазва $V\ps{\vx}_{\mathrm{gr}}$), $(AB)^*=B^*A^*$, $1^*=\mathrm{id}$``}]{NP2}.}
+\uses{\cidref{PSR.01}, \cidref{PSR.05}, \cidref{PSR.06}, \cidx{POL.05}, \cidx{POL.06}, \cidx{DIF.01}}
+\lean{powPull\_\allowbreak{}mul, powPull\_\allowbreak{}one, powPull\_\allowbreak{}mem\_\allowbreak{}endDeg, powPull\_\allowbreak{}mem\_\allowbreak{}powGr}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{PSR.09}; the action of $\GL(N,\K)$ on $V\ps{\vx}$]\label{thm:powgl}
+Let $A\in\GL(N,\K)$. (i) $A^*$ is a linear automorphism of $V\ps{\vx}$ with inverse $(A^{-1})^*$. (ii) The map
+$A\mapsto A^{*-1}=(A^{-1})^*$ is a morphism of monoids from $\GL(N,\K)$ to the endomorphisms of $V\ps{\vx}$, i.e. a
+(left) action of $\GL(N,\K)$ on $V\ps{\vx}$; $A^{*-1}$ is the inverse of $A^*$. (iii) The action extends the action of
+$\GL(N,\K)$ on $V[\vx]$ (POL.07). (iv) Each $A^{*-1}$ lies in $\End^0$ for the components $V^\gamma\ps{\vx}$.
+\src{\cite[point 1), \bg{,,за $A\in\GL(N,\K)$: $A\mapsto A^{*-1}=(A^{-1})^*$ е действие на $\GL(N,\K)$ върху $V\ps{\vx}$, продължаващо действието върху $V[\vx]$``}]{NP2}.}
+\uses{\cidref{PSR.08}, \cidx{POL.07}}
+\lean{powPullEquiv, powGlAct, powGlAct\_\allowbreak{}apply, powGlAct\_\allowbreak{}ofPoly, powGlAct\_\allowbreak{}mem\_\allowbreak{}endDeg}
+\status{definition (the action); the properties are proved.}
+\end{theorem}
+
+%======================================================================
+\section{The derivations \texorpdfstring{$\partial_{x_j}$}{d/dx\_j} of degree \texorpdfstring{$0$}{0}}
+
+\begin{definition}[\cid{PSR.10}; $\pd_{x_j}$ on $V{[}\vx{]}$]\label{def:polyder}
+For $j\in\{1,\dots,N\}$ the linear map $\pd_{x_j}\equiv\dfrac{\pd}{\pd x_j}\colon V[\vx]\to V[\vx]$ is
+\[\pd_{x_j}(v\,\vx^\alpha):=\alpha_j\,v\,\vx^{\alpha-e_j}\qquad(\text{$0$ if}\ \alpha_j=0),\]
+extended linearly. The coefficient of $\vx^\beta$ in $\pd_{x_j}p$ is $(\beta_j+1)\,p_{\beta+e_j}$, and
+$\pd_{x_j}(v\,x_k)=\delta_{jk}\,v\,\vx^0$. Auxiliary: $\alpha-e_j+e_j=\alpha$ if $\alpha_j\ge1$.
+\src{\cite[point 2), \bg{,,Въведи диференциранията от степен $0$: $\pd_{x_j}\equiv\frac{\pd}{\pd x_j}$ върху $\K[\vx]$, $V[\vx]$, $\A[\vx]$``; ,,$\pd_{x_j}\bigl(\sum_\alpha v_\alpha\vx^\alpha\bigr):=\sum_\alpha\alpha_j\,v_\alpha\,\vx^{\alpha-e_j}$``}]{NP2}.}
+\uses{\cidx{POL.02}, \cidx{POL.03}, \cidx{POL.08}, \cidx{DIF.01}, \cidx{DIF.07}}
+\lean{polyDer, polyDer\_\allowbreak{}single, polyDer\_\allowbreak{}apply, polyDer\_\allowbreak{}single\_\allowbreak{}single, sub\_\allowbreak{}single\_\allowbreak{}add\_\allowbreak{}single}
+\status{definition; the formulas are proved.}
+\end{definition}
+
+\begin{definition}[\cid{PSR.11}; $\pd_{x_j}$ on $V\ps{\vx}$]\label{def:powder}
+The linear map $\pd_{x_j}\colon V\ps{\vx}\to V\ps{\vx}$ is given by the same formula on coefficients:
+\begin{gather*}(\pd_{x_j}P)_\alpha:=(\alpha_j+1)\,P_{\alpha+e_j},\quad\text{i.e.}\\
+\pd_{x_j}\Bigl(\sum_\alpha v_\alpha\vx^\alpha\Bigr)=\sum_\alpha\alpha_j\,v_\alpha\,\vx^{\alpha-e_j}.\end{gather*}
+On polynomials it is $\pd_{x_j}$ of Definition~\ref{def:polyder}.
+\src{\cite[point 2), \bg{,,т.е. коефициентът пред $\vx^\alpha$ е $(\alpha_j+1)\,v_{\alpha+e_j}$; същата формула -- за полиномите и за редовете``}]{NP2}.}
+\uses{\cidref{PSR.10}, \cidref{PSR.02}, \cidref{PSR.03}, \cidref{PSR.05}, \cidref{PSR.06}}
+\lean{powDer, powDer\_\allowbreak{}apply, ofPoly\_\allowbreak{}polyDer}
+\status{definition; the formulas are proved.}
+\end{definition}
+
+\begin{theorem}[\cid{PSR.10}, \cid{PSR.11}; $\pd_{x_j}$ has degree $0$; the $\pd_{x_j}$ commute]\label{thm:derdeg}
+(i) $\pd_{x_j}(V[\vx]^\gamma)\subseteq V[\vx]^\gamma$ and $\pd_{x_j}(V^\gamma\ps{\vx})\subseteq V^\gamma\ps{\vx}$ for every
+family of subspaces $(V^\gamma)$; $\pd_{x_j}$ maps $V\ps{\vx}_{\mathrm{gr}}$ into itself. (ii)
+$\pd_{x_j}\pd_{x_k}=\pd_{x_k}\pd_{x_j}$ on $V[\vx]$ and on $V\ps{\vx}$.
+\src{\cite[point 2), \bg{,,$\pd_{x_j}\in\End^0$ (запазва $V^\gamma[\vx]$, $V^\gamma\ps{\vx}$ и $V\ps{\vx}_{\mathrm{gr}}$)``; ,,$\pd_{x_j}\pd_{x_k}=\pd_{x_k}\pd_{x_j}$``}]{NP2}.}
+\uses{\cidx{POL.02}, \cidx{POL.03}, \cidx{POL.08}, \cidx{DIF.01}, \cidx{DIF.07}, \cidref{PSR.02}, \cidref{PSR.03}, \cidref{PSR.05}, \cidref{PSR.06}}
+\lean{polyDer\_\allowbreak{}mem, powDer\_\allowbreak{}mem, powDer\_\allowbreak{}mem\_\allowbreak{}powGr, polyDer\_\allowbreak{}comm, powDer\_\allowbreak{}comm}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{PSR.10}, \cid{PSR.11}; Leibniz rule; $\pd_{x_j}\in\mathrm{Der}^0$]\label{thm:leibniz}
+Let $f\colon U\times W\to Z$ be bilinear.
+(i) $\pd_{x_j}f(p,q)=f(\pd_{x_j}p,q)+f(p,\pd_{x_j}q)$ for polynomials, and
+$\pd_{x_j}\hat f(P,Q)=\hat f(\pd_{x_j}P,Q)+\hat f(P,\pd_{x_j}Q)$ for power series (Definition~\ref{def:powbilin});
+$\pd_{x_j}P$ up to $\gamma$ depends only on $P$ up to $\gamma+e_j$.
+(ii) For every algebra $(\A,\sq)$, every family of subspaces $(\A^\gamma)$ and every parity: $\pd_{x_j}$ is a graded
+derivation of degree $0$ of $\A[\vx]$ (for the components $\A[\vx]^\gamma$) and of $\A\ps{\vx}$ (for the components
+$\A^\gamma\ps{\vx}$, alternatives (I) and (III)); the sign is $(-1)^{[0]_2[\gamma']_2}=1$.
+(iii) (II) If $\A$ is a $\Gamma$-graded algebra, the restriction of $\pd_{x_j}$ to $\A\ps{\vx}_{\mathrm{gr}}$ is a
+graded derivation of degree $0$ of $\A\ps{\vx}_{\mathrm{gr}}$.
+\src{\cite[point 2), \bg{,,$\pd_{x_j}$ е градуирано диференциране от степен $0$ на $\A[\vx]$ и на $\A\ps{\vx}$: $\pd_{x_j}(a\sq b)=(\pd_{x_j}a)\sq b+a\sq\pd_{x_j}b$``}]{NP2}.}
+\uses{\cidx{POL.02}, \cidx{POL.03}, \cidx{POL.08}, \cidx{DIF.01}, \cidx{DIF.07}, \cidref{PSR.02}, \cidref{PSR.03}, \cidref{PSR.05}, \cidref{PSR.06}}
+\lean{polyDer\_\allowbreak{}polyBilin, powDer\_\allowbreak{}agree, powDer\_\allowbreak{}powBilin, sgn\_\allowbreak{}zero\_\allowbreak{}left, polyDer\_\allowbreak{}mem\_\allowbreak{}derDeg, powDer\_\allowbreak{}mem\_\allowbreak{}derDeg,
+powGrDer, powGrDer\_\allowbreak{}mem\_\allowbreak{}derDeg}
+\status{proved (the restriction is a definition).}
+\end{theorem}
+
+\begin{theorem}[\cid{PSR.10}, \cid{PSR.11}; $\pd_{x_j}$ on $\K{[}\vx{]}$ and $\K\ps{\vx}$]\label{thm:derk}
+Transport $\pd_{x_j}$ of Definition~\ref{def:polyder} (for $V=\K$) to $\K[\vx]$ by the coefficient isomorphism
+(POL.02). Then: (i) $\pd_{x_j}(pq)=(\pd_{x_j}p)q+p\,\pd_{x_j}q$; (ii) $\pd_{x_j}x_k=\delta_{jk}$; (iii)
+$\pd_{x_j}\pd_{x_k}=\pd_{x_k}\pd_{x_j}$; (iv) $\iota(\pd_{x_j}p)=\pd_{x_j}\iota(p)$ for the inclusion $\iota$ of
+Definition~\ref{def:powalgk}; (v) $\pd_{x_j}(PQ)=(\pd_{x_j}P)Q+P\,\pd_{x_j}Q$ in $\K\ps{\vx}$.
+\src{\cite[point 2), \bg{,,при $V=\K$: $\pd_{x_j}x_k=\delta_{jk}$``}]{NP2}.}
+\uses{\cidx{POL.02}, \cidx{POL.03}, \cidx{POL.08}, \cidx{DIF.01}, \cidx{DIF.07}, \cidref{PSR.02}, \cidref{PSR.03}, \cidref{PSR.05}, \cidref{PSR.06}}
+\lean{polyAlgDer, coeffEquiv\_\allowbreak{}polyAlgDer, polyAlgDer\_\allowbreak{}mul, polyAlgDer\_\allowbreak{}X, polyAlgDer\_\allowbreak{}comm, polyToPow\_\allowbreak{}polyAlgDer,
+powDer\_\allowbreak{}powAlgK\_\allowbreak{}mul}
+\status{definition (the transport); the properties are proved.}
+\end{theorem}
+
+%======================================================================
+\section{Linear topologies and completions}
+
+\begin{definition}[\cid{PSR.12}; linear topology]\label{def:lintop}
+A \emph{linear topology} on a vector space $V$ is a nonempty set $\Uu$ of subspaces of $V$ (the basic neighbourhoods of
+$0$) that is directed downwards: for $U_1,U_2\in\Uu$ there is $U\in\Uu$ with $U\subseteq U_1\cap U_2$. A set $S\subseteq V$
+is \emph{open} if for every $v\in S$ there is $U\in\Uu$ with $v+U\subseteq S$. The empty set, $V$, finite intersections
+and arbitrary unions of open sets are open, and every $U\in\Uu$ is open.
+\src{\cite[point 3), \bg{,,Въведи понятието (линейна/формална) топология върху линейно пространство``}; \bg{,,Линейна топология върху линейно пространство $V$: непразно множество $\Uu$ от подпространства (околности на $0$), насочено надолу``}]{NP2}.}
+\uses{\cidx{ALA.02}, \cidx{ALA.03}, \cidx{ALA.08}}
+\lean{LinTop, LinTop.\allowbreak{}nhds, LinTop.\allowbreak{}nonempty, LinTop.\allowbreak{}directed, LinTop.\allowbreak{}mk, LinTop.\allowbreak{}IsOpen, LinTop.\allowbreak{}isOpen\_\allowbreak{}univ,
+LinTop.\allowbreak{}isOpen\_\allowbreak{}empty, LinTop.\allowbreak{}IsOpen.\allowbreak{}inter, LinTop.\allowbreak{}isOpen\_\allowbreak{}sUnion, LinTop.\allowbreak{}isOpen\_\allowbreak{}of\_\allowbreak{}mem}
+\status{definition; the properties are proved.}
+\end{definition}
+
+\begin{definition}[\cid{PSR.12}; separated; complete]\label{def:sepcomp}
+A linear topology $\Uu$ on $V$ is \emph{separated} if $\bigcap\Uu=0$. It is \emph{complete} if every compatible family
+$(c_U)_{U\in\Uu}$ in $V$ (that is, $c_U-c_{U'}\in U'$ whenever $U\subseteq U'$) has a limit: some $v\in V$ with
+$v-c_U\in U$ for every $U\in\Uu$. In a separated space the limit of a family is unique.
+\src{\cite[point 3), \bg{,,Отделимост: $\bigcap\Uu=0$. Пълнота: всяка съгласувана фамилия $(c_U)_{U\in\Uu}$ ($c_U-c_{U'}\in U'$ при $U\subseteq U'$) има граница $v$``}]{NP2}.}
+\uses{\cidx{ALA.02}, \cidx{ALA.03}, \cidx{ALA.08}}
+\lean{LinTop.\allowbreak{}IsSeparated, LinTop.\allowbreak{}IsComplete, LinTop.\allowbreak{}IsSeparated.\allowbreak{}limit\_\allowbreak{}unique}
+\status{definition; the uniqueness is proved.}
+\end{definition}
+
+\begin{definition}[\cid{PSR.12}; continuity; induced topology]\label{def:cont}
+Let $(V,\Uu)$, $(W,\mathscr W)$, $(Z,\mathscr Z)$ be vector spaces with linear topologies. A linear map $f\colon V\to W$ is
+\emph{continuous} if for every $U'\in\mathscr W$ there is $U\in\Uu$ with $f(U)\subseteq U'$; then preimages of open sets
+are open. A bilinear map $B\colon V\times W\to Z$ is \emph{continuous} if for all $v\in V$, $w\in W$ and $U''\in\mathscr Z$
+there are $U\in\Uu$, $U'\in\mathscr W$ with $B(v+U,w+U')\subseteq B(v,w)+U''$. For a linear map $\iota\colon V\to W$ the
+\emph{induced} linear topology on $V$ is $\{\iota^{-1}(U')\mid U'\in\mathscr W\}$.
+\src{\cite[point 3), \bg{,,Непрекъснатост: линейно $f\colon(V,\Uu)\to(W,\mathscr W)$ -- $\forall U'\in\mathscr W\ \exists U\in\Uu$: $f(U)\subseteq U'$; билинейно $B$ -- \ldots\ Индуцирана топология по линейно $\iota\colon V\to W$: $\{\iota^{-1}(U')\}$``}]{NP2}.}
+\uses{\cidx{ALA.02}, \cidx{ALA.03}, \cidx{ALA.08}}
+\lean{IsContLin, IsContLin.\allowbreak{}isOpen\_\allowbreak{}preimage, IsContBilin, LinTop.\allowbreak{}induced}
+\status{definition; the property is proved.}
+\end{definition}
+
+\begin{definition}[\cid{PSR.13}; completion]\label{def:completion}
+A \emph{completion} of $(V,\Uu)$ is a triple $(W,\mathscr W,\iota)$ of a vector space $W$ with a linear topology
+$\mathscr W$ and a linear map $\iota\colon V\to W$ such that: $\mathscr W$ is separated and complete; $\iota$ is
+continuous; $\Uu$ is induced by $\iota$ in the sense that every $U\in\Uu$ contains $\iota^{-1}(U')$ for some
+$U'\in\mathscr W$; and $\iota(V)$ is dense: for every $w\in W$ and $U'\in\mathscr W$ there is $v\in V$ with
+$w-\iota v\in U'$.
+\src{\cite[point 3), \bg{,,Попълнение на $(V,\Uu)$: $(W,\mathscr W,\iota)$ с $W$ отделимо и пълно, $\iota$ непрекъснато, $\Uu$ индуцирана от $\iota$ \ldots\ и $\iota(V)$ гъсто``}]{NP2}.}
+\uses{\cidref{PSR.12}}
+\lean{IsCompletion, IsCompletion.\allowbreak{}mk, IsCompletion.\allowbreak{}separated, IsCompletion.\allowbreak{}complete, IsCompletion.\allowbreak{}cont,
+IsCompletion.\allowbreak{}induces, IsCompletion.\allowbreak{}dense}
+\status{definition.}
+\end{definition}
+
+\begin{theorem}[\cid{PSR.13}; uniqueness of continuous extensions]\label{thm:extunique}
+Let $\iota\colon V\to W$ be linear with dense image $\iota(V)$ in $(W,\mathscr W)$, and let $(Z,\mathscr Z)$ be separated.
+(i) Two continuous linear maps $f,g\colon W\to Z$ with $f\circ\iota=g\circ\iota$ are equal. (ii) Likewise, if
+$\iota'\colon V'\to W'$ is linear with dense image, two continuous bilinear maps $B,B'\colon W\times W'\to Z$ with
+$B(\iota v,\iota'v')=B'(\iota v,\iota'v')$ for all $v,v'$ are equal.
+\src{\cite[point 3), \bg{,,Непрекъснатите (би)линейни продължения от $\iota(V)$ са единствени``}]{NP2}.}
+\uses{\cidref{PSR.12}}
+\lean{ext\_\allowbreak{}of\_\allowbreak{}dense, bilin\_\allowbreak{}ext\_\allowbreak{}of\_\allowbreak{}dense}
+\status{proved.}
+\end{theorem}
+
+%======================================================================
+\section{The formal topology; \texorpdfstring{$V\ps{\vx}$}{V[[x]]} as a completion}
+
+\begin{definition}[\cid{PSR.14}; formal topology]\label{def:formaltop}
+For $n\in\N$ let $O_n:=\{P\in V\ps{\vx}\mid P_\alpha=0\ \text{for}\ |\alpha|<n\}$, the series of order $\ge n$; $O_n$ is
+a subspace and $O_m\subseteq O_n$ for $n\le m$. The \emph{formal topology} on $V\ps{\vx}$ is the linear topology
+$\Uu=\{O_n\mid n\in\N\}$. On $V[\vx]$ and on $\K[\vx]$ (and on $\A[\vx]$, the case $V=\A$) the formal topology is the
+topology induced by the inclusions into $V\ps{\vx}$ and $\K\ps{\vx}$.
+\src{\cite[point 3), \bg{,,Формална топология върху $V\ps{\vx}$: $\Uu=\{O_n\mid n\in\N\}$, $O_n:=\{P\mid v_\alpha=0$ при $|\alpha|<n\}$ (редовете от ред $\ge n$); върху $V[\vx]$, $\K[\vx]$, $\A[\vx]$ -- индуцираната``}]{NP2}.}
+\uses{\cidref{PSR.01}, \cidref{PSR.12}}
+\lean{ordGe, mem\_\allowbreak{}ordGe, ordGe\_\allowbreak{}anti, formalTop, polyTop, polyAlgTop}
+\status{definition; the properties are proved.}
+\end{definition}
+
+\begin{theorem}[\cid{PSR.14}; $V\ps{\vx}$ is separated and complete]\label{thm:sepcomp}
+The formal topology on $V\ps{\vx}$ is separated and complete; the limit of a compatible family $(c_U)$ is the series with
+the coefficients $(c_{O_{|\alpha|+1}})_\alpha$.
+\src{\cite[point 3), \bg{,,Теорема. $V\ps{\vx}$ е отделимо и пълно``}]{NP2}.}
+\uses{\cidref{PSR.01}, \cidref{PSR.12}}
+\lean{formalTop\_\allowbreak{}isSeparated, formalTop\_\allowbreak{}isComplete}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{PSR.15}; the completions]\label{thm:completion}
+(i) $P-\mathrm{trunc}_{(n,\dots,n)}P\in O_n$ for every series $P$ and every $n$.
+(ii) $V\ps{\vx}$ with the formal topology and the inclusion is a completion of $V[\vx]$ with the formal topology; in
+particular $\A\ps{\vx}$ is a completion of $\A[\vx]$.
+(iii) $\K\ps{\vx}$ with the formal topology and the inclusion $\iota$ is a completion of $\K[\vx]$.
+\src{\cite[point 3), \bg{,,$V\ps{\vx}$, $\K\ps{\vx}$, $\A\ps{\vx}$ са попълнения на $V[\vx]$, $\K[\vx]$, $\A[\vx]$``}]{NP2}.}
+\uses{\cidref{PSR.13}, \cidref{PSR.14}, \cidref{PSR.03}}
+\lean{sub\_\allowbreak{}trunc\_\allowbreak{}mem\_\allowbreak{}ordGe, ofPoly\_\allowbreak{}isCompletion, polyToPow\_\allowbreak{}isCompletion}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{PSR.16}; the products are continuous]\label{thm:contprod}
+Let $f\colon U\times W\to Z$ be bilinear. (i) If $\alpha+\beta=\gamma$, then $|\alpha|\le|\gamma|$. If
+$P\in O_n\subseteq U\ps{\vx}$, then $\hat f(P,Q)\in O_n$ for every $Q\in W\ps{\vx}$; if $Q\in O_n\subseteq W\ps{\vx}$, then
+$\hat f(P,Q)\in O_n$ for every $P\in U\ps{\vx}$. (ii) $\hat f$ is continuous for the formal topologies;
+in particular the multiplications of $\A\ps{\vx}$ and $\K\ps{\vx}$ and the action of $\A\ps{\vx}$ on $V\ps{\vx}$ are
+continuous. (iii) The product of polynomials induced by $f$ is continuous for the formal topologies of the polynomial
+spaces.
+\src{\cite[point 3), \bg{,,като произведенията и диференциранията са непрекъснати``}; \bg{,,произведенията в $\A\ps{\vx}$ (в частност в $\K\ps{\vx}$) и действието на $\A\ps{\vx}$ върху $V\ps{\vx}$ са непрекъснати``}]{NP2}.}
+\uses{\cidref{PSR.02}, \cidref{PSR.04}, \cidref{PSR.08}, \cidref{PSR.11}, \cidref{PSR.13}, \cidref{PSR.15}}
+\lean{degree\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}add\_\allowbreak{}eq, powBilin\_\allowbreak{}mem\_\allowbreak{}ordGe\_\allowbreak{}left, powBilin\_\allowbreak{}mem\_\allowbreak{}ordGe\_\allowbreak{}right, powBilin\_\allowbreak{}isContBilin,
+polyBilin\_\allowbreak{}isContBilin}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{PSR.16}; $\pd_{x_j}$ and $A^*$ are continuous]\label{thm:contder}
+(i) $\pd_{x_j}(O_{n+1})\subseteq O_n$; hence $\pd_{x_j}$ is continuous on $V\ps{\vx}$, and on $V[\vx]$ for the formal
+topology. (ii) $A^*(O_n)\subseteq O_n$ for every $A\in\Mat_N(\K)$; hence $A^*$ is continuous on $V\ps{\vx}$, and on
+$V[\vx]$ for the formal topology.
+\src{\cite[point 3), \bg{,,$\pd_{x_j}$ ($\pd_{x_j}O_{n+1}\subseteq O_n$) и $A^*$ ($A^*O_n\subseteq O_n$) са непрекъснати; същото за полиномите``}]{NP2}.}
+\uses{\cidref{PSR.02}, \cidref{PSR.04}, \cidref{PSR.08}, \cidref{PSR.11}, \cidref{PSR.13}, \cidref{PSR.15}}
+\lean{powDer\_\allowbreak{}mem\_\allowbreak{}ordGe, powDer\_\allowbreak{}isContLin, polyDer\_\allowbreak{}isContLin, powPull\_\allowbreak{}mem\_\allowbreak{}ordGe, powPull\_\allowbreak{}isContLin,
+pull\_\allowbreak{}isContLin}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{PSR.16}; the unique continuous extensions]\label{thm:extpoly}
+(i) The product $\hat f$ of series is the only continuous bilinear map $U\ps{\vx}\times W\ps{\vx}\to Z\ps{\vx}$ that
+agrees with the product of polynomials induced by $f$ on pairs of polynomials. (ii) $\pd_{x_j}$ on $V\ps{\vx}$ is the
+only continuous linear map that extends $\pd_{x_j}$ on $V[\vx]$. (iii) $A^*$ on $V\ps{\vx}$ is the only continuous linear
+map that extends $A^*$ on $V[\vx]$.
+\src{\cite[point 3), \bg{,,те са единствените непрекъснати продължения от полиномите``}]{NP2}.}
+\uses{\cidref{PSR.02}, \cidref{PSR.04}, \cidref{PSR.08}, \cidref{PSR.11}, \cidref{PSR.13}, \cidref{PSR.15}}
+\lean{powBilin\_\allowbreak{}unique, powDer\_\allowbreak{}unique, powPull\_\allowbreak{}unique}
+\status{proved.}
+\end{theorem}
+
+%======================================================================
+\section{Checkable examples: order, derivatives, the geometric series}
+
+\begin{proposition}[monomials and order]\label{prop:exorder}
+Let $\vx^\alpha\in\K\ps{\vx}$ be the monomial as a series (coefficients $\delta_{\alpha\beta}$). Then
+$\vx^\alpha\in O_{|\alpha|}$ and $\vx^\alpha\notin O_{|\alpha|+1}$.
+\src{not in \cite{NP2}; an example for Definition~\ref{def:formaltop}.}
+\lean{powMono, powMono\_\allowbreak{}apply, powMono\_\allowbreak{}mem\_\allowbreak{}ordGe, powMono\_\allowbreak{}not\_\allowbreak{}mem\_\allowbreak{}ordGe}
+\status{proved.}
+\end{proposition}
+
+\begin{proposition}[derivatives of monomials]\label{prop:exder}
+(i) $x_j^k=\vx^{k e_j}$ in $\K[\vx]$. (ii) $\pd_{x_j}(x_j^{k+1})=(k+1)\,x_j^k$ in $\K\ps{\vx}$. (iii) For $N=1$:
+$\pd_x(x^2)=2x$.
+\src{not in \cite{NP2}; examples for Definition~\ref{def:powder}.}
+\lean{mono\_\allowbreak{}single\_\allowbreak{}pow, powDer\_\allowbreak{}powMono\_\allowbreak{}single; an unnamed \texttt{example} in the file Q07\_\allowbreak{}Examples (iii)}
+\status{proved.}
+\end{proposition}
+
+\begin{proposition}[the geometric series]\label{prop:exgeom}
+Let $G_j:=\sum_{n\ge0}x_j^n\in\K\ps{\vx}$. (i) The coefficient of $\vx^\alpha$ in $x_j^n$ is $\delta_{\alpha,ne_j}$.
+(ii) $G_j$ agrees up to $\gamma$ with the polynomial $\sum_{n\le\gamma_j}x_j^n$. (iii) $(1-x_j)\,G_j=1$ in $\K\ps{\vx}$.
+\src{not in \cite{NP2}; an example for Definition~\ref{def:powalgk} and Definition~\ref{def:trunc}.}
+\lean{geom, polyToPow\_\allowbreak{}X\_\allowbreak{}pow\_\allowbreak{}apply, geom\_\allowbreak{}agree, one\_\allowbreak{}sub\_\allowbreak{}X\_\allowbreak{}mul\_\allowbreak{}geom}
+\status{proved.}
+\end{proposition}
+
+\begin{proposition}[pullbacks of monomials]\label{prop:expull}
+For $A\in\Mat_N(\K)$, $v\in V$ and $\alpha,\beta\in\N^N$: the coefficient of $\vx^\beta$ in $A^*(v\,\vx^\alpha)\in
+V\ps{\vx}$ is $c_{\alpha\beta}v$, where $(A\vx)^\alpha=\sum_\beta c_{\alpha\beta}\vx^\beta$.
+\src{not in \cite{NP2}; an example for Definition~\ref{def:powpull}.}
+\lean{powPull\_\allowbreak{}mono}
+\status{proved.}
+\end{proposition}
+
+The register of duplicate notions is the Lean file \texttt{Duplicates}:
+\lean{Duplicates.\allowbreak{}registry, Duplicates.\allowbreak{}countBy}
+
+%======================================================================
+\appendix
+\section{Foundations dossier: notions taken from Mathlib}
+
+By decision of the author, standard linear algebra and everything below it are taken from Mathlib
+\cite{Mathlib} (v4.37.0, pinned). The notions below are used in this formalization. The textbook references are the
+ones checked for the blueprint of \cite{NP1} against the published tables of contents of \cite{Lang} and
+\cite{BourbakiE}; \cite{Lang} is cited by chapter and section, \cite{BourbakiE} by chapter, section and subsection.
+
+{\raggedright\begin{description}[leftmargin=0pt,itemsep=4pt,font=\normalfont\bfseries]
+\item[Field; vector space; linear and bilinear maps.] \emph{Mathlib:} \texttt{Field}, \texttt{Module},
+\texttt{LinearMap}, \texttt{LinearMap.mk$_2$}, \texttt{LinearMap.restrict}, \texttt{LinearEquiv}, \texttt{Module.End}.\newline
+\emph{Meaning:} as in \cite{NN} \S\S1--2; a bilinear map is a linear map into a space of linear maps; the restriction of
+an endomorphism to an invariant subspace; a linear isomorphism is a bijective linear map with its inverse.\newline
+\emph{Textbook:} [L] III.1--2, XVI.1.\newline
+\emph{In this project:} $\K$, $V$, the products of series (Definition~\ref{def:powbilin}), $\pd_{x_j}$ on
+$\A\ps{\vx}_{\mathrm{gr}}$ (Theorem~\ref{thm:leibniz}).
+
+\item[Function spaces; sums of subspaces.] \emph{Mathlib:} the function type $\N^N\to V$ with
+the pointwise operations, \texttt{Submodule.\allowbreak{}pi}, \texttt{Submodule.\allowbreak{}comap}, \texttt{iSup} of subspaces (their sum),
+\texttt{iSupIndep}, \texttt{DirectSum.IsInternal}.\newline
+\emph{Meaning:} $V^S$ is the direct product of copies of $V$ (\cite{NN}, ALA.04); \texttt{Submodule.pi} is the subspace of
+functions with values in given subspaces; the sum of a family of subspaces is the subspace they generate; a family is
+independent if each member meets the sum of the others in $0$; internal means that the sum map from the direct sum is
+bijective (= the grading 1) of \cite{NMN}).\newline
+\emph{Textbook:} [L] III.3; [B] II.1.6, II.1.8.\newline
+\emph{In this project:} $V\ps{\vx}$ (Definition~\ref{def:powv}); the components $V^\gamma\ps{\vx}$ and the three
+alternatives (\S3).
+
+\item[Finite families; multi-indices.] \emph{Mathlib:} \texttt{Finsupp} ($X\to_0Y$), \texttt{Finsupp.single},
+\texttt{Finsupp.degree}, \texttt{Finset.HasAntidiagonal.antidiagonal}, \texttt{Finset.Iic}.\newline
+\emph{Meaning:} $\N^N\to_0V$ are the finite families (\cite{NP1}); $|\alpha|$ is the sum of the entries of a multi-index;
+the antidiagonal of $\gamma$ is the finite set of pairs $(\alpha,\beta)$ with $\alpha+\beta=\gamma$; $\{\alpha\le\gamma\}$
+is a finite set.\newline
+\emph{Textbook:} [L] III.3--4; [B] II.1.6, II.1.8, II.1.11.\newline
+\emph{In this project:} the coefficients of products (Definition~\ref{def:powbilin}), truncations
+(Definition~\ref{def:trunc}), the order of a series (Definition~\ref{def:formaltop}).
+
+\item[Polynomial algebra of Mathlib (tool).] \emph{Mathlib:} \texttt{MvPolynomial}, \texttt{MvPolynomial.coeff},
+\texttt{MvPolynomial.IsHomogeneous}.\newline
+\emph{Meaning:} the algebra of the monoid $\N^N$ with coefficients in $\K$; a polynomial is homogeneous of degree $n$ if
+all its monomials with nonzero coefficient have total degree $n$; products and powers of homogeneous polynomials are
+homogeneous.\newline
+\emph{Textbook:} [L] II.3; [B] III.2.9.\newline
+\emph{In this project:} only inside the proof of Proposition~\ref{prop:pullhom} (Appendix~B, kind C-tool), through the
+isomorphism of \cite{NP1} between $\K[\vx]$ and \texttt{MvPolynomial}.
+
+\item[Matrices; the general linear group.] \emph{Mathlib:} \texttt{Matrix}, \texttt{Matrix.GeneralLinearGroup}
+(\texttt{GL}), \texttt{MonoidHom}.\newline
+\emph{Meaning:} $N\times N$ matrices over $\K$ with the matrix product; $\GL(N,\K)$ is the group of invertible matrices;
+a morphism of monoids preserves products and the unit.\newline
+\emph{Textbook:} [L] XIII.1, XIII.3; [B] II.10.1--10.4, II.10.7.\newline
+\emph{In this project:} $A^*$ and the action of $\GL(N,\K)$ on $V\ps{\vx}$ (Theorems~\ref{thm:powpull}, \ref{thm:powgl}).
+
+\item[Finite and infinite sets.] \emph{Mathlib:} \texttt{Set.Finite}, \texttt{Set.Infinite},
+\texttt{Set.Infinite.natEmbedding}, \texttt{Set.Finite.toFinset}.\newline
+\emph{Meaning:} as in elementary set theory; an infinite set contains an injective sequence.\newline
+\emph{In this project:} the alternatives (I) and (III) (Theorems~\ref{thm:powdeg}, \ref{thm:powfin}).
+\end{description}\par}
+
+\noindent\textbf{Not taken from Mathlib} (defined exactly as in the manuscript): the power series $V\ps{\vx}$, their
+truncations and agreement, the products of series and the algebras $\A\ps{\vx}$, $\K\ps{\vx}$, the module $V\ps{\vx}$, the
+three gradings (I), (II), (III), the pullback $A^*$ on series and the action of $\GL(N,\K)$, the derivations $\pd_{x_j}$,
+linear topologies, separation, completeness, continuity, induced topologies, completions and the formal topology. The
+algebras, gradings, parities, graded Lie algebras, graded derivations, modules and polynomial spaces are the author's
+notions of \cite{NMN}, \cite{NMM} and \cite{NP1}.
+
+%======================================================================
+\section{Register of duplicate notions (manuscript \texorpdfstring{$\leftrightarrow$}{<->} Mathlib)}
+
+The register is generated from the Lean file \texttt{PowerSeries/\allowbreak{}Duplicates.lean}; every name is checked by Lean. Kinds: \textbf{T} taken from Mathlib,
+\textbf{D} own name for a Mathlib object, \textbf{C} compared on the author's instruction, \textbf{C-tool} compared only as
+a tool, \textbf{N} not compared. By the author's rule, an own definition is compared with Mathlib only on instruction; for
+this manuscript there was no such instruction.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.12\linewidth}
+>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}
+>{\raggedright\arraybackslash}p{0.07\linewidth}@{}}
+\toprule
+Place & Notion: own Lean names & Mathlib & Kind\\\midrule\endhead
+point 1) & $V\ps{\vx}$, the power series with coefficients in $V$: \texttt{PowV}, \texttt{ofPoly} & \texttt{MvPowerSeries} (scalar coefficients in a commutative ring) & N\\
+point 1) & $\A\ps{\vx}$, the product extending that of $\A[\vx]$: \texttt{powBilin}, \texttt{powAlgX} & \texttt{MvPowerSeries.\allowbreak{}instAlgebra} & N\\
+point 1) & $\K\ps{\vx}$ and the inclusion of $\K[\vx]$: \texttt{powAlgK}, \texttt{polyToPow} & \texttt{MvPowerSeries}, \texttt{MvPowerSeries.\allowbreak{}coeff} & N\\
+point 1), (I) & $V\ps{\vx}^\gamma:=V^\gamma\ps{\vx}$ for all series: \texttt{powDeg} & \texttt{MvPowerSeries.\allowbreak{}homogeneousComponent} & N\\
+point 1), (II) & $V\ps{\vx}_{\mathrm{gr}}=\bigoplus_\gamma V^\gamma\ps{\vx}$: \texttt{powGr}, \texttt{powGrDeg}, \texttt{powGrAlgX}, \texttt{powGrModule} & \texttt{DirectSum.\allowbreak{}IsInternal} & N\\
+point 1), (III) & finitely many nonzero $V^\gamma$: \texttt{powDeg} & \texttt{DirectSum.\allowbreak{}IsInternal} & N\\
+point 1) & $V\ps{\vx}$ as an $\A\ps{\vx}$-module: \texttt{powModule} & \texttt{MvPowerSeries} & N\\
+point 1) & the pullback $A^*$ on series; the action of $\GL(N,\K)$: \texttt{powPull}, \texttt{powPullEquiv}, \texttt{powGlAct} & \texttt{MvPowerSeries.\allowbreak{}subst}, \texttt{Matrix.\allowbreak{}GeneralLinearGroup} & C-tool\\
+point 2) & $\pd_{x_j}$ on $\K[\vx]$, $V[\vx]$, $\A[\vx]$ and on the series: \texttt{polyDer}, \texttt{powDer}, \texttt{powGrDer}, \texttt{polyAlgDer} & \texttt{PowerSeries.\allowbreak{}derivative} (one variable), \texttt{MvPolynomial.\allowbreak{}pderiv}, \texttt{Derivation} & N\\
+point 3) & linear topology: \texttt{LinTop} & \texttt{IsLinearTopology}, \texttt{ModuleFilterBasis} & N\\
+point 3) & separation, completeness, continuity, completion: \texttt{LinTop.\allowbreak{}IsSeparated}, \texttt{LinTop.\allowbreak{}IsComplete}, \texttt{IsContLin}, \texttt{IsContBilin}, \texttt{IsCompletion} & \texttt{UniformSpace.\allowbreak{}Completion}, \texttt{AbstractCompletion}, \texttt{IsDenseInducing} & N\\
+point 3) & the formal topology; the completions of $\K[\vx]$, $V[\vx]$, $\A[\vx]$: \texttt{ordGe}, \texttt{formalTop}, \texttt{polyTop}, \texttt{polyAlgTop} & \texttt{MvPowerSeries.\allowbreak{}WithPi\allowbreak{}Topology}, \texttt{MvPowerSeries.\allowbreak{}order} & N\\
+point 3) & continuity of the products, of $\pd_{x_j}$ and of $A^*$: \texttt{powBilin}, \texttt{powDer}, \texttt{powPull} & --- & N\\
+\bottomrule
+\end{longtable}}
+
+%======================================================================
+\section{Independent back-translation: result}
+
+An independent agent received only the outputs of \texttt{\#check} (with binder types) for all
+declarations of the namespace and the bodies of the definitions without comments (with the bodies of the definitions of
+\cite{NMN}, \cite{NMM} and \cite{NP1} on which they rest); it did not see the manuscript \cite{NP2}, this document or the
+\texttt{.lean} files. It wrote a translation into mathematical English with 37 ``NOTE'' lines. All 196 names it received are covered, and it
+found no statement that looks false. The comparison with this blueprint, point by point:
+
+\begin{enumerate}[leftmargin=1.4em,label=(\arabic*)]
+\item \emph{Agreement.} The translation describes exactly the definitions and statements of \S\S1--7 above: $V\ps{\vx}$
+as all functions $\N^N\to V$ with the inclusion of the polynomials, truncation and agreement up to a multi-index, the
+products of series by the convolution formula and their agreement with the products of polynomials, the transfer of each
+type to $\A\ps{\vx}$, $\K\ps{\vx}$ with the multiplicative inclusion of $\K[\vx]$, the module $V\ps{\vx}$, the three
+alternatives (the components $V^\gamma\ps{\vx}$ with the direct sum and the counterexample, the graded series as the sum of
+the components, the finite gradings), the pullback by truncation and its contravariance, the action $A\mapsto(A^{-1})^*$,
+the derivations $\pd_{x_j}$ with the coefficient formula $(\alpha_j+1)P_{\alpha+e_j}$ and the Leibniz rule, linear
+topologies, separation, completeness, continuity, completions and the uniqueness of continuous extensions, the formal
+topology by total degree, the completions and the continuity of the products, of $\pd_{x_j}$ and of $A^*$.
+\item \emph{Hypotheses (fixed).} The hypothesis that equality in $\Gamma$ is decidable was not used in the statements of
+Theorem~\ref{thm:powsame}\,(v) and of Theorem~\ref{thm:leibniz}\,(ii), and the hypothesis that $\Gamma$ is an abelian group
+was not used in Theorem~\ref{thm:derdeg}\,(i) for $V\ps{\vx}_{\mathrm{gr}}$; they were removed, and a supplementary
+\texttt{\#check} confirmed that the statements are otherwise unchanged. In Theorem~\ref{thm:powdeg},
+Definition~\ref{def:powgr}, Theorem~\ref{thm:powfin} and Theorem~\ref{thm:powpull}\,(iii) the hypothesis that $\Gamma$ is
+an abelian group is needed by the proofs, not by the statements; it stays, since every grading of the project is indexed
+by an abelian group.
+\item \emph{Stronger hypotheses than needed.} Several statements assume a graded algebra, a unit or a graded module where
+only the multiplication rule $\A^\gamma\sq\A^\delta\subseteq\A^{\gamma+\delta}$ or the corresponding rule for the action is
+used (Theorems~\ref{thm:powsame}\,(iii)--(vi), \ref{thm:powgralg}, \ref{thm:powgrmod}). They follow the manuscript, which
+states them for algebras and modules of the given type, and are left as they are.
+\item \emph{Points that are as intended.} The variables have degree $0$ and parity $0$, so every type transfers with the
+same parity (as in \cite{NP1}); the derivations $\pd_{x_j}$ have degree $0$, so the sign of the graded Leibniz rule is
+$+1$ and the full Leibniz rule holds for all series (Theorem~\ref{thm:leibniz}\,(i)), while membership in $\mathrm{Der}^0$
+for the components $\A^\gamma\ps{\vx}$ is stated, as in \cite{NMM}, for homogeneous left factors, which in alternative (I)
+need not generate $\A\ps{\vx}$; the graded series of alternative (II) form a subspace, and the algebra and module of (II)
+live on it; the pullback is contravariant, $(AB)^*=B^*A^*$, so the action of $\GL(N,\K)$ uses $A^{-1}$; truncation uses the
+componentwise order of multi-indices, the topology the total degree, and the two meet in Theorem~\ref{thm:completion}\,(i);
+the coefficient spaces carry no topology, and for $N=0$ the formal topology is discrete; a completion is not required to be
+injective (the definition of the manuscript); graded anticommutative algebras (POL.09) and graded Lie algebras behave in
+characteristic $2$ as in \cite{NMN} and \cite{NMM}; modules are modules over associative unital algebras (\cite{NMN},
+point 4)).
+\item \emph{Names.} The agent observes that \texttt{LinTop.IsOpen}, \texttt{LinTop.IsComplete} and
+\texttt{LinTop.IsSeparated} share their last names with different Mathlib notions; they live in the namespace of the own
+structure \texttt{LinTop} and are not identified with Mathlib notions (Appendix~B). Several purely polynomial
+lemmas ($\pd_{x_j}$ on $\K[\vx]$ and $V[\vx]$, the homogeneity of $A^*$) are in the namespace of this manuscript because
+the manuscript introduces them.
+\end{enumerate}
+No serious discrepancy between the manuscript and the Lean code was found.
+
+%======================================================================
+\section{Register of concepts}\label{app:register}
+
+Every concept of \cite{NP2} has an identifier PSR.$n$ from the project's register of concepts. It stands in parentheses after the number of each item that defines or states the concept (for example Definition~3.3 (PSR.06)), and the Uses line of an item lists the concepts on which it depends; identifiers ALA.$n$, ALG.$n$, DIF.$n$ and POL.$n$ refer to the blueprints of \cite{NN}, \cite{NMN}, \cite{NMM} and \cite{NP1}. The table lists the concepts in the order in which \cite{NP2} introduces them. \emph{Items}: the items of this blueprint that carry the identifier; \emph{Mathlib}: the corresponding Mathlib notions recorded in the register (tool: used only inside proofs; foundation: standard linear algebra taken from Mathlib; D, as in Appendix~B: own name for a Mathlib object). The relation of each notion to Mathlib is described in Appendices~A and~B; by the author's rule an own definition is not identified with a Mathlib notion without the author's instruction.
+
+{\footnotesize\setlength{\tabcolsep}{2.5pt}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.125\linewidth}>{\raggedright\arraybackslash}p{0.075\linewidth}>{\raggedright\arraybackslash}p{0.125\linewidth}>{\raggedright\arraybackslash}p{0.205\linewidth}@{}}
+\toprule
+ID & Concept & Source & Items & Uses & Mathlib\\\midrule\endhead
+\conceptgroup{1}{Formal power series with coefficients in a vector space}
+\conceptrow{PSR.01}{$V\ps{\vx}$: formal power series $\sum_\alpha v_\alpha\vx^\alpha$ with coefficients in $V$ (all families); $V[\vx]\subseteq V\ps{\vx}$; truncation and agreement}{\cite[point 1)]{NP2}}{\citem{1.1}, \citem{1.2}}{\cidx{ALA.04}, \cidx{POL.03}}{\texttt{Mv\allowbreak{}Power\allowbreak{}Series} (not compared)}
+\conceptrow{PSR.02}{products of series induced by bilinear maps; the algebra $\A\ps{\vx}$ extending $\A[\vx]$, of the same type as $\A$}{\cite[point 1)]{NP2}}{\citem{1.3}, \citem{2.1}, \citem{2.2}}{\cidref{PSR.01}, \cidx{POL.08}, \cidx{POL.09}, \cidx{ALG.04}, \cidx{DIF.05}}{\texttt{Mv\allowbreak{}Power\allowbreak{}Series.\allowbreak{}inst\allowbreak{}Algebra} (not compared)}
+\conceptgroup{2}{The algebras \texorpdfstring{$\A\ps{\vx}$}{A[[x]]} and \texorpdfstring{$\K\ps{\vx}$}{K[[x]]}; the module \texorpdfstring{$V\ps{\vx}$}{V[[x]]}}
+\conceptrow{PSR.03}{$\K\ps{\vx}$; the inclusion $\K[\vx]\to\K\ps{\vx}$ is a morphism of unital algebras}{\cite[point 1)]{NP2}}{\citem{2.3}}{\cidref{PSR.02}, \cidx{POL.01}, \cidx{POL.02}}{\texttt{Mv\allowbreak{}Power\allowbreak{}Series} (not compared)}
+\conceptrow{PSR.04}{$V\ps{\vx}$ as an $\A\ps{\vx}$-module}{\cite[point 1)]{NP2}}{\citem{2.4}}{\cidref{PSR.02}, \cidx{POL.10}, \cidx{ALG.14}}{---}
+\conceptgroup{3}{Gradings of \texorpdfstring{$V\ps{\vx}$}{V[[x]]}: the alternatives (I), (II), (III)}
+\conceptrow{PSR.05}{alternative (I): $V\ps{\vx}^\gamma:=V^\gamma\ps{\vx}$ for all series; the sum is direct but may be smaller than $V\ps{\vx}$}{\cite[point 1)]{NP2}}{\citem{3.1}, \citem{3.2}}{\cidref{PSR.01}, \cidx{POL.04}, \cidx{ALG.11}, \cidx{ALA.22}}{\texttt{Mv\allowbreak{}Power\allowbreak{}Series.\allowbreak{}homogeneous\allowbreak{}Component} (not compared)}
+\conceptrow{PSR.06}{alternative (II): graded series $V\ps{\vx}_{\mathrm{gr}}=\bigoplus_\gamma V^\gamma\ps{\vx}$; $\A\ps{\vx}_{\mathrm{gr}}$ of the type of $\A$; graded module}{\cite[point 1)]{NP2}}{\citem{3.3}, \citem{3.4}, \citem{3.5}}{\cidref{PSR.02}, \cidref{PSR.04}, \cidref{PSR.05}, \cidx{ALG.12}, \cidx{ALG.13}, \cidx{ALG.14}, \cidx{DIF.05}}{\texttt{Direct\allowbreak{}Sum.\allowbreak{}Is\allowbreak{}Internal} (foundation)}
+\conceptrow{PSR.07}{alternative (III): finitely many $V^\gamma\ne0$ $\Rightarrow$ $V\ps{\vx}=\bigoplus_\gamma V^\gamma\ps{\vx}$; graded algebra and module}{\cite[point 1)]{NP2}}{\citem{3.6}}{\cidref{PSR.05}, \cidref{PSR.06}}{\texttt{Direct\allowbreak{}Sum.\allowbreak{}Is\allowbreak{}Internal} (foundation)}
+\conceptgroup{4}{The pullback \texorpdfstring{$A^*$}{A*} on \texorpdfstring{$V\ps{\vx}$}{V[[x]]} and the action of \texorpdfstring{$\GL(N,\K)$}{GL(N,K)}}
+\conceptrow{PSR.08}{pullback $A^*P=P(A\vx)$ on $V\ps{\vx}$; $A^*\in\End^0$, $(AB)^*=B^*A^*$, $1^*=\mathrm{id}$}{\cite[point 1)]{NP2}}{\citem{4.1}, \citem{4.2}, \citem{4.3}}{\cidref{PSR.01}, \cidref{PSR.05}, \cidref{PSR.06}, \cidx{POL.05}, \cidx{POL.06}, \cidx{DIF.01}}{\texttt{Mv\allowbreak{}Power\allowbreak{}Series.\allowbreak{}subst} (not compared); \texttt{Mv\allowbreak{}Polynomial.\allowbreak{}Is\allowbreak{}Homogeneous} (tool)}
+\conceptrow{PSR.09}{the action $A\mapsto A^{*-1}=(A^{-1})^*$ of $\GL(N,\K)$ on $V\ps{\vx}$}{\cite[point 1)]{NP2}}{\citem{4.4}}{\cidref{PSR.08}, \cidx{POL.07}}{\texttt{Matrix.\allowbreak{}General\allowbreak{}Linear\allowbreak{}Group} (foundation)}
+\conceptgroup{5}{The derivations \texorpdfstring{$\partial_{x_j}$}{d/dx\_j} of degree \texorpdfstring{$0$}{0}}
+\conceptrow{PSR.10}{$\pd_{x_j}$ on $\K[\vx]$, $V[\vx]$, $\A[\vx]$: derivations of degree $0$}{\cite[point 2)]{NP2}}{\citem{5.1}, \citem{5.3}, \citem{5.4}, \citem{5.5}}{\cidx{POL.02}, \cidx{POL.03}, \cidx{POL.08}, \cidx{DIF.01}, \cidx{DIF.07}}{\texttt{Mv\allowbreak{}Polynomial.\allowbreak{}pderiv} (not compared)}
+\conceptrow{PSR.11}{$\pd_{x_j}$ on $\K\ps{\vx}$, $V\ps{\vx}$, $\A\ps{\vx}$: derivations of degree $0$, extending $\pd_{x_j}$ on polynomials}{\cite[point 2)]{NP2}}{\citem{5.2}, \citem{5.3}, \citem{5.4}, \citem{5.5}}{\cidref{PSR.10}, \cidref{PSR.02}, \cidref{PSR.03}, \cidref{PSR.05}, \cidref{PSR.06}}{\texttt{Power\allowbreak{}Series.\allowbreak{}derivative} (not compared)}
+\conceptgroup{6}{Linear topologies and completions}
+\conceptrow{PSR.12}{linear topology on a vector space; open sets; separated, complete; continuous linear and bilinear maps; induced topology}{\cite[point 3)]{NP2}}{\citem{6.1}, \citem{6.2}, \citem{6.3}}{\cidx{ALA.02}, \cidx{ALA.03}, \cidx{ALA.08}}{\texttt{Is\allowbreak{}Linear\allowbreak{}Topology}, \texttt{Module\allowbreak{}Filter\allowbreak{}Basis} (not compared)}
+\conceptrow{PSR.13}{completion; uniqueness of continuous (bi)linear extensions}{\cite[point 3)]{NP2}}{\citem{6.4}, \citem{6.5}}{\cidref{PSR.12}}{\texttt{Uniform\allowbreak{}Space.\allowbreak{}Completion}, \texttt{Abstract\allowbreak{}Completion} (not compared)}
+\conceptgroup{7}{The formal topology; \texorpdfstring{$V\ps{\vx}$}{V[[x]]} as a completion}
+\conceptrow{PSR.14}{formal topology on $V\ps{\vx}$: $O_n=\{P\mid P_\alpha=0$ for $|\alpha|<n\}$; separated and complete}{\cite[point 3)]{NP2}}{\citem{7.1}, \citem{7.2}}{\cidref{PSR.01}, \cidref{PSR.12}}{\texttt{Mv\allowbreak{}Power\allowbreak{}Series.\allowbreak{}order} (not compared)}
+\conceptrow{PSR.15}{$V\ps{\vx}$, $\K\ps{\vx}$, $\A\ps{\vx}$ are completions of $V[\vx]$, $\K[\vx]$, $\A[\vx]$}{\cite[point 3)]{NP2}}{\citem{7.3}}{\cidref{PSR.13}, \cidref{PSR.14}, \cidref{PSR.03}}{---}
+\conceptrow{PSR.16}{the products, $\pd_{x_j}$ and $A^*$ are continuous and are the unique continuous extensions from polynomials}{\cite[point 3)]{NP2}}{\citem{7.4}, \citem{7.5}, \citem{7.6}}{\cidref{PSR.02}, \cidref{PSR.04}, \cidref{PSR.08}, \cidref{PSR.11}, \cidref{PSR.13}, \cidref{PSR.15}}{---}
+\bottomrule
+\end{longtable}}
+
+%======================================================================
+\begin{thebibliography}{Mathlib}
+\addcontentsline{toc}{section}{References}
+
+\bibitem[NP2]{NP2} \href{https://drive.google.com/file/d/1EOwFD1P4KODN_6Dq5ySsAV0StARLxP9n/view}{Formal power series, the derivations $\partial_{x_j}$ and the formal topology}, typeset of \href{https://drive.google.com/file/d/1egBVFJQ3SG5J8rwXXG8euUPAzbvTP-wh/view}{handwritten notes}.
+
+\bibitem[NP1]{NP1} \href{https://drive.google.com/file/d/1jp1eQHoJm_8koJssgMPJtEaFeIbZQ3g6/view}{Polynomials with coefficients in graded spaces}, typeset of \href{https://drive.google.com/file/d/1yP2xHRE3jQVXeg02mSLmAoMAfRgoC3YI/view}{handwritten notes}.
+
+\bibitem[NMM]{NMM} \href{https://drive.google.com/file/d/1PgZSvdZAXB7yWLNE0LJUqVlMahD-n_Gn/view}{\bg{Градуирани диференцирания}} (\emph{Graded morphisms, graded Lie algebras and graded derivations}), typeset of \href{https://drive.google.com/file/d/11iIIdW_oKKbHaMGNU8ZFS9gjWofmXOf8/view}{handwritten notes}.
+
+\bibitem[NMN]{NMN} \href{https://drive.google.com/file/d/1PYM-_V8YoaDZyaV5DP5SfEBJG93h8VV5/view}{\bg{Общо понятие за алгебра}} (\emph{The general notion of algebra}), typeset of \href{https://drive.google.com/file/d/12kTgt7Jaaa3kRb5SR5jcTGUTJmuh7qyW/view}{handwritten notes}.
+
+\bibitem[NN]{NN} \href{https://drive.google.com/file/d/1m0uJ_0GIHfugZ09Lnc2rhkAl9Y5rGY_J/view}{\bg{Конспект по линейна алгебра за напреднали}} (\emph{Synopsis of Advanced Linear Algebra}), typeset of \href{https://drive.google.com/file/d/12DfGvh3Cy4U84gLBuhBIHKdOrX_RizOk/view}{handwritten notes} (\href{https://drive.google.com/file/d/12DfGvh3Cy4U84gLBuhBIHKdOrX_RizOk/view}{part~1}, \href{https://drive.google.com/file/d/1-Vs0JD0D84P1JZwcSz7yAwYLNvctZaj0/view}{part~2}).
+
+\bibitem[L]{Lang} S.~Lang, \emph{Algebra}, revised third edition, Graduate Texts in Mathematics 211, Springer, New York, 2002.
+DOI: \href{https://doi.org/10.1007/978-1-4613-0041-0}{10.1007/978-1-4613-0041-0}.
+
+\bibitem[B]{BourbakiE} N.~Bourbaki, \emph{Algebra I, Chapters 1--3}, Elements of Mathematics, Springer, Berlin, 1989 (English
+translation of 1974); the French second edition \cite{BourbakiF} has the same chapters.
+
+\bibitem[BF]{BourbakiF} N.~Bourbaki, \emph{Alg\`ebre, Chapitres 1 \`a 3}, 2nd ed., Springer, Berlin, 2007.
+DOI: \href{https://doi.org/10.1007/978-3-540-33850-5}{10.1007/978-3-540-33850-5}.
+
+\bibitem[Mathlib]{Mathlib} The mathlib Community, The Lean mathematical library, in: \emph{Proceedings of the 9th ACM SIGPLAN International
+Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, pp.~367--381.
+DOI: \href{https://doi.org/10.1145/3372885.3373824}{10.1145/3372885.3373824}. Version used: Mathlib v4.37.0 (pinned).
+
+\bibitem[Lean4]{Lean4} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in: \emph{Automated Deduction --
+CADE~28}, Lecture Notes in Computer Science, Springer, 2021, pp.~625--635.
+DOI: \href{https://doi.org/10.1007/978-3-030-79876-5_37}{10.1007/978-3-030-79876-5\_37}. Version used: Lean v4.37.0.
+\end{thebibliography}
+
+\end{document}

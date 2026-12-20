@@ -1,0 +1,209 @@
+\documentclass[12pt]{article}
+
+% STYLE
+\usepackage[T2A,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,bulgarian]{babel}
+%\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{indentfirst}
+
+%%% ДА СЕ БЛОКИРА ЗА A4-формат:
+\geometry{paperwidth=120mm,paperheight=251.75mm,left=8pt,right=8pt,top=8pt,bottom=8pt,heightrounded}\setstretch{1.2}
+
+%%% Включи за препратки:
+\usepackage[unicode=true,pdfencoding=auto,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\usepackage{amsmath, amssymb, amsfonts, amsthm, mathtools}
+\numberwithin{equation}{section}
+
+\usepackage{textcomp}
+
+\usepackage{mathrsfs}
+
+\usepackage{tikz}
+\usetikzlibrary{
+arrows.meta,
+calc,
+decorations.pathreplacing,
+matrix,
+positioning
+}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Забележка}[section]
+
+%%% ------------------------------------------------------------------
+%%% ДОБАВКИ КЪМ ШАПКАТА (за този документ)
+%%% ------------------------------------------------------------------
+\usepackage{xcolor}
+\usepackage{soulutf8}          % жълт маркер: \hl{...}
+\sethlcolor{yellow}
+\usepackage{enumitem}
+
+% Маркиране на корекции/допълнения (жълт маркер върху черния текст)
+\newcommand{\corr}[1]{\hl{#1}}                                              % текст (може да съдържа $...$)
+\newcommand{\hlm}[1]{{\setlength{\fboxsep}{1pt}\colorbox{yellow}{$#1$}}}     % кратка формула в реда
+\newcommand{\hlt}[1]{{\setlength{\fboxsep}{1pt}\colorbox{yellow}{#1}}}       % кратък текст в изнесена формула
+\newcommand{\hld}[1]{{\setlength{\fboxsep}{2pt}\colorbox{yellow}{$\displaystyle #1$}}} % формула в изнесен ред
+% по-дълъг допълнителен блок (жълт фон, черен текст; пренася се между страници)
+\usepackage[breakable]{tcolorbox}
+\newtcolorbox{yblock}{breakable,colback=yellow,colframe=yellow,boxrule=0pt,arc=0pt,left=2pt,right=2pt,top=2pt,bottom=2pt,before skip=4pt,after skip=4pt}
+
+% Цветове от ръкописа
+\definecolor{msred}{RGB}{220,50,40}
+
+% Означения
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\A}{\mathscr{A}}
+\newcommand{\vx}{\vec{\mathrm{x}}}
+\newcommand{\sq}{\mathbin{\square}}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Mat}{Mat}
+\DeclareMathOperator{\GL}{GL}
+\usepackage{stmaryrd}
+\newcommand{\ps}[1]{[\![#1]\!]}
+\newcommand{\pd}{\partial}
+\newcommand{\Uu}{\mathscr{U}}
+\newcommand{\pt}[1]{\par\medskip\noindent\textbf{#1}\ }
+\newcommand{\und}[1]{\underline{#1}}
+\DeclareMathOperator{\Ker}{Ker}
+\DeclareMathOperator{\Ima}{Im}
+\DeclareMathOperator{\Der}{Der}
+\DeclareMathOperator{\GrLie}{GrLie}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\g}{\mathfrak{g}}
+\newcommand{\vy}{\vec{\mathrm{y}}}
+\newcommand{\vz}{\vec{\mathrm{z}}}
+\newcommand{\xp}{\vx_{\parallel}}
+\newcommand{\xo}{\vx_{\perp}}
+\setlength{\emergencystretch}{3em}
+\begin{document}
+
+\begin{center}
+\corr{[Ръкопис Notes\_261219\_004148, 2 стр., 19.12.2026; главни раздели ,,Polynomial Localizations`` (т. 1)--7))
+и ,,Expansions`` (,,Тук ще набележа скицата за развития``)]}
+\end{center}
+
+\noindent Тук ще набележа скицата за полиномиални локализации.
+
+\noindent Нека $r(\vx)\in\K[\vx]$.
+
+\pt{1)} Да се въведе $\K$-алгебрата на частни
+\[
+\K[\vx]_{r(\vx)}:=\Bigl\{\frac{p(\vx)}{r(\vx)^n}\ \Big|\ p(\vx)\in\K[\vx],\ n\in\{0,1,\dots\}\Bigr\}
+\]
+\begin{yblock}
+\textbf{Равенство на дроби:} $\dfrac{p}{r^n}=\dfrac{q}{r^m}\iff r^{k+m}p=r^{k+n}q$ за някое $k\ge0$; при $r\ne0$ ($\K[\vx]$ е
+без делители на нулата) $\iff r^mp=r^nq$; при $r=0$ алгебрата е $0$. \textbf{Действия:}
+$\dfrac p{r^n}+\dfrac q{r^m}:=\dfrac{r^mp+r^nq}{r^{n+m}}$, $c\cdot\dfrac p{r^n}:=\dfrac{cp}{r^n}$,
+$\dfrac p{r^n}\cdot\dfrac q{r^m}:=\dfrac{pq}{r^{n+m}}$ -- коректно определени; комутативна асоциативна алгебра с
+единица $\frac1{r^0}$; $p\mapsto\frac p{r^0}$ е морфизъм на алгебри с $1$ (влагане при $r\ne0$); $r$ е обратим:
+$r^{-1}=\frac1r$. Общо: локализация на линейно пространство $M$ по линейно $T\colon M\to M$ (тук $T=$ умножение по $r$):
+$\frac p{T^n}=\frac q{T^m}\iff T^{k+m}p=T^{k+n}q$ за някое $k$.
+\end{yblock}
+
+\pt{2)} Ако $V$ е $\Gamma$-градуирано, полагаме
+\begin{gather*}
+V[\vx]_{r(\vx)}:=\Bigl\{\frac{p(\vx)}{r(\vx)^n}\ \Big|\ p(\vx)\in V[\vx],\ n\in\{0,1,\dots\}\Bigr\}\\
+V\ps{\vx}_{r(\vx)}:=\Bigl\{\frac{p(\vx)}{r(\vx)^n}\ \Big|\ p(\vx)\in V\ps{\vx},\ n\in\{0,1,\dots\}\Bigr\}
+\end{gather*}
+като градуировката да се носи от $p(\vx)$.
+\begin{yblock}
+$V[\vx]$ и $V\ps{\vx}$ са $\K[\vx]$-модули ($r\cdot\sum_\alpha v_\alpha\vx^\alpha$); при $r\ne0$ умножението по $r$ е
+инективно. $V[\vx]_{r(\vx)}^\gamma:=\{\frac p{r^n}\mid p\in V^\gamma[\vx]\}$; тъй като $r$ е от степен $0$,
+$V[\vx]_{r(\vx)}=\bigoplus_\gamma V[\vx]_{r(\vx)}^\gamma$. За $V\ps{\vx}_{r(\vx)}$ градуировката зависи от алтернативата
+(I), (II), (III) за $V\ps{\vx}$ (правило A11): (I) $V\ps{\vx}_{r(\vx)}^\gamma:=\{\frac P{r^n}\mid P\in V^\gamma\ps{\vx}\}$ в
+цялото $V\ps{\vx}_{r(\vx)}$; (II) $\bigoplus_\gamma V^\gamma\ps{\vx}_{r(\vx)}$ -- локализацията на градуираните редове;
+(III) крайно много $V^\gamma\ne0$, когато (I) и (II) съвпадат. По правило A12 и трите се формализират като алтернативи; при
+всяко приложение се пита в коя се работи.
+\end{yblock}
+
+\pt{3)} Ако $\A$ е $\Gamma$-градуирана алгебра, то $\A[\vx]_{r(\vx)}$ и $\A\ps{\vx}_{r(\vx)}$ са също такива, като типа се
+запазва.
+\begin{yblock}
+$\dfrac a{r^n}\sq\dfrac b{r^m}:=\dfrac{a\sq b}{r^{n+m}}$ -- коректно, тъй като $r(a\sq b)=(ra)\sq b=a\sq(rb)$. Запазват се
+асоциативност, градуирана комутативност / антикомутативност, градуирана алгебра на Ли; ако $e$ е единица на $\A$, то
+$\frac e{r^0}$ е единица.
+\end{yblock}
+
+\pt{4)} Ако $\A$ действа върху $V$ $\Gamma$-градуирано, то $\A[\vx]_{r(\vx)}$ и $\A\ps{\vx}_{r(\vx)}$ действат така,
+съответно върху $V[\vx]_{r(\vx)}$ и $V\ps{\vx}_{r(\vx)}$
+\begin{yblock}
+$\dfrac a{r^n}\cdot\dfrac v{r^m}:=\dfrac{a\cdot v}{r^{n+m}}$.
+\end{yblock}
+
+\pt{5)} Да се дефинират навсякъде формалните диференцирания $\pd_{x_j}$
+\begin{yblock}
+$\pd_{x_j}\dfrac p{r^n}:=\dfrac{r\,\pd_{x_j}p-n\,(\pd_{x_j}r)\,p}{r^{n+1}}$ -- коректно определено (не зависи от
+представянето), продължава $\pd_{x_j}$ от $V[\vx]$, $V\ps{\vx}$; градуирано диференциране от степен $0$;
+$\pd_{x_j}\pd_{x_k}=\pd_{x_k}\pd_{x_j}$.
+\end{yblock}
+
+\pt{6)} Да се дефинира $\vy\cdot\pd_{\vx}:=y_1\pd_{x_1}+\dots+y_N\pd_{\hlm{x_N}}$
+\[
+e^{\vy\cdot\pd_{\vx}}\colon V\ps{\vx}_{\hlm{r(\vx)}}\longrightarrow\bigl(V\ps{\vx}_{\hlm{r(\vx)}}\bigr)\ps{\vy}=:
+V\ps{\vx}_{\hlm{r(\vx)}}\ps{\vy}
+\]
+което изобразява $V\ps{\vx}$ в $V\ps{\vx}\ps{\vy}$ и $V[\vx]$ в $V[\vx][\vy]$
+\begin{yblock}
+$e^{\vy\cdot\pd_{\vx}}P:=\sum_{k\ge0}\frac{(\vy\cdot\pd_{\vx})^k}{k!}P=\sum_{\beta}\vy^\beta\,\frac{\pd_{\vx}^\beta P}{\beta!}$ --
+коефициентът пред $\vy^\beta$ е в $V\ps{\vx}_{r(\vx)}$. За деленето на $k!$ -- две алтернативи (правило A12):
+\textbf{(Е1)} $\mathrm{char}\,\K=0$ и $\frac1{k!}(\vy\cdot\pd_{\vx})^k$; \textbf{(Е2)} при произволна характеристика --
+разделените степени (производните на Хасе) $\pd_{\vx}^{(\beta)}$, $\pd_{\vx}^{(\beta)}\vx^\alpha:=\binom\alpha\beta\vx^{\alpha-\beta}$,
+продължени до дробите, и $e^{\vy\cdot\pd_{\vx}}P:=\sum_\beta\vy^\beta\pd_{\vx}^{(\beta)}P$. При $\mathrm{char}\,\K=0$ е
+$\pd^{(\beta)}=\frac{\pd^\beta}{\beta!}$ и двете съвпадат; при всяко приложение се пита в коя се работи.
+При $P\in V[\vx]$ е $\pd^\beta P=0$ за $|\beta|>\deg P$, т.е. $e^{\vy\cdot\pd_{\vx}}P\in V[\vx][\vy]$.
+\end{yblock}
+
+\pt{7)} Да се докаже, че $V[\vx][\vy]\cong V[\vx,\vy]$, $V\ps{\vx}\ps{\vy}\cong V\ps{\vx,\vy}$; да се опишат експлицитно
+изоморфизмите и да се ползват за отъждествяване. С тях да се опишат влагания
+\begin{gather*}
+V\ps{\vx,\vy}_{r(\vx)r(\vy)}\subseteq V\ps{\vx}_{r(\vx)}\ps{\vy}_{r(\vy)},\\
+e^{\vy\cdot\pd_{\vx}}p(\vx)=p(\vx+\vy)\ \text{за}\ p(\vx)\in V[\vx]
+\end{gather*}
+\begin{yblock}
+\textbf{Изоморфизмите:} $\sum_\beta\bigl(\sum_\alpha v_{\alpha\beta}\vx^\alpha\bigr)\vy^\beta\mapsto
+\sum_{\alpha,\beta}v_{\alpha\beta}\vx^\alpha\vy^\beta$ (мултииндекс $(\alpha,\beta)\in\N^{N+N}$); същата формула за
+редовете. \textbf{Влагането:} $P\in V\ps{\vx,\vy}$, $P=\sum_\beta P_\beta(\vx)\vy^\beta$:
+$\dfrac{P}{(r(\vx)r(\vy))^n}\mapsto\Bigl(\sum_\beta\dfrac{P_\beta(\vx)}{r(\vx)^n}\vy^\beta\Bigr)\Big/r(\vy)^n$; инективно при
+$r\ne0$. \textbf{Тейлор:} $p(\vx+\vy):=\sum_\alpha v_\alpha(\vx+\vy)^\alpha$, $(\vx+\vy)^\alpha=\sum_{\beta\le\alpha}
+\binom\alpha\beta\vx^{\alpha-\beta}\vy^\beta$.
+\end{yblock}
+
+\medskip
+\noindent\textbf{Тук ще набележа скицата за развития}
+
+\noindent Нека $\vx=(x_1,\dots,x_N)$, $1\le M<N$, $\xp:=(x_1,\dots,x_M)$, $\xo:=(x_{M+1},\dots,x_N)$,
+$\vx=(\xp,\xo)$, $r(\vx)\in\K[\vx]$,
+\[
+r(\xp,\xo)\big|_{\xo=0}=:r_\parallel(\hlm{\xp})
+\]
+Да се въведе
+\[
+\iota_{\xo}\colon V\ps{\vx}_{r(\vx)}\longrightarrow V\ps{\xp}_{r_\parallel(\xp)}\ps{\xo}
+\]
+а) Върху $V\ps{\vx}$: $\iota_{\xo}$ е отъждествяването от 7): $V\ps{\vx}\ps{\vy}\cong V\ps{\vx,\vy}$
+
+б) $\iota_{\xo}\,r(\xp,\xo)^{-n}:=e^{\vy_\perp\cdot\pd_{\vz_\perp}}\bigl(r(\xp,\vz_\perp)^{-n}\bigr)\Big|_{\vz_\perp=0}$
+\corr{с $\vy_\perp:=\xo$}
+
+в) $\iota_{\xo}$ се строи първо като морфизъм на алгебри с $1$:
+\[
+\iota_{\xo}\colon\K\ps{\vx}_{r(\vx)}\longrightarrow\K\ps{\xp}_{r_\parallel(\xp)}\ps{\xo}
+\]
+г) $\iota_{\xo}\colon V\ps{\vx}_{r(\vx)}\to V\ps{\xp}_{r_\parallel(\xp)}\ps{\xo}$ се завършва като модулен морфизъм над
+\hlt{в)}
+\begin{yblock}
+$r(\vx)=\sum_{\beta}r_\beta(\xp)\xo^\beta$ с $r_0=r_\parallel$; в $\K\ps{\xp}_{r_\parallel}\ps{\xo}$ редът $\iota(r)$ има
+обратим свободен член $r_\parallel$, следователно е обратим, и $\iota(r)^{-n}$ е редът от б) (развитие на Тейлор по
+$\vz_\perp$ в $0$; оценяването $\vz_\perp=0$ е морфизмът $\K\ps{\xp,\vz_\perp}_{r}\to\K\ps{\xp}_{r_\parallel}$,
+$\frac p{r^n}\mapsto\frac{p|_{\vz_\perp=0}}{r_\parallel^n}$). в): $\iota\bigl(\frac p{r^n}\bigr):=\iota(p)\,\iota(r)^{-n}$ --
+коректно, морфизъм на алгебри с $1$, единствен с а). г): $\iota\bigl(\frac P{r^n}\bigr):=\iota(P)\,\iota(r)^{-n}$,
+$\iota(f\cdot P)=\iota(f)\cdot\iota(P)$. При $r_\parallel=0$ целта е $0$.
+\end{yblock}
+
+\end{document}

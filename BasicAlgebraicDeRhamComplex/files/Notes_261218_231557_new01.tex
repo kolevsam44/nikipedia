@@ -1,0 +1,221 @@
+\documentclass[12pt]{article}
+
+% STYLE
+\usepackage[T2A,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,bulgarian]{babel}
+%\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{indentfirst}
+
+%%% ДА СЕ БЛОКИРА ЗА A4-формат:
+\geometry{paperwidth=120mm,paperheight=251.75mm,left=8pt,right=8pt,top=8pt,bottom=8pt,heightrounded}\setstretch{1.2}
+
+%%% Включи за препратки:
+\usepackage[unicode=true,pdfencoding=auto,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\usepackage{amsmath, amssymb, amsfonts, amsthm, mathtools}
+\numberwithin{equation}{section}
+
+\usepackage{textcomp}
+
+\usepackage{mathrsfs}
+
+\usepackage{tikz}
+\usetikzlibrary{
+arrows.meta,
+calc,
+decorations.pathreplacing,
+matrix,
+positioning
+}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Забележка}[section]
+
+%%% ------------------------------------------------------------------
+%%% ДОБАВКИ КЪМ ШАПКАТА (за този документ)
+%%% ------------------------------------------------------------------
+\usepackage{xcolor}
+\usepackage{soulutf8}          % жълт маркер: \hl{...}
+\sethlcolor{yellow}
+\usepackage{enumitem}
+
+% Маркиране на корекции/допълнения (жълт маркер върху черния текст)
+\newcommand{\corr}[1]{\hl{#1}}                                              % текст (може да съдържа $...$)
+\newcommand{\hlm}[1]{{\setlength{\fboxsep}{1pt}\colorbox{yellow}{$#1$}}}     % кратка формула в реда
+\newcommand{\hlt}[1]{{\setlength{\fboxsep}{1pt}\colorbox{yellow}{#1}}}       % кратък текст в изнесена формула
+\newcommand{\hld}[1]{{\setlength{\fboxsep}{2pt}\colorbox{yellow}{$\displaystyle #1$}}} % формула в изнесен ред
+% по-дълъг допълнителен блок (жълт фон, черен текст; пренася се между страници)
+\usepackage[breakable]{tcolorbox}
+\newtcolorbox{yblock}{breakable,colback=yellow,colframe=yellow,boxrule=0pt,arc=0pt,left=2pt,right=2pt,top=2pt,bottom=2pt,before skip=4pt,after skip=4pt}
+
+% Цветове от ръкописа
+\definecolor{msred}{RGB}{220,50,40}
+
+% Означения
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\A}{\mathscr{A}}
+\newcommand{\vx}{\vec{\mathrm{x}}}
+\newcommand{\sq}{\mathbin{\square}}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Mat}{Mat}
+\DeclareMathOperator{\GL}{GL}
+\usepackage{stmaryrd}
+\newcommand{\ps}[1]{[\![#1]\!]}
+\newcommand{\pd}{\partial}
+\newcommand{\Uu}{\mathscr{U}}
+\newcommand{\pt}[1]{\par\medskip\noindent\textbf{#1}\ }
+\newcommand{\und}[1]{\underline{#1}}
+\DeclareMathOperator{\Ker}{Ker}
+\DeclareMathOperator{\Ima}{Im}
+\DeclareMathOperator{\Der}{Der}
+\DeclareMathOperator{\GrLie}{GrLie}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\g}{\mathfrak{g}}
+\setlength{\emergencystretch}{3em}
+\begin{document}
+
+\begin{center}
+\corr{[Ръкопис Notes\_261218\_231557, 2 стр., 18.12.2026; главен раздел ,,Basic Algebraic De Rham Complex``]}
+\end{center}
+
+\noindent\textbf{Общо указание:} обичайните пръстени, векторни пространства, алгебри и модули могат да се третират като
+$\Gamma$-градуирани с единствена ненулева градуирана степен при $\gamma=0$.
+
+\noindent\textbf{Друго общо указание:} супер-пространствата автоматично да се третират в общия $\Gamma$-градуиран контекст
+при $\Gamma=\Z_2\ (=\Z/2\Z)$.
+
+\noindent\textbf{Още едно общо указание:} да се следи стриктно навсякъде:
+\begin{itemize}[leftmargin=1.4em,topsep=1pt,itemsep=0pt]
+\item[--] къде $\Gamma$ е необходимо да е снабдено с четност $\Gamma\to\Z_2:\gamma\mapsto[\gamma]_2$;
+\item[--] ако $\Gamma=\Z_2$ нужно ли е непременно $[\gamma]_2=\gamma$.
+\end{itemize}
+\begin{yblock}
+\textbf{Къде е нужна четност.} Без четност: $\Gamma$-градуирано пространство, алгебра, $\End^\gamma$, комплекс,
+кохомологии, Теорема а) без знаци. С четност (или по-общо със знаков множител): градуирано диференциране, градуирано
+комутативна / антикомутативна алгебра, градуирана алгебра на Ли, тензорно произведение на Кошул.
+
+\smallskip
+\textbf{При $\Gamma=\Z_2$} четностите са само $0$ и $\mathrm{id}$. Супер-знакът $(-1)^{\gamma\gamma'}$ се получава точно при
+$[\gamma]_2=\gamma$; при $[\gamma]_2=0$ обектите са $\Z_2$-градуирани без знаци. Следователно $[\gamma]_2=\gamma$ е нужно
+точно за супер-пространствата.
+\end{yblock}
+
+\pt{1. $\Gamma$-градуирани комплекси}
+
+Да се въведе понятието $\Gamma$-градуиран комплекс: това е $(\Gamma\times\Z_2)$-градуирано линейно пространство $C$ с
+$d\in\End^{(\gamma_d,1)}(C)$, такова че $d^2=0$.
+\begin{yblock}
+$C=\bigoplus_{(\gamma,\eta)}C^{(\gamma,\eta)}$; $d\bigl(C^{(\gamma,\eta)}\bigr)\subseteq C^{(\gamma+\gamma_d,\eta+1)}$; $d\circ d=0$.
+Всички твърдения по-долу са верни за произволна абелева група $G$ на степените и произволна степен $g_d\in G$ на $d$
+(тук $G=\Gamma\times\Z_2$, $g_d=(\gamma_d,1)$). Обикновен комплекс: $\Gamma=0$ (или степен $\gamma=0$), $\eta$ --
+кохомологичната четност.
+\end{yblock}
+
+В определени примери, където върху $\Gamma$ има определена четност $\Gamma\to\Z_2:\gamma\mapsto[\gamma]_2$ може да се случи
+$C^{(\gamma,\eta)}\ne0$ само ако $\eta=[\gamma]_2$.
+
+Да се изследва консистентността на тези определения.
+\begin{yblock}
+\textbf{Знаков множител.} За градуирано диференциране и градуирана комутативност върху $(\Gamma\times\Z_2)$-градуирани
+обекти е нужен знак $\varepsilon(g,g')$ при размяна на хомогенни елементи от степени $g,g'$. Възможности: всяка четност
+$p:\Gamma\times\Z_2\to\Z_2$ (всяка е $p(\gamma,\eta)=q(\gamma)+c\,\eta$), със знак $(-1)^{p(g)p(g')}$; в частност
+\textbf{(А)} $p=[\gamma]_2+\eta$, \textbf{(Б)} $p=\eta$; най-общо -- \textbf{комутационен множител}
+$\varepsilon:G\times G\to\K^\times$ (мултипликативен по всеки аргумент, $\varepsilon(a,b)\varepsilon(b,a)=1$); в частност
+\textbf{(В)} $(-1)^{[\gamma]_2[\gamma']_2+\eta\eta'}$.
+
+\smallskip
+\textbf{Изисквания.} (И1) обикновените комплекси: $\varepsilon((0,1),(0,1))=-1$; (И2) съгласуваност с четността на
+$\Gamma$ (в частност супер-случаят): $\varepsilon((\gamma,0),(\gamma',0))=(-1)^{[\gamma]_2[\gamma']_2}$; (И3) примерите
+с $\eta=[\gamma]_2$: $\varepsilon((\gamma,[\gamma]_2),(\gamma',[\gamma']_2))=(-1)^{[\gamma]_2[\gamma']_2}$.
+
+\smallskip
+\textbf{Резултати.} (1) При $2\ne0$ комутационните множители с (И1), (И2) са точно
+$\varepsilon_c=(-1)^{[\gamma]_2[\gamma']_2+c(\gamma)\eta'+\eta c(\gamma')+\eta\eta'}$, $c:\Gamma\to\Z_2$ -- хомоморфизъм;
+(А) $=\varepsilon_{[\cdot]_2}$, (В) $=\varepsilon_0$. (2) Ако в $\Gamma$ има нечетен елемент, (И1), (И2), (И3) са
+несъвместими: от (И1), (И2) следва $\varepsilon((\gamma,1),(\gamma,1))=1$ за нечетно $\gamma$, а (И3) иска $-1$. В примерите
+с $\eta=[\gamma]_2$ трябва или четността на $\Gamma$ да е тривиална, или да не се иска (И2). (3) (Б) удовлетворява (И1),
+(И3), а (И2) -- само при тривиална четност. (4) В примерите с $\eta=[\gamma]_2$ ненулев $d$ има $[\gamma_d]_2=1$; за (А) $d$
+е четен, за (Б) -- нечетен. (5) Супер-случаят, нечетен елемент $c$ от степен $(1,1)$: $\varepsilon=1$ за (А), (В) и
+$\varepsilon=-1$ за (Б); в $\varepsilon$-комутативна алгебра при $\varepsilon(g,g)=-1$ и $2\ne0$ е $c^2=0$.
+\end{yblock}
+
+\noindent Полагаме
+\begin{gather*}
+H^{(\gamma,\eta)}(C):=\Ker d\big|_{C^{(\gamma,\eta)}}\Big/\Ima d\big|_{C^{(\gamma-\gamma_d,\eta-1)}}\\
+H^\bullet(C):=\bigoplus_{(\gamma,\eta)}H^{(\gamma,\eta)}(C)\ \text{-- }(\Gamma\times\Z_2)\text{-градуирано}
+\end{gather*}
+-- кохомологии на комплекса.
+\begin{yblock}
+$d\bigl(C^{(\gamma-\gamma_d,\eta-1)}\bigr)\subseteq C^{(\gamma,\eta)}\cap\Ker d$ (тъй като $d^2=0$), т.е. делителят е
+подпространство. $H^\bullet(C)\cong\Ker d/\Ima d$, като $H^{(\gamma,\eta)}(C)$ отива в образа на
+$\Ker d|_{C^{(\gamma,\eta)}}$; $\Ker d/\Ima d=\bigoplus_g(\text{образите})$. Ключово: $d\circ\pi_g=\pi_{g+g_d}\circ d$ за
+проекциите $\pi_g:C\to C^g$.
+\end{yblock}
+
+\pt{Теорема} а) Нека $C$ е $(\Gamma\times\Z_2)$-градуирана алгебра, а $d$ по-горе е градуирано диференциране. Тогава
+върху $H^\bullet(C)$ има индуцирана структура на $(\Gamma\times\Z_2)$-градуирана алгебра.
+
+б) При а) типът на алгебрата се запазва:
+\begin{itemize}[leftmargin=1.4em,topsep=1pt,itemsep=0pt]
+\item[--] градуирано-комутативна / анти-комутативна;
+\item[--] асоциативна;
+\item[--] на Ли.
+\end{itemize}
+-- да се опише конструкцията експлицитно
+\begin{yblock}
+Тук ,,градуирано`` е относно знаков множител $\varepsilon$: $d(a\sq b)=d(a)\sq b+\varepsilon(g_d,g)\,a\sq d(b)$ за
+$a\in C^g$; Теоремата е вярна за всеки $\varepsilon$ с $\varepsilon(g_d,g)\ne0$ (в частност за всяка от възможностите по-горе).
+
+\smallskip
+\textbf{Конструкция.} (1) $\Ker d$ е подалгебра: при $da=db=0$ е $d(a\sq b)=0$. (2) $\Ima d$ е двустранен идеал в $\Ker d$:
+$(dc)\sq b=d(c\sq b)$ при $db=0$; $a\sq dc=\varepsilon(g_d,g)^{-1}d(a\sq c)$ при $a\in C^g$, $da=0$. (3)
+$[a]\cdot[b]:=[a\sq b]$ върху $\Ker d/\Ima d$, т.е. $[a]_g\cdot[b]_{g'}=[a\sq b]_{g+g'}$ за $a\in\Ker d|_{C^g}$,
+$b\in\Ker d|_{C^{g'}}$; градуирана алгебра. (4) Типът се пренася, защото тъждествата важат в $\Ker d$ и минават в
+частното: асоциативност, $a\sq b=\varepsilon(g,g')\,b\sq a$, $a\sq b=-\varepsilon(g,g')\,b\sq a$, антисиметричност и
+тъждеството на Якоби $\varepsilon(g'',g)[a,[b,c]]+\varepsilon(g,g')[b,[c,a]]+\varepsilon(g',g'')[c,[a,b]]=0$.
+\end{yblock}
+
+\pt{2. Комплекс на Шевале--Ейленберг}
+
+Нека $\g$ е $\Gamma$-градуирана алгебра на Ли (това изисква четност върху $\Gamma$). Нека $V$ е $\Gamma$-градуирано
+линейно пространство. $\Gamma$-градуирано представяне на $\g$ в $V$ е морфизъм:
+\[
+\pi:\g\longrightarrow\GrLie\bigl(\End^\bullet(V)\bigr)
+\]
+Да се въведе комплекса на Шевале--Ейленберг като $(\Gamma\times\Z_2)$-градуиран комплекс и неговите кохомологии. Да се
+докаже, че: ако $V$ е $\Gamma$-градуирана алгебра на която $\g$ действа (по $\pi$) чрез градуирани диференцирания, то
+нейните кохомологии имат структура на $(\Gamma\times\Z_2)$-градуирана алгебра. При това, типа се запазва както по-горе
+(да се опише конструкцията експлицитно.)
+\begin{yblock}
+\textbf{Всички възможности (отговор на автора, 19.12.2026, 01:42).} Т. 2 е изпълнена за всеки
+комутационен множител $\varepsilon$ върху $\Gamma\times\Z_2$ с (И1), (И2); при $2\ne0$ това са точно $\varepsilon_c$.
+\textbf{Алтернативи} за по-нататъшните приложения: \textbf{(А)} $\varepsilon_{[\cdot]_2}$ (пълна четност),
+\textbf{(В)} $\varepsilon_0=(-1)^{[\gamma]_2[\gamma']_2+\eta\eta'}$, общото $\varepsilon_c$.
+
+\smallskip
+\textbf{Комплексът.} $\pi(x)\in\End^\alpha(V)$, $\pi([x,y])=\pi(x)\pi(y)-(-1)^{[\alpha]_2[\beta]_2}\pi(y)\pi(x)$.
+$C^n_\gamma$ -- $n$-линейните $f:\g^n\to V$ с $f(\g_{\beta_1},\dots,\g_{\beta_n})\subseteq V_{\gamma+\beta_1+\dots+\beta_n}$,
+$\varepsilon$-алтернативни: размяната на съседни $x\in\g_\alpha$, $y\in\g_\beta$ умножава по
+$\varepsilon((\alpha,1),(\beta,1))$; $C=\bigoplus_{n,\gamma}C^n_\gamma$, $C^{(\gamma,\eta)}=\bigoplus_{n\equiv\eta}C^n_\gamma$.
+С $\iota_xf:=f(x,\cdot,\dots,\cdot)$: $L_xv=\pi(x)v$, $\iota_yL_xF=\varepsilon((\beta,1),(\alpha,0))\,(L_x\iota_yF-\iota_{[x,y]}F)$;
+$\iota_x\,dv=\pi(x)v$, $\iota_x\,dF=L_xF+\varepsilon((\alpha,1),(0,1))\,d\,\iota_xF$. Тогава
+$[L_x,L_y]=L_{[x,y]}$, $L_xd=\varepsilon((\alpha,0),(0,1))\,dL_x$, $d^2=0$; $d\in\End^{(0,1)}(C)$, т.е. $\gamma_d=0$.
+
+\smallskip
+\textbf{Умножението.} $(f\cup g)()=f()\sq g()$ и $\iota_x(f\cup g)=\iota_xf\cup g+\varepsilon((\alpha,1),(\gamma,n))\,f\cup\iota_xg$
+за $f\in C^n_\gamma$; $C^n_\gamma\cup C^{n'}_{\gamma'}\subseteq C^{n+n'}_{\gamma+\gamma'}$. Ако $\g$ действа с градуирани
+диференцирания: $L_x(f\cup g)=L_xf\cup g+\varepsilon((\alpha,0),(\gamma,n))f\cup L_xg$ и
+$d(f\cup g)=df\cup g+\varepsilon((0,1),(\gamma,n))\,f\cup dg$. Типът се пренася от $V$ върху $C$: асоциативна;
+$a\sq b=c\,\varepsilon\,b\sq a$ ($c=\pm1$) $\Rightarrow$ $f\cup g=c\,\varepsilon((\gamma,n),(\gamma',n'))\,g\cup f$; Якоби.
+Следователно (Теоремата от т. 1) $H^\bullet$ е $(\Gamma\times\Z_2)$-градуирана алгебра от същия тип, $[f]\cdot[g]=[f\cup g]$.
+Явно: $(dv)(x)=\pi(x)v$; $(df)(x,y)=\varepsilon((\beta,1),(\alpha,0))(\pi(x)f(y)-f([x,y]))+\varepsilon((\alpha,1),(0,1))\pi(y)f(x)$;
+$(f\cup g)(x,y)=\varepsilon((\beta,1),\varphi+(\alpha,1))f(x)\sq g(y)+\varepsilon((\alpha,1),\varphi)f(y)\sq g(x)$.\end{yblock}
+
+В случая на всяка крайно-мерна абелева $\g$ горния комплекс ще наричаме ,,базисен алгебричен комплекс на Де Рам``.
+
+\end{document}

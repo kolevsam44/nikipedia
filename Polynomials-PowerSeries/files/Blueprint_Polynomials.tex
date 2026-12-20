@@ -1,0 +1,642 @@
+\documentclass[12pt]{article}
+
+% STYLE
+\usepackage[T2A,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,bulgarian]{babel}
+%\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{indentfirst}
+
+%%% ДА СЕ БЛОКИРА ЗА A4-формат:
+\geometry{paperwidth=120mm,paperheight=251.75mm,left=8pt,right=8pt,top=8pt,bottom=8pt,heightrounded}\setstretch{1.2}
+
+%%% Включи за препратки:
+\usepackage[unicode=true,pdfencoding=auto,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\usepackage{amsmath, amssymb, amsfonts, amsthm, mathtools}
+\numberwithin{equation}{section}
+
+\usepackage{textcomp}
+
+\usepackage{mathrsfs}
+
+\usepackage{tikz}
+\usetikzlibrary{
+arrows.meta,
+calc,
+decorations.pathreplacing,
+matrix,
+positioning
+}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Забележка}[section]
+%%% ------------------------------------------------------------------
+%%% ДОБАВКИ КЪМ ШАПКАТА (за този документ)
+%%% ------------------------------------------------------------------
+\usepackage{xcolor}
+\usepackage{enumitem}
+\newcommand{\bg}[1]{\foreignlanguage{bulgarian}{#1}}
+
+% Означения (както в конспекта)
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\A}{\mathscr{A}}
+\newcommand{\vx}{\vec{\mathrm{x}}}
+\newcommand{\sq}{\mathbin{\square}}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Mat}{Mat}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Com}{Com}
+\DeclareMathOperator{\Fock}{Fock}
+\newcommand{\Sym}{\mathscr{S}}            % симетрична група
+
+% Редове „Source / Lean / Status“
+\definecolor{leangreen}{RGB}{0,110,50}
+\definecolor{srcblue}{RGB}{0,60,140}
+\newcommand{\src}[1]{\par\noindent{\raggedright\small\color{srcblue}\textbf{Source:} #1\par}}
+\newcommand{\lean}[1]{\par\noindent{\raggedright\small\color{leangreen}\textbf{Lean:} \texttt{#1}\par}}
+\newcommand{\status}[1]{\par\noindent{\raggedright\small\textbf{Status:} #1\par}}
+
+% тесен формат: позволява по-разредени редове вместо препълване
+\setlength{\emergencystretch}{3em}
+
+% Теоремни среди на английски (средата remark от шапката е „Забележка“)
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{convention}[definition]{Convention}
+\newtheorem{bpremark}[definition]{Remark}
+\theoremstyle{plain}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{exercise}[definition]{Exercise}
+
+
+
+\usepackage{longtable,booktabs,array}
+%%% ------------------------------------------------------------------
+%%% Concept identifiers (BlueprintRules B-ids): \cid in item headings (the first occurrence of an
+%%% identifier is the target of its links), \cidref / \cidx in Uses lines (\cidx: identifier of the
+%%% other blueprint), \uses, and the rows of the register of concepts.
+\makeatletter
+\newcommand{\cid}[1]{\@ifundefined{cid@#1}{\global\@namedef{cid@#1}{}\hypertarget{cid:#1}{#1}}{#1}}
+\makeatother
+\newcommand{\cidref}[1]{\hyperlink{cid:#1}{#1}}
+\newcommand{\cidx}[1]{#1}
+\newcommand{\citem}[1]{#1}
+\newcommand{\headbreak}{\leavevmode\par}
+\newcommand{\uses}[1]{\par\noindent{\raggedright\small\textbf{Uses:} #1\par}}
+\newcommand{\conceptgroup}[2]{\multicolumn{6}{@{}p{\linewidth}@{}}{\rule{0pt}{2.6ex}\textbf{\S#1\ #2}}\\[1pt]}
+\newcommand{\conceptrow}[6]{\cidref{#1} & #2 & #3 & #4 & #5 & #6\\}
+
+\title{Blueprint POL of the formalization:\\[2pt]
+\emph{polynomials with coefficients in graded spaces}\\[2pt]
+\large --- definitions and statements only}
+\author{PersonalBasicMath /\\ Polynomials and Power Series}
+\date{18 December 2026}
+
+\begin{document}
+\selectlanguage{english}
+\maketitle
+
+\noindent This document lists every definition and statement of the author's manuscript \cite{NP1} as formalized in
+Lean~4 \cite{Lean4} with Mathlib \cite{Mathlib}, in mathematical English and without proofs. Each item has four lines:
+\textbf{Source} (the place in \cite{NP1}, cited as \cite[\emph{place}]{NP1}), \textbf{Uses} (the concepts on which the
+item depends), \textbf{Lean} (the names of the Lean declarations, namespace \texttt{PersonalBasicMath.Poly}, files
+\texttt{P01}--\texttt{P05}) and
+\textbf{Status}. An identifier in parentheses after the number of an item, such as (POL.01), names the concept of the
+manuscript that the item defines or states; Appendix~D is the register of these concepts (identifiers ALA.$n$, ALG.$n$
+and DIF.$n$ refer to the blueprints of \cite{NN}, \cite{NMN} and \cite{NMM}).
+
+\tableofcontents
+
+\section*{Conventions}
+\addcontentsline{toc}{section}{Conventions}
+
+\begin{itemize}[leftmargin=1.2em]
+\item $\K$ is an arbitrary field, $N$ an arbitrary natural number (the case $N=0$ is allowed) and $\Gamma$ an
+arbitrary additive abelian group. $\vx=(x_1,\dots,x_N)$ are the formal variables; in Lean the index $j$ runs over
+$\{0,\dots,N-1\}$ (the type \texttt{Fin N}), so the variable $x_j$ of the manuscript is \texttt{X K N (j-1)}.
+\item A multi-index is a family $\alpha=(\alpha_1,\dots,\alpha_N)\in\N^N$ (in Lean a finitely supported function
+$\texttt{Fin N}\to_0\N$); $\alpha+\beta$ is taken componentwise and $0$ is the zero multi-index. A family $(v_\alpha)_{\alpha\in\N^N}$
+is \emph{finite} if only finitely many $v_\alpha$ are nonzero.
+\item ``$\Gamma$-graded vector space'', ``$\Gamma$-graded algebra'' (general: neither associativity nor a unit is
+assumed), the parity $[\cdot]_2\colon\Gamma\to\Z_2$ with the sign $(-1)^{[\gamma]_2[\gamma']_2}$, ``graded commutative''
+and ``module over an associative unital algebra'' are the notions 1)--4) of \cite{NMN} (ALG.11--ALG.14); the
+$\Gamma$-graded Lie algebras and the graded morphisms of degree $0$, $\End^0$, are the notions of \cite{NMM} (DIF.05,
+DIF.01). The components of a grading are written $V^\gamma$, as in the manuscript.
+\item ``Proved'' means that Lean has checked the proof completely: no \texttt{sorry}, and only the three standard axioms
+of Lean (propositional extensionality, choice, quotient soundness).
+\item The author's definitions are the definitions in Lean. They are \emph{not} identified with Mathlib notions. In particular $\K[\vx]$ is defined literally as the associative unital algebra generated by $x_1,\dots,x_N$ with
+the relations $x_jx_k=x_kx_j$; Mathlib's multivariate polynomials \texttt{MvPolynomial} serve only as a tool inside the
+proof that the monomials form a basis (Appendix~B, kind C-tool).
+\item Standard linear algebra (vector spaces, linear maps, subspaces, direct sums, finite families, tensor products,
+matrices and invertible matrices) and the free associative unital algebra with its quotients by relations are taken from
+Mathlib by the author's permission; Appendix~A lists these notions with textbook references.
+\item Every Lean declaration of the namespace appears in some \textbf{Lean} line (checked by a script), except the
+recursors \texttt{rec}, \texttt{recOn}, \texttt{casesOn} of structures and inductive types and the equation lemmas
+generated automatically by Lean.
+\item Appendix~B is the register of notions that exist both in the manuscript and in Mathlib; Appendix~C reports the
+independent back-translation of the Lean code.
+\item Appendix~D is the register of the concepts of the manuscript with their identifiers POL.$n$.
+\end{itemize}
+
+%======================================================================
+\section{The polynomial algebra \texorpdfstring{$\K[\vx]$}{K[x]}}
+
+\begin{definition}[\cid{POL.01}; the algebra $\K{[}\vx{]}$]\label{def:polyalg}
+Let $\K\langle x_1,\dots,x_N\rangle$ be the free associative unital $\K$-algebra on the generators $x_1,\dots,x_N$, and let
+$\mathrm{Rel}$ be the relation with $\mathrm{Rel}(x_jx_k,\ x_kx_j)$ for all $j,k$. The algebra
+$\K[\vx]:=\K[x_1,\dots,x_N]$ is the quotient of $\K\langle x_1,\dots,x_N\rangle$ by the two-sided ideal generated by the
+elements $x_jx_k-x_kx_j$; it is the associative unital $\K$-algebra generated by $x_1,\dots,x_N$ with the relations
+$x_jx_k=x_kx_j$. The image of the generator $x_j$ in $\K[\vx]$ is again written $x_j$.
+\src{\cite[par.~2, \bg{,,Пишем $\K[\vx]:=\K[x_1,\dots,x_N]$ -- асоциативната $\K$-алгебра с $1$, породена от $x_1,\dots,x_N$ със съотношения $x_jx_k=x_kx_j$``}]{NP1}.}
+\uses{\cidx{ALG.01}, \cidx{ALG.04}, \cidx{ALG.08}}
+\lean{Rel, Rel.\allowbreak{}comm, PolyAlg, X}
+\status{definition.}
+\end{definition}
+
+\begin{proposition}[\cid{POL.01}; $\K{[}\vx{]}$ is commutative]\label{prop:polycomm}
+(i) $x_jx_k=x_kx_j$ in $\K[\vx]$ for all $j,k$. (ii) $pq=qp$ for all $p,q\in\K[\vx]$; thus $\K[\vx]$ is a commutative
+associative unital $\K$-algebra.
+\src{\cite[par.~2, \bg{,,те са генератори на свободна комутативна (асоциативна, с $1$) алгебра``}]{NP1}.}
+\uses{\cidx{ALG.01}, \cidx{ALG.04}, \cidx{ALG.08}}
+\lean{X\_\allowbreak{}mul\_\allowbreak{}X, polyAlg\_\allowbreak{}mul\_\allowbreak{}comm, instCommRing}
+\status{proved.}
+\end{proposition}
+
+\begin{theorem}[\cid{POL.01}; $\K{[}\vx{]}$ is the free commutative algebra]\label{thm:polyfree}
+Let $\mathscr B$ be an associative unital $\K$-algebra and $b_1,\dots,b_N\in\mathscr B$ elements that commute pairwise,
+$b_jb_k=b_kb_j$. Then there is a unique morphism of unital $\K$-algebras $\varphi\colon\K[\vx]\to\mathscr B$ with
+$\varphi(x_j)=b_j$ for every $j$. Two morphisms of unital algebras $\K[\vx]\to\mathscr B$ that agree on $x_1,\dots,x_N$
+are equal. If $\mathscr B$ is commutative, the hypothesis on the $b_j$ is void: for all $b_1,\dots,b_N\in\mathscr B$ there
+is a unique such $\varphi$.
+\src{\cite[par.~2, \bg{,,Свободна комутативна``: за всяка асоциативна $\K$-алгебра $\mathscr B$ с $1$\ldots``}]{NP1}.}
+\uses{\cidx{ALG.01}, \cidx{ALG.04}, \cidx{ALG.08}}
+\lean{lift, lift\_\allowbreak{}X, hom\_\allowbreak{}ext, existsUnique\_\allowbreak{}lift, existsUnique\_\allowbreak{}lift\_\allowbreak{}comm}
+\status{proved.}
+\end{theorem}
+
+\begin{definition}[\cid{POL.02}; monomials]\label{def:mono}
+For a multi-index $\alpha\in\N^N$ the \emph{monomial} is $\vx^\alpha:=x_1^{\alpha_1}\cdots x_N^{\alpha_N}\in\K[\vx]$. Then
+$\vx^0=1$, $\vx^{\alpha+\beta}=\vx^\alpha\vx^\beta$, and $\vx^{e_j}=x_j$ for the multi-index $e_j$ with $1$ in place
+$j$ and $0$ elsewhere. For every morphism of unital algebras $\varphi\colon\K[\vx]\to\mathscr B$ into a commutative
+algebra, $\varphi(\vx^\alpha)=\varphi(x_1)^{\alpha_1}\cdots\varphi(x_N)^{\alpha_N}$.
+\src{\cite[par.~2, \bg{,,$\vx^{\alpha}:=x_1^{\alpha_1}\cdots x_N^{\alpha_N}$ \ldots\ умножението е $\vx^\alpha\vx^\beta=\vx^{\alpha+\beta}$``}]{NP1}.}
+\uses{\cidref{POL.01}, \cidx{ALA.09}, \cidx{ALA.11}}
+\lean{mono, mono\_\allowbreak{}zero, mono\_\allowbreak{}add, mono\_\allowbreak{}single, map\_\allowbreak{}mono}
+\status{definition; the formulas are proved.}
+\end{definition}
+
+\begin{theorem}[\cid{POL.02}; the monomials form a basis]\label{thm:monobasis}
+The monomials $\vx^\alpha$, $\alpha\in\N^N$, form a basis of the vector space $\K[\vx]$. Hence every $p\in\K[\vx]$ is
+uniquely $p=\sum_\alpha p_\alpha\vx^\alpha$ with a finite family of coefficients $p_\alpha\in\K$; the map
+$p\mapsto(p_\alpha)_\alpha$ is a linear isomorphism of $\K[\vx]$ onto the space of finite families
+$(c_\alpha)_{\alpha\in\N^N}$ in $\K$. The polynomial with the single coefficient $c$ at $\alpha$ is $c\,\vx^\alpha$; the
+coefficients of $\vx^\alpha$ are $\delta_{\alpha\beta}$, and those of $x_j$ are $\delta_{e_j\beta}$.
+\src{\cite[par.~2, \bg{,,Така, елементите $p\in\K[\vx]$ са полиноми $p(\vx)$ на $(x_1,\dots,x_N)$ с коефициенти в $\K$``; ,,мономите $\vx^\alpha$ образуват базис на $\K[\vx]$``}]{NP1}.}
+\uses{\cidref{POL.01}, \cidx{ALA.09}, \cidx{ALA.11}}
+\lean{monoBasis, monoBasis\_\allowbreak{}apply, coeffEquiv, sum\_\allowbreak{}coeff\_\allowbreak{}smul\_\allowbreak{}mono, coeffEquiv\_\allowbreak{}symm\_\allowbreak{}single, coeffEquiv\_\allowbreak{}mono,
+coeffEquiv\_\allowbreak{}X; tool: toMv, ofMv, equivMv}
+\status{proved. The isomorphism of unital algebras \texttt{equivMv} between $\K[\vx]$ and Mathlib's
+\texttt{MvPolynomial} (Appendix~B, kind C-tool) is used only to obtain the basis; it is not an identification of the
+definitions.}
+\end{theorem}
+
+%======================================================================
+\section{\texorpdfstring{$V[\vx]$}{V[x]} and its grading}
+
+\begin{definition}[\cid{POL.03}; $V{[}\vx{]}$]\label{def:polyv}
+For a vector space $V$ over $\K$,
+\[V[\vx]:=V[x_1,\dots,x_N]\]
+is the space of polynomials in $x_1,\dots,x_N$ with coefficients in $V$: an element is a formal sum
+$p=\sum_\alpha v_\alpha\vx^\alpha$, that is, a finite family $(v_\alpha)_{\alpha\in\N^N}$ in $V$, with the componentwise
+addition and multiplication by scalars. For $v\in V$ and $\alpha\in\N^N$ the element $v\,\vx^\alpha$ is the family with
+the single entry $v$ at $\alpha$, and $p=\sum_\alpha v_\alpha\vx^\alpha$ holds as a finite sum in $V[\vx]$.
+\src{\cite[par.~3, \bg{,,$V[\vx]:=\{p\mid p$ е полином на $(x_1,\dots,x_N)$ с коефициенти в $V\}$``; ,,$p=\sum_\alpha v_\alpha\vx^\alpha$, $v_\alpha\in V$, крайно много $v_\alpha\ne0$``}]{NP1}.}
+\uses{\cidx{ALA.05}, \cidref{POL.02}}
+\lean{PolyV, vmono, sum\_\allowbreak{}vmono}
+\status{definition.}
+\end{definition}
+
+\begin{definition}[\cid{POL.04}; the components $V{[}\vx{]}^\gamma$]\label{def:polydeg}
+Let $(V^\gamma)_{\gamma\in\Gamma}$ be a family of subspaces of $V$. For $\gamma\in\Gamma$,
+\[V[\vx]^\gamma:=V^\gamma[\vx]=\{\,p=\textstyle\sum_\alpha v_\alpha\vx^\alpha\in V[\vx]\mid v_\alpha\in V^\gamma\ \text{for
+every}\ \alpha\,\}.\]
+It is a subspace of $V[\vx]$ and contains $v\,\vx^\alpha$ for every $v\in V^\gamma$ and every $\alpha$; every element of
+$V[\vx]^\gamma$ is a finite sum of such elements (induction principle). The variables $x_j$ have degree~$0$.
+\src{\cite[par.~3, \bg{,,$V[\vx]^\gamma:=V^\gamma[\vx]$ за $\gamma\in\Gamma$``}]{NP1}.}
+\uses{\cidref{POL.03}, \cidx{ALG.11}}
+\lean{polyDeg, mem\_\allowbreak{}polyDeg, vmono\_\allowbreak{}mem\_\allowbreak{}polyDeg, polyDeg\_\allowbreak{}induction}
+\status{definition; the properties are proved.}
+\end{definition}
+
+\begin{theorem}[\cid{POL.04}; $V{[}\vx{]}$ is $\Gamma$-graded]\label{thm:polygraded}
+If $V=\bigoplus_{\gamma\in\Gamma}V^\gamma$ is a $\Gamma$-graded vector space, then
+\[V[\vx]=\bigoplus_{\gamma\in\Gamma}V[\vx]^\gamma,\]
+that is, $V[\vx]$ with the components $V[\vx]^\gamma$ is a $\Gamma$-graded vector space.
+\src{\cite[par.~3, \bg{,,Теорема $V[\vx]=\bigoplus_{\gamma\in\Gamma}V[\vx]^\gamma$``}]{NP1}.}
+\uses{\cidref{POL.03}, \cidx{ALG.11}}
+\lean{polyDeg\_\allowbreak{}isGraded}
+\status{proved.}
+\end{theorem}
+
+%======================================================================
+\section{The pullback \texorpdfstring{$A^*$}{A*} and the action of \texorpdfstring{$\GL(N,\K)$}{GL(N,K)}}
+
+\begin{definition}[\cid{POL.05}; linear substitution in $\K{[}\vx{]}$]\label{def:linsub}
+For a matrix $A\in\Mat_N(\K)$ put $(A\vx)_j:=\sum_kA_{jk}x_k\in\K[\vx]$. The substitution $\K[\vx]\to\K[\vx]$,
+$q(\vx)\mapsto q(A\vx)$, is the unique morphism of unital algebras with $x_j\mapsto(A\vx)_j$
+(Theorem~\ref{thm:polyfree}).
+\src{\cite[par.~4, \bg{,,$(A\vx)_j:=\sum_{k}A_{jk}x_k\in\K[\vx]$``}]{NP1}.}
+\uses{\cidref{POL.01}, \cidref{POL.03}}
+\lean{linSub, substAlg}
+\status{definition.}
+\end{definition}
+
+\begin{definition}[\cid{POL.05}; $\K{[}\vx{]}\otimes V\cong V{[}\vx{]}$]\label{def:tensorequiv}
+The linear isomorphism $\K[\vx]\otimes_\K V\to V[\vx]$ is given by
+$q\otimes v\mapsto v\,q:=\sum_\beta(q_\beta v)\,\vx^\beta$, where $q=\sum_\beta q_\beta\vx^\beta$; in particular
+$\vx^\alpha\otimes v\mapsto v\,\vx^\alpha$, and the inverse maps $v\,\vx^\alpha$ to $\vx^\alpha\otimes v$.
+\src{\cite[par.~4, \bg{,,$v\,\sum_\beta c_\beta\vx^\beta:=\sum_\beta(c_\beta v)\vx^\beta$``}]{NP1}.}
+\uses{\cidref{POL.01}, \cidref{POL.03}}
+\lean{tensorEquiv, tensorEquiv\_\allowbreak{}tmul\_\allowbreak{}apply, tensorEquiv\_\allowbreak{}symm\_\allowbreak{}vmono, tensorEquiv\_\allowbreak{}mono\_\allowbreak{}tmul}
+\status{definition; the formulas are proved.}
+\end{definition}
+
+\begin{definition}[\cid{POL.05}; evaluation $p(\vec y)$]\label{def:evalat}
+For $\vec y=(y_1,\dots,y_N)\in\K[\vx]^N$ the linear map $V[\vx]\to V[\vx]$, $p\mapsto p(\vec y)$, is
+\[p=\sum_\alpha v_\alpha\vx^\alpha\ \longmapsto\ p(\vec y):=\sum_\alpha v_\alpha\,\vec y^{\,\alpha},\]
+where $\vec y^{\,\alpha}:=y_1^{\alpha_1}\cdots y_N^{\alpha_N}\in\K[\vx]$,
+with the product $v\,q$ of Definition~\ref{def:tensorequiv}. Equivalently, it is the map
+$\mathrm{subst}_{\vec y}\otimes\mathrm{id}_V$ transported by the isomorphism of Definition~\ref{def:tensorequiv}, where
+$\mathrm{subst}_{\vec y}\colon\K[\vx]\to\K[\vx]$ is the morphism of unital algebras with $x_j\mapsto y_j$.
+\src{\cite[par.~4, \bg{,,за $p=\sum_\alpha v_\alpha\vx^\alpha$: $p(A\vx):=\sum_\alpha v_\alpha\,(A\vx)^\alpha$``}]{NP1}.}
+\uses{\cidref{POL.01}, \cidref{POL.03}}
+\lean{evalAt, evalAt\_\allowbreak{}apply, evalAt\_\allowbreak{}vmono, evalAt\_\allowbreak{}eq}
+\status{definition; the formulas are proved.}
+\end{definition}
+
+\begin{definition}[\cid{POL.05}; pullback]\label{def:pull}
+For $A\in\Mat_N(\K)$ the \emph{pullback} is the linear map
+\[A^*\colon V[\vx]\to V[\vx],\qquad p(\vx)\mapsto p(A\vx),\]
+that is, the evaluation of Definition~\ref{def:evalat} at $\vec y=A\vx$: for $p=\sum_\alpha v_\alpha\vx^\alpha$,
+$A^*p=\sum_\alpha v_\alpha(A\vx)^\alpha$, where $(A\vx)^\alpha=(A\vx)_1^{\alpha_1}\cdots(A\vx)_N^{\alpha_N}
+=\sum_\beta c_{\alpha\beta}\vx^\beta$; so the coefficient of $\vx^\beta$ in $A^*p$ is $\sum_\alpha c_{\alpha\beta}v_\alpha$.
+Equivalently, $A^*$ is the substitution of Definition~\ref{def:linsub} tensored with $\mathrm{id}_V$.
+\src{\cite[par.~4, \bg{,,За всяка $A\in\Mat_N(\K)$ \ldots\ имаме действие $A^*\colon V[\vx]\to V[\vx]\colon p(\vx)\mapsto p(A\vx)$ (pullback)``}]{NP1}.}
+\uses{\cidref{POL.01}, \cidref{POL.03}}
+\lean{pull, pull\_\allowbreak{}apply, pull\_\allowbreak{}apply\_\allowbreak{}apply, pull\_\allowbreak{}eq, pull\_\allowbreak{}vmono}
+\status{definition; the formulas are proved.}
+\end{definition}
+
+\begin{theorem}[\cid{POL.06}; $A^*\in\End^0(V{[}\vx{]})$, $(AB)^*=B^*A^*$]\label{thm:pull}
+Let $A,B\in\Mat_N(\K)$.
+(i) For the substitutions in $\K[\vx]$: $q(AB\vx)$ is obtained by substituting first $A\vx$ and then $B\vx$, i.e.
+$\mathrm{subst}_{AB}=\mathrm{subst}_B\circ\mathrm{subst}_A$, and $\mathrm{subst}_1=\mathrm{id}$.
+(ii) $(AB)^*=B^*\circ A^*$ and $1^*=\mathrm{id}_{V[\vx]}$; hence $A\mapsto A^*$ is a right action of the monoid
+$\Mat_N(\K)$ on $V[\vx]$.
+(iii) For every family of subspaces $(V^\gamma)_\gamma$ of $V$, in particular for a grading, $A^*$ is a graded morphism
+of degree $0$: $A^*(V[\vx]^\gamma)\subseteq V[\vx]^\gamma$ for every $\gamma$, i.e. $A^*\in\End^0(V[\vx])$.
+\src{\cite[par.~4, \bg{,,$A^*\in\End^0(V[\vx])$, $(AB)^*=B^*A^*$, $1^*=\mathrm{id}$``; ,,изображението $A\mapsto A^*$ е действие отдясно``}]{NP1}.}
+\uses{\cidref{POL.04}, \cidref{POL.05}, \cidx{DIF.01}}
+\lean{substAlg\_\allowbreak{}mul, substAlg\_\allowbreak{}one, pull\_\allowbreak{}mul, pull\_\allowbreak{}one, pull\_\allowbreak{}mem\_\allowbreak{}endDeg}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{POL.07}; the action of $\GL(N,\K)$]\label{thm:glact}
+Let $A\in\GL(N,\K)$. (i) $A^*$ is a linear automorphism of $V[\vx]$, and its inverse is
+$A^{*-1}:=(A^*)^{-1}=(A^{-1})^*$. (ii) The map $A\mapsto A^{*-1}$ is a morphism of monoids from $\GL(N,\K)$ to the
+endomorphisms of $V[\vx]$: $(AB)^{*-1}=A^{*-1}B^{*-1}$ and $1^{*-1}=\mathrm{id}$; i.e. it is a (left) action of
+$\GL(N,\K)$ on $V[\vx]$. (iii) Each $A^{*-1}$ lies in $\End^0(V[\vx])$.
+\src{\cite[par.~5, \bg{,,За $A\in\GL(N,\K)$: $A^{*-1}$ е действие върху $V[\vx]$``; ,,$A^{*-1}:=(A^*)^{-1}=(A^{-1})^*$; $A\mapsto A^{*-1}$ е действие отляво на $\GL(N,\K)$``}]{NP1}.}
+\uses{\cidref{POL.06}}
+\lean{pullEquiv, pullEquiv\_\allowbreak{}apply, pullEquiv\_\allowbreak{}symm\_\allowbreak{}apply, glAct, glAct\_\allowbreak{}apply, glAct\_\allowbreak{}mem\_\allowbreak{}endDeg}
+\status{definition (the action); the properties are proved.}
+\end{theorem}
+
+%======================================================================
+\section{\texorpdfstring{$\A[\vx]$}{A[x]} and \texorpdfstring{$V[\vx]$}{V[x]} as an \texorpdfstring{$\A[\vx]$}{A[x]}-module}
+
+\begin{definition}[\cid{POL.08}; product of polynomials induced by a bilinear map]\label{def:polybilin}
+Let $f\colon U\times W\to Z$ be a bilinear map of vector spaces. It induces the bilinear map
+$U[\vx]\times W[\vx]\to Z[\vx]$,
+\[\Bigl(\sum_\alpha u_\alpha\vx^\alpha,\ \sum_\beta w_\beta\vx^\beta\Bigr)\longmapsto\sum_{\alpha,\beta}f(u_\alpha,w_\beta)\,\vx^{\alpha+\beta};\]
+in particular $(u\,\vx^\alpha,w\,\vx^\beta)\mapsto f(u,w)\,\vx^{\alpha+\beta}$. If $(U^\gamma)$, $(W^\gamma)$, $(Z^\gamma)$
+are families of subspaces indexed by a set $\Gamma$ with an addition and $f(U^\gamma\times W^\delta)\subseteq
+Z^{\gamma+\delta}$ for all $\gamma,\delta$, then the induced map sends $U[\vx]^\gamma\times W[\vx]^\delta$ into
+$Z[\vx]^{\gamma+\delta}$.
+\src{\cite[Theorem, a), \bg{,,Умножение: $\bigl(\sum_\alpha a_\alpha\vx^\alpha\bigr)\sq\bigl(\sum_\beta b_\beta\vx^\beta\bigr):=\ldots$``}]{NP1}.}
+\uses{\cidref{POL.03}, \cidref{POL.04}, \cidx{ALG.02}, \cidx{ALG.12}, \cidx{ALG.13}, \cidx{DIF.05}}
+\lean{polyBilin, polyBilin\_\allowbreak{}single, polyBilin\_\allowbreak{}mem; auxiliary: polyBilinAux}
+\status{definition; the properties are proved.}
+\end{definition}
+
+\begin{definition}[\cid{POL.08}; the algebra $\A{[}\vx{]}$]\label{def:polyalgx}
+Let $(\A,\sq)$ be an algebra in the sense of \cite{NMN} (a vector space with a bilinear multiplication). The algebra
+$\A[\vx]$ is the space $\A[\vx]$ of Definition~\ref{def:polyv} with the multiplication induced by $\sq$
+(Definition~\ref{def:polybilin}):
+\[\Bigl(\sum_\alpha a_\alpha\vx^\alpha\Bigr)\sq\Bigl(\sum_\beta b_\beta\vx^\beta\Bigr):=\sum_{\alpha,\beta}(a_\alpha\sq b_\beta)\,\vx^{\alpha+\beta},\]
+in particular $(a\,\vx^\alpha)\sq(b\,\vx^\beta)=(a\sq b)\,\vx^{\alpha+\beta}$.
+\src{\cite[Theorem, a), \bg{,,Умножение: $\bigl(\sum_\alpha a_\alpha\vx^\alpha\bigr)\sq\bigl(\sum_\beta b_\beta\vx^\beta\bigr):=\ldots$``}]{NP1}.}
+\uses{\cidref{POL.03}, \cidref{POL.04}, \cidx{ALG.02}, \cidx{ALG.12}, \cidx{ALG.13}, \cidx{DIF.05}}
+\lean{polyAlgX, polyAlgX\_\allowbreak{}mul\_\allowbreak{}single, polyAlgX\_\allowbreak{}mul}
+\status{definition; the formulas are proved.}
+\end{definition}
+
+\begin{theorem}[\cid{POL.08}; a): $\A{[}\vx{]}$ is of the same type as $\A$]\label{thm:polya}
+Let $(\A,\sq)$ be an algebra and $(\A^\gamma)_{\gamma\in\Gamma}$, $[\cdot]_2$ a grading and a parity.
+(i) If $\A$ is a $\Gamma$-graded algebra, then $\A[\vx]$ with $\A[\vx]^\gamma:=\A^\gamma[\vx]$ is a $\Gamma$-graded
+algebra.
+(ii) If $\A$ is associative, then $\A[\vx]$ is associative.
+(iii) If $e$ is a unit of $\A$, then $e\,\vx^0$ is a unit of $\A[\vx]$.
+(iv) If $\A$ is graded commutative, then $\A[\vx]$ is graded commutative (with the same parity).
+(v) If $\A$ is a $\Gamma$-graded Lie algebra, then $\A[\vx]$ is a $\Gamma$-graded Lie algebra.
+\src{\cite[Theorem, a), \bg{,,Ако $\A$ е $\Gamma$-градуирана алгебра, то $\A[\vx]$ е $\Gamma$-градуирана алгебра от същия тип като $\A$ (асоциативна, градуирано комутативна/антикомутативна, градуирана на Ли)``; ,,ако $e$ е единица на $\A$, то $e\,\vx^0$ е единица на $\A[\vx]$``}]{NP1}.}
+\uses{\cidref{POL.03}, \cidref{POL.04}, \cidx{ALG.02}, \cidx{ALG.12}, \cidx{ALG.13}, \cidx{DIF.05}}
+\lean{polyAlgX\_\allowbreak{}isGradedAlg, polyAlgX\_\allowbreak{}isAssoc, polyAlgX\_\allowbreak{}isUnitElem, polyAlgX\_\allowbreak{}isGradedCommAlg,
+polyAlgX\_\allowbreak{}isGradedLieAlg}
+\status{proved.}
+\end{theorem}
+
+\begin{definition}[\cid{POL.09}; graded anticommutative algebra]\label{def:anticomm}
+A $\Gamma$-graded algebra $(\A,\sq)$ with parity $[\cdot]_2$ is \emph{graded anticommutative} if
+\[a\sq a'=-(-1)^{[\gamma]_2[\gamma']_2}\,a'\sq a\qquad\text{for all}\ a\in\A^\gamma,\ a'\in\A^{\gamma'},\]
+i.e. it satisfies the antisymmetry of graded Lie algebras.
+\src{\cite[Theorem, a), \bg{,,Градуирано антикомутативна``: $a\sq a'=-(-1)^{[\gamma]_2[\gamma']_2}a'\sq a$ за $a\in\A^\gamma$, $a'\in\A^{\gamma'}$``}]{NP1}.}
+\uses{\cidx{ALG.12}, \cidx{ALG.13}}
+\lean{IsGradedAnticommAlg, IsGradedAnticommAlg.\allowbreak{}mk, IsGradedAnticommAlg.\allowbreak{}toIsGradedAlg, IsGradedAnticommAlg.\allowbreak{}anticomm}
+\status{definition.}
+\end{definition}
+
+\begin{theorem}[\cid{POL.09}; a) for graded anticommutative algebras]\label{thm:polyanti}
+(i) If the multiplication of $\A$ satisfies $a\sq a'=-(-1)^{[\gamma]_2[\gamma']_2}a'\sq a$ for $a\in\A^\gamma$,
+$a'\in\A^{\gamma'}$, then $P\sq Q=-(-1)^{[\gamma]_2[\gamma']_2}Q\sq P$ for $P\in\A[\vx]^\gamma$, $Q\in\A[\vx]^{\gamma'}$.
+(ii) If $\A$ is graded anticommutative, then $\A[\vx]$ is graded anticommutative.
+\src{\cite[Theorem, a), \bg{,,градуирано комутативна/антикомутативна``}]{NP1}.}
+\uses{\cidx{ALG.12}, \cidx{ALG.13}}
+\lean{polyAlgX\_\allowbreak{}anticomm, polyAlgX\_\allowbreak{}isGradedAnticommAlg}
+\status{proved.}
+\end{theorem}
+
+\begin{proposition}[\cid{POL.08}; $\K{[}\vx{]}$ as $\A{[}\vx{]}$ for $\A=\K$]\label{prop:coeffmul}
+Regard the field $\K$ as an algebra with its multiplication. The coefficient isomorphism of Theorem~\ref{thm:monobasis}
+carries the product of $\K[\vx]$ into the product of Definition~\ref{def:polyalgx} for $\A=\K$:
+$(pq)_\gamma=\sum_{\alpha+\beta=\gamma}p_\alpha q_\beta$, and it carries $1$ to $1\,\vx^0$.
+\src{\cite[par.~2, \bg{,,умножението е $\vx^\alpha\vx^\beta=\vx^{\alpha+\beta}$``}; Theorem, a)]{NP1}.}
+\uses{\cidref{POL.03}, \cidref{POL.04}, \cidx{ALG.02}, \cidx{ALG.12}, \cidx{ALG.13}, \cidx{DIF.05}}
+\lean{coeffEquiv\_\allowbreak{}mul, coeffEquiv\_\allowbreak{}one}
+\status{proved.}
+\end{proposition}
+
+\begin{definition}[\cid{POL.10}; the $\A{[}\vx{]}$-module $V{[}\vx{]}$]\label{def:polymodule}
+Let $\A$ be an algebra with an element $e$ and $V$ an $\A$-module in the sense of \cite{NMN}, point 4): a bilinear action
+$\A\times V\to V$, $(a,v)\mapsto a\cdot v$, with $(a\sq a')\cdot v=a\cdot(a'\cdot v)$ and $e\cdot v=v$. Then
+$V[\vx]$ is an $\A[\vx]$-module (with the element $e\,\vx^0$) under the action induced by the action of $\A$
+(Definition~\ref{def:polybilin}):
+\[\Bigl(\sum_\alpha a_\alpha\vx^\alpha\Bigr)\cdot\Bigl(\sum_\beta v_\beta\vx^\beta\Bigr):=\sum_{\alpha,\beta}(a_\alpha\cdot v_\beta)\,\vx^{\alpha+\beta},\]
+in particular $(a\,\vx^\alpha)\cdot(v\,\vx^\beta)=(a\cdot v)\,\vx^{\alpha+\beta}$.
+\src{\cite[Theorem, b), \bg{,,Действие: $\bigl(\sum_\alpha a_\alpha\vx^\alpha\bigr)\cdot\bigl(\sum_\beta v_\beta\vx^\beta\bigr):=\ldots$``}]{NP1}.}
+\uses{\cidref{POL.08}, \cidx{ALG.14}}
+\lean{polyModule, polyModule\_\allowbreak{}act\_\allowbreak{}single}
+\status{definition; the module axioms and the formula are proved.}
+\end{definition}
+
+\begin{theorem}[\cid{POL.10}; b): $V{[}\vx{]}$ is a $\Gamma$-graded $\A{[}\vx{]}$-module]\label{thm:polyb}
+Let $\A$ be a $\Gamma$-graded associative algebra with unit $e$ and $V$ a $\Gamma$-graded $\A$-module
+($\A^\gamma\cdot V^\delta\subseteq V^{\gamma+\delta}$). Then $V[\vx]$ is a $\Gamma$-graded $\A[\vx]$-module: $\A[\vx]$
+is a $\Gamma$-graded associative algebra with unit $e\,\vx^0$, $V[\vx]=\bigoplus_\delta V[\vx]^\delta$, and
+$\A[\vx]^\gamma\cdot V[\vx]^\delta\subseteq V[\vx]^{\gamma+\delta}$.
+\src{\cite[Theorem, b), \bg{,,Ако $V$ е $\Gamma$-градуиран $\A$-модул, то $V[\vx]$ е $\Gamma$-градуиран $\A[\vx]$-модул (в случая на $\A$ -- асоциативна алгебра)``}]{NP1}.}
+\uses{\cidref{POL.08}, \cidx{ALG.14}}
+\lean{polyModule\_\allowbreak{}isGraded}
+\status{proved.}
+\end{theorem}
+
+%======================================================================
+\section{Checkable examples: monomials, pullbacks, products}
+
+\begin{proposition}[coefficients of $x_1x_2$]\label{prop:exx1x2}
+In $\K[x_1,x_2]$: $x_1x_2=\vx^{(1,1)}$, i.e. the coefficients of $x_1x_2$ are $\delta_{\alpha,(1,1)}$.
+\src{not in \cite{NP1}; an example for Definition~\ref{def:mono} and Theorem~\ref{thm:monobasis}.}
+\lean{an unnamed \texttt{example} in the file P05\_\allowbreak{}Examples}
+\status{proved.}
+\end{proposition}
+
+\begin{proposition}[pullbacks of monomials]\label{prop:expull}
+(i) $A^*(v\,\vx^\alpha)=v\,(A\vx)^\alpha$ for every $A$, $\alpha$ and $v$ (with the product $v\,q$ of
+Definition~\ref{def:tensorequiv}). (ii) $N=1$, $A=(2)$: $A^*(v\,x_1)=(2v)\,x_1$. (iii) $N=2$,
+$A=\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)$: $A^*(v\,x_1)=v\,x_2$ (the exchange of the variables).
+\src{not in \cite{NP1}; examples for Definition~\ref{def:pull}.}
+\lean{pull\_\allowbreak{}vmono (i); two unnamed \texttt{example}s in the file P05\_\allowbreak{}Examples (ii), (iii)}
+\status{proved.}
+\end{proposition}
+
+\begin{proposition}[products in $\A{[}\vx{]}$]\label{prop:exmul}
+(i) $(a\,\vx^\alpha)\sq(b\,\vx^\beta)=(a\sq b)\,\vx^{\alpha+\beta}$ in $\A[\vx]$ for every algebra $\A$. (ii) For $\A=\K$
+and $N=1$: $(1\,x_1)\cdot(1\,x_1)=1\,x_1^2$.
+\src{not in \cite{NP1}; examples for Definition~\ref{def:polyalgx}.}
+\lean{two unnamed \texttt{example}s in the file P05\_\allowbreak{}Examples}
+\status{proved.}
+\end{proposition}
+
+The register of duplicate notions is the Lean file \texttt{Duplicates}:
+\lean{Duplicates.\allowbreak{}registry, Duplicates.\allowbreak{}countBy}
+
+%======================================================================
+\appendix
+\section{Foundations dossier: notions taken from Mathlib}
+
+By decision of the author, standard linear algebra and everything below it are taken from Mathlib
+\cite{Mathlib} (v4.37.0, pinned). The notions below are used in this formalization. The textbook references were checked
+against the published tables of contents of \cite{Lang} and \cite{BourbakiE}; \cite{Lang} is cited by chapter and
+section, \cite{BourbakiE} by chapter, section and subsection.
+
+{\raggedright\begin{description}[leftmargin=0pt,itemsep=4pt,font=\normalfont\bfseries]
+\item[Field; vector space; linear and bilinear maps.] \emph{Mathlib:} \texttt{Field}, \texttt{Module},
+\texttt{LinearMap}, \texttt{LinearMap.mk$_2$}, \texttt{LinearEquiv}.\newline
+\emph{Meaning:} as in \cite{NN} \S\S1--2; a bilinear map is a linear map into a space of linear maps; a linear
+isomorphism is a bijective linear map with its inverse.\newline
+\emph{Textbook:} [L] III.1--2, XVI.1.\newline
+\emph{In this project:} $\K$, $V$, the products of \S4 (Definition~\ref{def:polybilin}).
+
+\item[Finite families; direct sums; bases.] \emph{Mathlib:} \texttt{Finsupp} (written $X\to_0Y$: functions with finite
+support), \texttt{Finsupp.single}, \texttt{Finsupp.mapRange}, \texttt{DirectSum.IsInternal}, \texttt{Module.Basis}.\newline
+\emph{Meaning:} $\N^N\to_0V$ is the space of finite families $(v_\alpha)_{\alpha\in\N^N}$ (= the direct sum
+$\bigoplus_{\alpha\in\N^N}V$); a family of subspaces is internal if the sum map from their direct sum is bijective (= the
+grading 1) of \cite{NMN}); a basis is a family whose coordinate map is an isomorphism onto the finite families.\newline
+\emph{Textbook:} [L] III.3--4; [B] II.1.6, II.1.8, II.1.11.\newline
+\emph{In this project:} multi-indices; $V[\vx]$ (Definition~\ref{def:polyv}); its grading
+(Theorem~\ref{thm:polygraded}); the monomial basis (Theorem~\ref{thm:monobasis}).
+
+\item[Free associative algebra; generators and relations.] \emph{Mathlib:} \texttt{FreeAlgebra} (the free associative
+unital $\K$-algebra on a set), \texttt{RingQuot} (the quotient of a ring or algebra by the two-sided ideal generated by
+a relation), \texttt{AlgHom}, \texttt{Commute}.\newline
+\emph{Meaning:} $\K\langle x_1,\dots,x_N\rangle$ has the words in $x_1,\dots,x_N$ as a basis and is universal for maps of
+$\{x_1,\dots,x_N\}$ into associative unital algebras; \texttt{RingQuot} is universal for morphisms that identify the
+related elements; \texttt{AlgHom} is a morphism of unital algebras.\newline
+\emph{Textbook:} [B] III.2.7 (free algebras), III.2.8 (definition of an algebra by generators and relations);
+[L] II.1 (ideals and factor rings).\newline
+\emph{In this project:} the definition of $\K[\vx]$ (Definition~\ref{def:polyalg}) and its universal property
+(Theorem~\ref{thm:polyfree}).
+
+\item[Polynomial algebra of Mathlib (tool).] \emph{Mathlib:} \texttt{MvPolynomial}, \texttt{MvPolynomial.aeval},
+\texttt{MvPolynomial.basisMonomials}.\newline
+\emph{Meaning:} the algebra of the monoid $\N^N$ with coefficients in $\K$, i.e. finite families of coefficients with the
+convolution product; its monomials form a basis.\newline
+\emph{Textbook:} [L] II.3 (polynomials and group rings); [B] III.2.9 (polynomial algebras).\newline
+\emph{In this project:} only inside the proof of Theorem~\ref{thm:monobasis} (Appendix~B, kind C-tool).
+
+\item[Tensor product.] \emph{Mathlib:} \texttt{TensorProduct} ($\otimes_\K$), \texttt{TensorProduct.map},
+\texttt{TensorProduct.mk}, \texttt{finsuppScalarLeft}.\newline
+\emph{Meaning:} the tensor product of vector spaces with its universal property for bilinear maps;
+$(X\to_0\K)\otimes V\cong(X\to_0V)$.\newline
+\emph{Textbook:} [L] XVI.1; [B] II.3.1, II.3.7.\newline
+\emph{In this project:} $\K[\vx]\otimes V\cong V[\vx]$ (Definition~\ref{def:tensorequiv}) and the pullback
+(Definitions~\ref{def:evalat}, \ref{def:pull}).
+
+\item[Matrices; the general linear group.] \emph{Mathlib:} \texttt{Matrix}, \texttt{Matrix.GeneralLinearGroup}
+(\texttt{GL}), \texttt{MonoidHom}, \texttt{Module.End}.\newline
+\emph{Meaning:} $N\times N$ matrices over $\K$ with the matrix product; $\GL(N,\K)$ is the group of invertible matrices;
+a morphism of monoids preserves products and the unit; $\End(V)$ is the monoid of linear endomorphisms under
+composition.\newline
+\emph{Textbook:} [L] XIII.1, XIII.3; [B] II.10.1--10.4, II.10.7.\newline
+\emph{In this project:} $A^*$ and the action of $\GL(N,\K)$ (Theorems~\ref{thm:pull}, \ref{thm:glact}).
+\end{description}\par}
+
+\noindent\textbf{Not taken from Mathlib} (defined exactly as in the manuscript): $\K[\vx]$ as the associative unital
+algebra with the commutation relations (built from the two Mathlib constructions above), the monomials, $V[\vx]$ and its
+components $V[\vx]^\gamma$, the substitution $q(A\vx)$, the evaluation $p(\vec y)$, the pullback $A^*$, the action of
+$\GL(N,\K)$, the algebra $\A[\vx]$, graded anticommutative algebras and the $\A[\vx]$-module $V[\vx]$. The algebras,
+gradings, parities, graded Lie algebras and modules are the author's notions of \cite{NMN} and \cite{NMM}.
+
+%======================================================================
+\section{Register of duplicate notions (manuscript \texorpdfstring{$\leftrightarrow$}{<->} Mathlib)}
+
+Generated from the Lean file \texttt{Duplicates.lean};
+every name is checked by Lean. Kinds: \textbf{T} taken from Mathlib, \textbf{D} own name for a Mathlib object,
+\textbf{C} compared on the author's instruction, \textbf{C-tool} compared only as a tool, \textbf{N} not compared. By the
+author's rule an own definition is compared with Mathlib only on instruction; for this manuscript there was no such
+instruction.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.12\linewidth}
+>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}
+>{\raggedright\arraybackslash}p{0.07\linewidth}@{}}
+\toprule
+Place & Notion: own Lean names & Mathlib & Kind\\\midrule\endhead
+par. 2 & $\K[\vx]$, the associative unital algebra generated by $x_j$ with $x_jx_k=x_kx_j$: \texttt{PolyAlg}, \texttt{Rel}, \texttt{X} & \texttt{FreeAlgebra}, \texttt{RingQuot} (built from them) & D\\
+par. 2 & $\K[\vx]$, the free commutative associative unital algebra: \texttt{lift}, \texttt{instCommRing} & \texttt{MvPolynomial}, \texttt{MvPolynomial.\allowbreak{}aeval} & C-tool\\
+par. 2 & the monomial basis; coefficients: \texttt{mono}, \texttt{monoBasis}, \texttt{coeffEquiv} & \texttt{MvPolynomial.\allowbreak{}basisMonomials} & C-tool\\
+par. 3 & $V[\vx]$: \texttt{PolyV}, \texttt{vmono} & \texttt{Finsupp} (finite families); \texttt{PolynomialModule} (one variable; not compared) & D\\
+par. 3 & $V[\vx]^\gamma$, $V[\vx]=\bigoplus_\gamma V[\vx]^\gamma$: \texttt{polyDeg} & \texttt{DirectSum.\allowbreak{}IsInternal} & N\\
+par. 4 & the pullback $A^*$: \texttt{pull}, \texttt{linSub}, \texttt{substAlg}, \texttt{evalAt} & \texttt{MvPolynomial.\allowbreak{}aeval} (substitution) & N\\
+par. 5 & the action of $\GL(N,\K)$: \texttt{glAct}, \texttt{pullEquiv} & \texttt{Matrix.\allowbreak{}GeneralLinearGroup}, \texttt{MulAction} & N\\
+Theorem a) & $\A[\vx]$: \texttt{polyAlgX}, \texttt{polyBilin} & \texttt{AddMonoidAlgebra}, \texttt{MvPolynomial} (commutative coefficients only) & N\\
+Theorem a) & graded anticommutative algebra: \texttt{IsGradedAnticommAlg} & \texttt{LieRing} (ungraded) & N\\
+Theorem b) & $V[\vx]$ as an $\A[\vx]$-module: \texttt{polyModule} & \texttt{PolynomialModule} & N\\
+\bottomrule
+\end{longtable}}
+
+%======================================================================
+\section{Independent back-translation: result}
+
+An independent agent received only the outputs of \texttt{\#check} (with binder types) for all
+declarations of the namespace and the bodies of the definitions without comments (with the bodies of the few
+definitions of \cite{NMN} and \cite{NMM} on which they rest); it did not see the manuscript \cite{NP1}, this document or
+the \texttt{.lean} files. It wrote a translation into mathematical English with 18 ``NOTE'' lines. All 84 names it received are covered. The
+comparison with this blueprint, point by point:
+
+\begin{enumerate}[leftmargin=1.4em,label=(\arabic*)]
+\item \emph{Agreement.} The translation describes exactly the definitions and statements of \S\S1--4 above: $\K[\vx]$ as
+the quotient of the free associative unital algebra by the commutation relations, its universal property for pairwise
+commuting elements, the monomial basis and the coefficients, $V[\vx]$ as the finite families indexed by $\N^N$, the
+components $V[\vx]^\gamma$ taken coefficientwise and the grading theorem, the isomorphism $\K[\vx]\otimes V\cong V[\vx]$,
+the substitution $p(\vec y)$, the pullback with $(A\vx)_j=\sum_kA_{jk}x_k$ and $(AB)^*=B^*A^*$, the action
+$A\mapsto(A^{-1})^*$ of $\GL(N,\K)$, the algebra $\A[\vx]$ and the transfer of each type (graded, associative, unit
+$e\,\vx^0$, graded commutative, graded anticommutative, graded Lie), and the graded module $V[\vx]$.
+\item \emph{Hypotheses (fixed).} The hypothesis that equality in $\Gamma$ is decidable was not used in the statements of
+Theorem~\ref{thm:pull}\,(iii) and Theorem~\ref{thm:glact}\,(iii); it was removed, and a supplementary \texttt{\#check}
+confirmed that the statements are otherwise unchanged. In Theorem~\ref{thm:polygraded} the hypothesis that $\Gamma$ is
+an abelian group is needed by the proof, not by the statement; it stays, since every grading of the project is indexed
+by an abelian group.
+\item \emph{Names.} \texttt{polyDeg} names the component of degree $\gamma\in\Gamma$ (as \texttt{homDeg} in
+\cite{NMM}), not the polynomial degree in the variables; \texttt{evalAt} is the substitution $p(\vec y)$ of polynomials
+$y_j$ for the variables (Definition~\ref{def:evalat}), evaluation at a point of $\K^N$ being the case of constant $y_j$.
+Both meanings are stated in this document.
+\item \emph{Points that are as intended.} The variables have degree $0$ and parity $0$, so every type transfers with the
+same parity (Definition~\ref{def:polydeg}); the matrix acts on the column $\vx$, hence $A\mapsto A^*$ reverses products
+(Theorem~\ref{thm:pull}) and the action of $\GL(N,\K)$ uses $A^{-1}$ (Theorem~\ref{thm:glact}); the sign rule of graded
+anticommutative algebras is the antisymmetry of graded Lie algebras (Definition~\ref{def:anticomm}) and is the graded
+form of the anticommutative algebras of \cite{NMN}, while $a\sq a'=(-1)^{[\gamma]_2[\gamma']_2}a'\sq a$ is ``graded
+commutative''; in characteristic $2$ all signs are $+1$ (as for the notions of \cite{NMN}); a graded module requires an
+associative unital algebra (\cite{NMN}, point 4)); the case $N=0$ is allowed and gives $\K[\vx]=\K$, $V[\vx]=V$; the
+algebra $\K$ in Proposition~\ref{prop:coeffmul} is the field with its own multiplication (\cite{NMN}).
+\item \emph{Not stated in the manuscript.} The agent observes that nothing relates $A^*$ to the products of \S4 (for
+example, that $A^*$ is a morphism of the algebra $\A[\vx]$) and that $V[\vx]$ is not made a $\K[\vx]$-module except
+through the isomorphism of Definition~\ref{def:tensorequiv}; the manuscript does not state these facts.
+\end{enumerate}
+No serious discrepancy between the manuscript and the Lean code was found.
+
+%======================================================================
+\section{Register of concepts}\label{app:register}
+
+Every concept of \cite{NP1} has an identifier POL.$n$ from the project's register of concepts. It stands in parentheses after the number of each item that defines or states the concept (for example Definition~1.1 (POL.01)), and the Uses line of an item lists the concepts on which it depends; identifiers ALA.$n$, ALG.$n$ and DIF.$n$ refer to the blueprints of \cite{NN}, \cite{NMN} and \cite{NMM}. The table lists the concepts in the order in which \cite{NP1} introduces them. \emph{Items}: the items of this blueprint that carry the identifier; \emph{Mathlib}: the corresponding Mathlib notions recorded in the register (tool: used only inside proofs; foundation: standard linear algebra taken from Mathlib; D, as in Appendix~B: own name for a Mathlib object). The relation of each notion to Mathlib is described in Appendices~A and~B; by the author's rule an own definition is not identified with a Mathlib notion without the author's instruction.
+
+{\footnotesize\setlength{\tabcolsep}{2.5pt}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.125\linewidth}>{\raggedright\arraybackslash}p{0.075\linewidth}>{\raggedright\arraybackslash}p{0.125\linewidth}>{\raggedright\arraybackslash}p{0.205\linewidth}@{}}
+\toprule
+ID & Concept & Source & Items & Uses & Mathlib\\\midrule\endhead
+\conceptgroup{1}{The polynomial algebra \texorpdfstring{$\K[\vx]$}{K[x]}}
+\conceptrow{POL.01}{$\K[\vx]=\K[x_1,\dots,x_N]$: the associative unital $\K$-algebra generated by $x_1,\dots,x_N$ with the relations $x_jx_k=x_kx_j$; commutative; the free commutative associative unital algebra}{\cite[par.~2]{NP1}}{\citem{1.1}, \citem{1.2}, \citem{1.3}}{\cidx{ALG.01}, \cidx{ALG.04}, \cidx{ALG.08}}{\texttt{FreeAlgebra}, \texttt{RingQuot} (foundation); \texttt{Mv\allowbreak{}Polynomial} (tool)}
+\conceptrow{POL.02}{monomials $\vx^\alpha$, $\vx^\alpha\vx^\beta=\vx^{\alpha+\beta}$; they form a basis: $p=\sum_\alpha p_\alpha\vx^\alpha$ with coefficients in $\K$}{\cite[par.~2]{NP1}}{\citem{1.4}, \citem{1.5}}{\cidref{POL.01}, \cidx{ALA.09}, \cidx{ALA.11}}{\texttt{Mv\allowbreak{}Polynomial.\allowbreak{}basis\allowbreak{}Monomials} (tool)}
+\conceptgroup{2}{\texorpdfstring{$V[\vx]$}{V[x]} and its grading}
+\conceptrow{POL.03}{$V[\vx]$: polynomials $\sum_\alpha v_\alpha\vx^\alpha$ with coefficients in $V$}{\cite[par.~3]{NP1}}{\citem{2.1}}{\cidx{ALA.05}, \cidref{POL.02}}{\texttt{Finsupp} (foundation)}
+\conceptrow{POL.04}{$V[\vx]^\gamma:=V^\gamma[\vx]$; Theorem: $V[\vx]=\bigoplus_\gamma V[\vx]^\gamma$}{\cite[par.~3]{NP1}}{\citem{2.2}, \citem{2.3}}{\cidref{POL.03}, \cidx{ALG.11}}{\texttt{Direct\allowbreak{}Sum.\allowbreak{}Is\allowbreak{}Internal} (foundation)}
+\conceptgroup{3}{The pullback \texorpdfstring{$A^*$}{A*} and the action of \texorpdfstring{$\GL(N,\K)$}{GL(N,K)}}
+\conceptrow{POL.05}{pullback $A^*\colon V[\vx]\to V[\vx]$, $p(\vx)\mapsto p(A\vx)$, for $A\in\Mat_N(\K)$; $(A\vx)_j=\sum_kA_{jk}x_k$}{\cite[par.~4]{NP1}}{\citem{3.1}, \citem{3.2}, \citem{3.3}, \citem{3.4}}{\cidref{POL.01}, \cidref{POL.03}}{\texttt{Mv\allowbreak{}Polynomial.\allowbreak{}aeval} (not compared)}
+\conceptrow{POL.06}{$A^*\in\End^0(V[\vx])$, $(AB)^*=B^*A^*$, $1^*=\mathrm{id}$: a right action}{\cite[par.~4]{NP1}}{\citem{3.5}}{\cidref{POL.04}, \cidref{POL.05}, \cidx{DIF.01}}{---}
+\conceptrow{POL.07}{the action $A\mapsto A^{*-1}=(A^{-1})^*$ of $\GL(N,\K)$ on $V[\vx]$}{\cite[par.~5]{NP1}}{\citem{3.6}}{\cidref{POL.06}}{\texttt{Matrix.\allowbreak{}General\allowbreak{}Linear\allowbreak{}Group} (foundation)}
+\conceptgroup{4}{\texorpdfstring{$\A[\vx]$}{A[x]} and \texorpdfstring{$V[\vx]$}{V[x]} as an \texorpdfstring{$\A[\vx]$}{A[x]}-module}
+\conceptrow{POL.08}{Theorem a): $\A[\vx]$ with $(a\vx^\alpha)\sq(b\vx^\beta)=(a\sq b)\vx^{\alpha+\beta}$ is a $\Gamma$-graded algebra of the same type as $\A$ (associative, unital, graded commutative, graded Lie); agreement with $\K[\vx]$}{\cite[Theorem, a)]{NP1}}{\citem{4.1}, \citem{4.2}, \citem{4.3}, \citem{4.6}}{\cidref{POL.03}, \cidref{POL.04}, \cidx{ALG.02}, \cidx{ALG.12}, \cidx{ALG.13}, \cidx{DIF.05}}{\texttt{Add\allowbreak{}Monoid\allowbreak{}Algebra} (not compared)}
+\conceptrow{POL.09}{graded anticommutative algebra: $a\sq a'=-(-1)^{[\gamma]_2[\gamma']_2}a'\sq a$; Theorem a) for it}{\cite[Theorem, a)]{NP1}}{\citem{4.4}, \citem{4.5}}{\cidx{ALG.12}, \cidx{ALG.13}}{---}
+\conceptrow{POL.10}{Theorem b): $V$ a $\Gamma$-graded $\A$-module ($\A$ associative, unital) $\Rightarrow$ $V[\vx]$ is a $\Gamma$-graded $\A[\vx]$-module}{\cite[Theorem, b)]{NP1}}{\citem{4.7}, \citem{4.8}}{\cidref{POL.08}, \cidx{ALG.14}}{\texttt{Polynomial\allowbreak{}Module} (not compared)}
+\bottomrule
+\end{longtable}}
+
+%======================================================================
+\begin{thebibliography}{Mathlib}
+\addcontentsline{toc}{section}{References}
+
+\bibitem[NP1]{NP1} \href{https://drive.google.com/file/d/1jp1eQHoJm_8koJssgMPJtEaFeIbZQ3g6/view}{Polynomials with coefficients in graded spaces}, typeset of \href{https://drive.google.com/file/d/1yP2xHRE3jQVXeg02mSLmAoMAfRgoC3YI/view}{handwritten notes}.
+
+\bibitem[NMM]{NMM} \href{https://drive.google.com/file/d/1PgZSvdZAXB7yWLNE0LJUqVlMahD-n_Gn/view}{\bg{Градуирани диференцирания}} (\emph{Graded morphisms, graded Lie algebras and graded derivations}), typeset of \href{https://drive.google.com/file/d/11iIIdW_oKKbHaMGNU8ZFS9gjWofmXOf8/view}{handwritten notes}.
+
+\bibitem[NMN]{NMN} \href{https://drive.google.com/file/d/1PYM-_V8YoaDZyaV5DP5SfEBJG93h8VV5/view}{\bg{Общо понятие за алгебра}} (\emph{The general notion of algebra}), typeset of \href{https://drive.google.com/file/d/12kTgt7Jaaa3kRb5SR5jcTGUTJmuh7qyW/view}{handwritten notes}.
+
+\bibitem[NN]{NN} \href{https://drive.google.com/file/d/1m0uJ_0GIHfugZ09Lnc2rhkAl9Y5rGY_J/view}{\bg{Конспект по линейна алгебра за напреднали}} (\emph{Synopsis of Advanced Linear Algebra}), typeset of \href{https://drive.google.com/file/d/12DfGvh3Cy4U84gLBuhBIHKdOrX_RizOk/view}{handwritten notes} (\href{https://drive.google.com/file/d/12DfGvh3Cy4U84gLBuhBIHKdOrX_RizOk/view}{part~1}, \href{https://drive.google.com/file/d/1-Vs0JD0D84P1JZwcSz7yAwYLNvctZaj0/view}{part~2}).
+
+\bibitem[L]{Lang} S.~Lang, \emph{Algebra}, revised third edition, Graduate Texts in Mathematics 211, Springer, New York, 2002.
+DOI: \href{https://doi.org/10.1007/978-1-4613-0041-0}{10.1007/978-1-4613-0041-0}.
+
+\bibitem[B]{BourbakiE} N.~Bourbaki, \emph{Algebra I, Chapters 1--3}, Elements of Mathematics, Springer, Berlin, 1989 (English
+translation of 1974); Ch.~III treats algebras, graded algebras and their derivations; the French second edition \cite{BourbakiF} has the same chapters.
+
+\bibitem[BF]{BourbakiF} N.~Bourbaki, \emph{Alg\`ebre, Chapitres 1 \`a 3}, 2nd ed., Springer, Berlin, 2007.
+DOI: \href{https://doi.org/10.1007/978-3-540-33850-5}{10.1007/978-3-540-33850-5}.
+
+\bibitem[Mathlib]{Mathlib} The mathlib Community, The Lean mathematical library, in: \emph{Proceedings of the 9th ACM SIGPLAN International
+Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, pp.~367--381.
+DOI: \href{https://doi.org/10.1145/3372885.3373824}{10.1145/3372885.3373824}. Version used: Mathlib v4.37.0 (pinned).
+
+\bibitem[Lean4]{Lean4} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in: \emph{Automated Deduction --
+CADE~28}, Lecture Notes in Computer Science, Springer, 2021, pp.~625--635.
+DOI: \href{https://doi.org/10.1007/978-3-030-79876-5_37}{10.1007/978-3-030-79876-5\_37}. Version used: Lean v4.37.0.
+\end{thebibliography}
+
+\end{document}
