@@ -197,12 +197,20 @@
       try { history.replaceState(null, '', name === 'article' ? location.pathname + location.search : '#panel-' + name); } catch (err) { /* file:// may refuse */ }
     });
   });
+  /* rule W26: a target inside a closed <details> (the items of the list of preliminary basic concepts) opens it */
+  function openDetails(el) {
+    var d = el && el.closest ? el.closest('details') : null;
+    var opened = false;
+    while (d) { if (!d.open) { d.open = true; opened = true; } d = d.parentElement ? d.parentElement.closest('details') : null; }
+    return opened;
+  }
   function followHash() {
     var id = decodeURIComponent(location.hash.slice(1));
     if (!id) return;
     if (id.indexOf('panel-') === 0 && $('#' + id)) { showTab(id.slice(6)); return; }
     var el = document.getElementById(id);
     if (!el) return;
+    if (openDetails(el)) el.scrollIntoView();
     var panel = el.closest('.tab-panel');
     if (panel && panel.hasAttribute('hidden')) { showTab(panel.id.slice(6)); el.scrollIntoView(); }
   }
@@ -217,6 +225,7 @@
     if (!id || id === 'top' || id.indexOf('panel-') === 0) return;
     var el = document.getElementById(id);
     if (!el) return;
+    openDetails(el);
     var panel = el.closest('.tab-panel');
     if (panel && panel.hasAttribute('hidden')) showTab(panel.id.slice(6));
     if (location.hash === '#' + id) { e.preventDefault(); el.scrollIntoView(); }
