@@ -461,3 +461,14 @@ html[data-theme=dark] mark.ts-corr mjx-container use,html[data-theme=dark] mark.
 details.bc-bp { margin: .5em 0 .2em; }
 details.bc-bp > summary { cursor: pointer; color: var(--link, #3366cc); font-family: var(--font-sans); font-size: .9rem; }
 details.bc-bp > .bc-bp-body { margin-top: .4em; padding-left: .4em; }
+
+/* rule W28: the author's documents beside the English sources, with how they were used */
+.src-use{text-indent:0;margin:.25em 0 .1em;color:var(--muted);font-size:.84rem;line-height:1.45}
+.src-k{font-weight:600;color:var(--text)}
+.src-docs{background:var(--bg-box);border:1px solid var(--border-soft);border-radius:4px;padding:.6em .9em;margin:.2em 0 1em;font-size:.88rem}
+.src-head{font-family:var(--font-sans);font-weight:600;margin:0 0 .35em}
+ol.src-chain{margin:.2em 0 .4em 1.4em;padding:0}
+ol.src-chain li{margin:.22em 0}
+.src-gives{margin:.3em 0 0;color:var(--muted)}
+.ts-orig{text-transform:none;letter-spacing:0;font-size:.8rem}
+.mat-use{display:block;color:var(--muted);font-size:.84rem;margin:.1em 0 .35em}
