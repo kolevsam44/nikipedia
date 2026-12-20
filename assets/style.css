@@ -472,3 +472,10 @@ ol.src-chain li{margin:.22em 0}
 .src-gives{margin:.3em 0 0;color:var(--muted)}
 .ts-orig{text-transform:none;letter-spacing:0;font-size:.8rem}
 .mat-use{display:block;color:var(--muted);font-size:.84rem;margin:.1em 0 .35em}
+
+/* rule W29: a concept introduced in the Article tab after the blueprint */
+.ts-bp{border-left:3px solid var(--border);background:var(--bg-box);padding:.45em .9em .5em;margin:.9em 0}
+.ts-bp-head{font-family:var(--font-sans);font-size:.85rem;color:var(--muted);margin:0 0 .3em}
+.ts-bp-head a{font-weight:600}
+.ts-bp-src{font-size:.82rem;color:var(--muted);margin:.35em 0 0}
+.ts-bp:target{background:var(--target)}
