@@ -1,0 +1,583 @@
+\documentclass[12pt]{article}
+
+% STYLE
+\usepackage[T2A,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,bulgarian]{babel}
+%\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{indentfirst}
+
+%%% ДА СЕ БЛОКИРА ЗА A4-формат:
+\geometry{paperwidth=120mm,paperheight=251.75mm,left=8pt,right=8pt,top=8pt,bottom=8pt,heightrounded}\setstretch{1.2}
+
+%%% Включи за препратки:
+\usepackage[unicode=true,pdfencoding=auto,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\usepackage{amsmath, amssymb, amsfonts, amsthm, mathtools}
+\numberwithin{equation}{section}
+
+\usepackage{textcomp}
+
+\usepackage{mathrsfs}
+
+\usepackage{tikz}
+\usetikzlibrary{
+arrows.meta,
+calc,
+decorations.pathreplacing,
+matrix,
+positioning
+}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Забележка}[section]
+
+%%% ------------------------------------------------------------------
+%%% ДОБАВКИ КЪМ ШАПКАТА (за този документ)
+%%% ------------------------------------------------------------------
+\usepackage{xcolor}
+\usepackage{enumitem}
+\newcommand{\bg}[1]{\foreignlanguage{bulgarian}{#1}}
+
+% Означения
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\vz}{\vec{\mathrm{z}}}
+\newcommand{\vx}{\vec{\mathrm{x}}}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Hom}{Hom}
+\usepackage{stmaryrd}
+\newcommand{\ps}[1]{[\![#1]\!]}
+\newcommand{\pd}{\partial}
+
+% Редове „Source / Lean / Status“
+\definecolor{leangreen}{RGB}{0,110,50}
+\definecolor{srcblue}{RGB}{0,60,140}
+\newcommand{\src}[1]{\par\noindent{\raggedright\small\color{srcblue}\textbf{Source:} #1\par}}
+\newcommand{\lean}[1]{\par\noindent{\raggedright\small\color{leangreen}\textbf{Lean:} \texttt{#1}\par}}
+\newcommand{\status}[1]{\par\noindent{\raggedright\small\textbf{Status:} #1\par}}
+
+% тесен формат: позволява по-разредени редове вместо препълване
+\setlength{\emergencystretch}{3em}
+
+% Теоремни среди на английски (средата remark от шапката е „Забележка“)
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{convention}[definition]{Convention}
+\newtheorem{bpremark}[definition]{Remark}
+\theoremstyle{plain}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{exercise}[definition]{Exercise}
+
+\usepackage{longtable,booktabs,array}
+%%% ------------------------------------------------------------------
+%%% Concept identifiers: \cid in item headings (the first occurrence of an identifier is the target of its
+%%% links), \cidref / \cidx in Uses lines (\cidx: identifier of another blueprint), \uses, and the rows of the
+%%% register of concepts.
+\makeatletter
+\newcommand{\cid}[1]{\@ifundefined{cid@#1}{\global\@namedef{cid@#1}{}\hypertarget{cid:#1}{#1}}{#1}}
+\makeatother
+\newcommand{\cidref}[1]{\hyperlink{cid:#1}{#1}}
+\newcommand{\cidx}[1]{#1}
+\newcommand{\citem}[1]{#1}
+\newcommand{\headbreak}{\leavevmode\par}
+\newcommand{\uses}[1]{\par\noindent{\raggedright\small\textbf{Uses:} #1\par}}
+\newcommand{\conceptgroup}[2]{\multicolumn{6}{@{}p{\linewidth}@{}}{\rule{0pt}{2.6ex}\textbf{\S#1\ #2}}\\[1pt]}
+\newcommand{\conceptrow}[6]{\cidref{#1} & #2 & #3 & #4 & #5 & #6\\}
+
+\title{Blueprint NP37 of the formalization:\\[2pt]
+\emph{differential and semi-differential operators on modules, localizations, completions and the residue}\\[2pt]
+\large --- definitions and statements only}
+\author{PersonalBasicMath /\\ Basic Differential and Semi-differential Operators}
+\date{21 December 2026}
+
+\begin{document}
+\selectlanguage{english}
+\maketitle
+
+\noindent This document lists every definition and statement of Sections~2--6 and~9 of the author's publication
+\cite{Nik21} as formalized in Lean~4 \cite{Lean4} with Mathlib \cite{Mathlib}, in mathematical English and without
+proofs. Each item has four lines: \textbf{Source} (the place in \cite{Nik21}, cited as \cite[\emph{place}]{Nik21}),
+\textbf{Uses} (the concepts on which the item depends), \textbf{Lean} (the names of the Lean declarations, namespace \texttt{PersonalBasicMath.NPubl}) and
+\textbf{Status}. An identifier in parentheses after the number of an item, such as (NP37.01), names the concept of the
+publication that the item defines or states; Appendix~D is the register of these concepts (ALA.$n$, ALG.$n$, POL.$n$,
+PSR.$n$ and PLOC.$n$ refer to the blueprints of the author's notes). Sections~1, 7, 8 and~10--11 of \cite{Nik21}
+(introduction, operads, vertex algebras) and the parts of Section~9 that use the operads are not formalized.
+
+\tableofcontents
+
+\section*{Conventions}
+\addcontentsline{toc}{section}{Conventions}
+
+\begin{itemize}[leftmargin=1.2em]
+\item $\K$ is a field of characteristic $0$; algebras are commutative, associative and unital (the text allows algebras
+without unit in Sections~2--4; the formalization takes them unital).
+\item Algebras, modules and morphisms of algebras are the notions of the author's notes on algebras (ALG.01, ALG.04,
+ALG.08, ALG.14); $\K[\vec t]$, $V[\vec t]$, $V\ps{\vec t}$ and their derivatives are those of POL.01, PSR.01, PSR.10,
+PSR.11; the fractions $m/r^n$ are those of PLOC.01; linear topologies and completions those of PSR.12, PSR.13.
+\item ``Proved'' means that Lean has checked the proof completely: no \texttt{sorry}, and only the three standard axioms
+of Lean (propositional extensionality, choice, quotient soundness).
+\item The author's definitions are the definitions in Lean. They are \emph{not} identified with Mathlib notions. The
+statements of Sections~2--5 are proved for the algebras and modules of the project (namespace \texttt{N37P}); for
+the proofs, the algebras and modules of the project are also given Mathlib's ring and module structures
+(Proposition~\ref{np37:prop:tools}, a tool only), on which the earlier formalization (namespaces \texttt{N37},
+\texttt{N37Port}) is written; Appendix~B records these comparisons.
+\item Standard linear algebra and the tensor products are taken from Mathlib by the author's permission; Appendix~A lists
+these notions.
+\item Every Lean declaration of the formalization of this publication appears in some \textbf{Lean} line;
+the auxiliary declarations are listed at the end of each section.
+\item Appendix~B is the register of notions that exist both in the publication and in Mathlib; Appendix~C reports the
+independent back-translation of the Lean code; Appendix~D is the register of the concepts NP37.$n$.
+\end{itemize}
+
+%======================================================================
+\section{Differential operators on modules}
+
+\begin{definition}[\cid{NP37.01}; differential operators]\label{np37:def:do}
+\(A\) is a commutative associative algebra with unit and \(M,N\) are \(A\)-modules, in the sense of Rings, Algebras, Gradings; \(u^{\{a\}}:=a\cdot u-u\cdot a\), \(D^0_A(M,N):=\{u\mid u^{\{a\}}=0\}\), \(D^{k+1}_A(M,N):=\{u\mid u^{\{a\}}\in D^k_A(M,N)\ \forall a\}\), \(D_A=\bigcup_k D^k_A\).
+\src{\cite[Sect.~2, (2.1)]{Nik21}}
+\uses{\cidx{ALG.01}, \cidx{ALG.04}, \cidx{ALG.14}, \cidx{ALA.03}}
+\lean{Alg\allowbreak{}Bridge.\allowbreak{}CAlg, Alg\allowbreak{}Bridge.\allowbreak{}brkA, Alg\allowbreak{}Bridge.\allowbreak{}brkA\_\allowbreak{}apply, Alg\allowbreak{}Bridge.\allowbreak{}DOA, Alg\allowbreak{}Bridge.\allowbreak{}mem\_\allowbreak{}DOA\_\allowbreak{}zero, Alg\allowbreak{}Bridge.\allowbreak{}mem\_\allowbreak{}DOA\_\allowbreak{}succ, Alg\allowbreak{}Bridge.\allowbreak{}DOAall, N37.\allowbreak{}brk, N37.\allowbreak{}lact, N37.\allowbreak{}ract, N37.\allowbreak{}DO, N37.\allowbreak{}mem\_\allowbreak{}DO\_\allowbreak{}zero, N37.\allowbreak{}mem\_\allowbreak{}DO\_\allowbreak{}succ, N37.\allowbreak{}DOall}
+\status{definitions.}
+\end{definition}
+
+\begin{proposition}[\cid{NP37.01}; basic properties; Proposition 2.1 (a)]\label{np37:prop:basic}
+\((u^{\{a\}})^{\{b\}}=(u^{\{b\}})^{\{a\}}\); the Leibniz rule \(u^{\{ab\}}=a\cdot u^{\{b\}}+u^{\{a\}}\cdot b\); \(D^0_A=\mathrm{Hom}_A\); \(D^0\subseteq D^1\subseteq\cdots\); \(D^k_A\) is a bimodule; \(v\circ u\in D^{k+l}_A\) for \(u\in D^k_A\), \(v\in D^l_A\).
+\src{\cite[(2.2)--(2.4), (2.9), Proposition~2.1~(a)]{Nik21}}
+\uses{\cidref{NP37.01}}
+\lean{N37P.\allowbreak{}brkA\_\allowbreak{}comm, N37P.\allowbreak{}brkA\_\allowbreak{}mul, N37P.\allowbreak{}mem\_\allowbreak{}DOA\_\allowbreak{}zero\_\allowbreak{}iff, N37P.\allowbreak{}DOA\_\allowbreak{}mono, N37P.\allowbreak{}lact\_\allowbreak{}mem\_\allowbreak{}DOA, N37P.\allowbreak{}ract\_\allowbreak{}mem\_\allowbreak{}DOA, N37P.\allowbreak{}comp\_\allowbreak{}mem\_\allowbreak{}DOA, N37.\allowbreak{}brk\_\allowbreak{}comm, N37.\allowbreak{}lact\_\allowbreak{}brk, N37.\allowbreak{}ract\_\allowbreak{}brk, N37.\allowbreak{}brk\_\allowbreak{}mul, N37.\allowbreak{}it\allowbreak{}Brk, N37.\allowbreak{}mem\_\allowbreak{}DO\_\allowbreak{}iff\_\allowbreak{}it\allowbreak{}Brk, N37.\allowbreak{}DO\_\allowbreak{}mono, N37.\allowbreak{}lact\_\allowbreak{}mem\_\allowbreak{}DO, N37.\allowbreak{}ract\_\allowbreak{}mem\_\allowbreak{}DO, N37.\allowbreak{}comp\_\allowbreak{}mem\_\allowbreak{}DO}
+\status{proved.}
+\end{proposition}
+
+\begin{proposition}[\cid{NP37.02}; tensor products of differential operators (Proposition 2.1 (b))]\label{np37:prop:tensor}
+\(M_1\otimes M_2\) is a module over \(A_1\otimes A_2\), and \(u_1\otimes u_2\in D^{k_1+k_2}(M_1\otimes M_2,N_1\otimes N_2)\) for \(u_j\in D^{k_j}_{A_j}(M_j,N_j)\), also for \(\vartheta_j\)-differential operators.
+\src{\cite[Proposition~2.1~(b), (2.5), (2.6)]{Nik21}}
+\uses{\cidref{NP37.01}, \cidx{ALA.33}, \cidx{ALA.36}}
+\lean{N37\allowbreak{}Port.\allowbreak{}tensor\allowbreak{}Action\allowbreak{}Hom, N37\allowbreak{}Port.\allowbreak{}tensor\allowbreak{}Module\_\allowbreak{}smul\_\allowbreak{}tmul, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}tmul\_\allowbreak{}map, N37\allowbreak{}Port.\allowbreak{}map\_\allowbreak{}mem\_\allowbreak{}diff\allowbreak{}Ops, N37.\allowbreak{}hom\allowbreak{}Tensor\allowbreak{}Hom\allowbreak{}Map\_\allowbreak{}injective, N37.\allowbreak{}map\_\allowbreak{}mem\_\allowbreak{}DO, N37.\allowbreak{}tensorDO, N37.\allowbreak{}tensorDO\_\allowbreak{}injective}
+\status{proved.}
+\end{proposition}
+
+\begin{proposition}[\cid{NP37.03}; differential operators on polynomials (Example 2.1)]\label{np37:prop:ex21}
+For \(A=\mathbb{K}[\vec t]\) with the coordinates and derivatives of Polynomials and Power Series, every \(u\in D^k_A(A,N)\) is uniquely \(u(f)=\sum_{|s|\le k}(\partial_s f)\,U_s\) with symmetric coefficients (indexed by multisets), and \(J_k\mathbb{K}[\vec t]\) is free with the basis \(P_s\).
+\src{\cite[Example~2.1, (2.7)]{Nik21}}
+\uses{\cidref{NP37.01}, \cidx{POL.01}, \cidx{PSR.10}}
+\lean{N37P.\allowbreak{}kCAlg, N37P.\allowbreak{}tX, N37P.\allowbreak{}kCAlg\_\allowbreak{}mul, N37P.\allowbreak{}kCAlg\_\allowbreak{}add, N37P.\allowbreak{}kCAlg\_\allowbreak{}one, N37P.\allowbreak{}kCAlg\_\allowbreak{}algebra\allowbreak{}Map, N37P.\allowbreak{}adjoin\_\allowbreak{}tX, N37P.\allowbreak{}dP, N37P.\allowbreak{}poly\allowbreak{}CoordP, N37P.\allowbreak{}poly\allowbreak{}CoordP\_\allowbreak{}d\_\allowbreak{}apply, N37P.\allowbreak{}example\_\allowbreak{}2\_\allowbreak{}1, N37P.\allowbreak{}example\_\allowbreak{}2\_\allowbreak{}1\_\allowbreak{}mem, N37P.\allowbreak{}jet\allowbreak{}BasisP, N37.\allowbreak{}Coord, N37.\allowbreak{}Coord.\allowbreak{}Dsum\_\allowbreak{}mem\_\allowbreak{}DO, N37.\allowbreak{}Coord.\allowbreak{}exists\allowbreak{}Unique\_\allowbreak{}Dsum, N37.\allowbreak{}Is\allowbreak{}Symm, N37.\allowbreak{}example\_\allowbreak{}2\_\allowbreak{}1, N37.\allowbreak{}example\_\allowbreak{}2\_\allowbreak{}1\_\allowbreak{}mem, N37.\allowbreak{}example\_\allowbreak{}2\_\allowbreak{}1\_\allowbreak{}ordered}
+\status{proved; the coefficients are unique as symmetric coefficients.}
+\end{proposition}
+
+\begin{proposition}[\cid{NP37.04}; jets (Remark 2.1)]\label{np37:prop:jets}
+The jets give the isomorphism $\Hom_A(J_kA,N)\cong\mathrm D^k_A(A,N)$, $\tilde u\mapsto\tilde u\circ j_k$ (a bijection that is additive and $\K$-linear). For $\K[\vec t]$ the module $J_k\K[\vec t]$ is free with the basis $P_s$, $s$ running over the multisets of indices of size $\leqslant k$, and $j_k(f)=\sum_s(\pd_sf)P_s$.
+\src{\cite[Remark~2.1, (2.8)]{Nik21}}
+\uses{\cidref{NP37.01}, \cidref{NP37.03}}
+\lean{N37P.\allowbreak{}self\allowbreak{}Mod, N37P.\allowbreak{}DOA\_\allowbreak{}self\_\allowbreak{}eq, N37P.\allowbreak{}jet\allowbreak{}Repr, N37.\allowbreak{}Jet, N37.\allowbreak{}jet, N37.\allowbreak{}jet\_\allowbreak{}mem\_\allowbreak{}DO, N37.\allowbreak{}jet\allowbreak{}Lift, N37.\allowbreak{}jet\allowbreak{}Lift\_\allowbreak{}unique, N37.\allowbreak{}jet\allowbreak{}Equiv, N37.\allowbreak{}jet\allowbreak{}Equiv\_\allowbreak{}add, N37.\allowbreak{}jet\allowbreak{}Equiv\_\allowbreak{}smul, N37.\allowbreak{}Coord.\allowbreak{}jet\_\allowbreak{}eq, N37.\allowbreak{}Coord.\allowbreak{}jet\allowbreak{}Basis, N37.\allowbreak{}Coord.\allowbreak{}coef\_\allowbreak{}eq\_\allowbreak{}jet\allowbreak{}Lift}
+\status{proved.}
+\end{proposition}
+
+\begin{proposition}[tools: the ring and module structures]\label{np37:prop:tools}
+For transporting proofs, \(A\) and \(M\) are also given the ring and module structures of Mathlib built from the algebra and the module of the project; the differential operators of the project are exactly the differential operators for these structures.
+\src{\cite[a tool.]{Nik21}}
+\uses{\cidref{NP37.01}, \cidx{ALG.01}}
+\lean{Alg\allowbreak{}Bridge.\allowbreak{}ARing, Alg\allowbreak{}Bridge.\allowbreak{}ARing.\allowbreak{}of, Alg\allowbreak{}Bridge.\allowbreak{}ARing.\allowbreak{}mul\_\allowbreak{}def, Alg\allowbreak{}Bridge.\allowbreak{}ARing.\allowbreak{}one\_\allowbreak{}def, Alg\allowbreak{}Bridge.\allowbreak{}AMod, Alg\allowbreak{}Bridge.\allowbreak{}AMod.\allowbreak{}smul\_\allowbreak{}def, Alg\allowbreak{}Bridge.\allowbreak{}brkA\_\allowbreak{}eq, Alg\allowbreak{}Bridge.\allowbreak{}DOA\_\allowbreak{}eq, Alg\allowbreak{}Bridge.\allowbreak{}DOAall\_\allowbreak{}eq}
+\status{tools; proved.}
+\end{proposition}
+
+\begin{bpremark}[auxiliary declarations of \S1]\label{np37:aux:1}
+Auxiliary definitions and lemmas: the brackets $u^{\{a\}}$ and their iterates, the coordinate systems and the iterated derivatives of Example~2.1, the jets, the tensor products, and the same notions for Mathlib's modules (the earlier formalization).
+\lean{N37.\allowbreak{}mul\allowbreak{}Op, N37.\allowbreak{}mul\allowbreak{}Op\_\allowbreak{}apply, N37.\allowbreak{}lact\_\allowbreak{}apply, N37.\allowbreak{}ract\_\allowbreak{}apply, N37.\allowbreak{}brk\_\allowbreak{}apply, N37.\allowbreak{}brk\_\allowbreak{}add, N37.\allowbreak{}brk\_\allowbreak{}smul, N37.\allowbreak{}brk\_\allowbreak{}one, N37.\allowbreak{}brk\_\allowbreak{}algebra\allowbreak{}Map, N37.\allowbreak{}brk\_\allowbreak{}comp, N37.\allowbreak{}lact\_\allowbreak{}add, N37.\allowbreak{}ract\_\allowbreak{}add, N37.\allowbreak{}mem\_\allowbreak{}DO\_\allowbreak{}zero\_\allowbreak{}iff, N37.\allowbreak{}restrict\allowbreak{}Scalars\_\allowbreak{}mem\_\allowbreak{}DO\_\allowbreak{}zero, N37.\allowbreak{}to\allowbreak{}HomA, N37.\allowbreak{}DO\_\allowbreak{}zero\_\allowbreak{}le\_\allowbreak{}ker, N37.\allowbreak{}DO\_\allowbreak{}le\_\allowbreak{}succ, N37.\allowbreak{}mem\_\allowbreak{}DOall, N37.\allowbreak{}Has\allowbreak{}Order, N37.\allowbreak{}comp\_\allowbreak{}mem\_\allowbreak{}DOall, N37.\allowbreak{}brk\allowbreak{}Subalg, N37.\allowbreak{}mem\_\allowbreak{}DO\_\allowbreak{}succ\_\allowbreak{}of\_\allowbreak{}adjoin, N37.\allowbreak{}mem\_\allowbreak{}DO\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}adjoin, N37.\allowbreak{}Coord.\allowbreak{}d\allowbreak{}Step, N37.\allowbreak{}Coord.\allowbreak{}dd, N37.\allowbreak{}Coord.\allowbreak{}dd\_\allowbreak{}zero\_\allowbreak{}apply, N37.\allowbreak{}Coord.\allowbreak{}dd\_\allowbreak{}cons\_\allowbreak{}apply, N37.\allowbreak{}Coord.\allowbreak{}dd\_\allowbreak{}coe\_\allowbreak{}list, N37.\allowbreak{}Coord.\allowbreak{}dd\_\allowbreak{}one, N37.\allowbreak{}Coord.\allowbreak{}dd\_\allowbreak{}t\_\allowbreak{}mul, N37.\allowbreak{}Coord.\allowbreak{}opD, N37.\allowbreak{}Coord.\allowbreak{}opD\_\allowbreak{}apply, N37.\allowbreak{}Coord.\allowbreak{}opD\_\allowbreak{}one, N37.\allowbreak{}Coord.\allowbreak{}brk\_\allowbreak{}opD, N37.\allowbreak{}Coord.\allowbreak{}ad\allowbreak{}Step, N37.\allowbreak{}Coord.\allowbreak{}ad, N37.\allowbreak{}Coord.\allowbreak{}ad\_\allowbreak{}zero\_\allowbreak{}apply, N37.\allowbreak{}Coord.\allowbreak{}ad\_\allowbreak{}cons\_\allowbreak{}apply, N37.\allowbreak{}Coord.\allowbreak{}ad\_\allowbreak{}brk, N37.\allowbreak{}Coord.\allowbreak{}ad\_\allowbreak{}cons\_\allowbreak{}apply', N37.\allowbreak{}mff, N37.\allowbreak{}mfact, N37.\allowbreak{}mff\_\allowbreak{}zero, N37.\allowbreak{}mff\_\allowbreak{}cons, N37.\allowbreak{}mff\_\allowbreak{}self, N37.\allowbreak{}mff\_\allowbreak{}ne\_\allowbreak{}zero\_\allowbreak{}iff, N37.\allowbreak{}mfact\_\allowbreak{}ne\_\allowbreak{}zero, N37.\allowbreak{}wt, N37.\allowbreak{}wt\_\allowbreak{}ne\_\allowbreak{}zero, N37.\allowbreak{}sub\_\allowbreak{}cons\_\allowbreak{}eq, N37.\allowbreak{}msets, N37.\allowbreak{}mem\_\allowbreak{}msets, N37.\allowbreak{}Coord.\allowbreak{}opD\_\allowbreak{}mem\_\allowbreak{}DO, N37.\allowbreak{}Coord.\allowbreak{}dd\_\allowbreak{}mem\_\allowbreak{}DO, N37.\allowbreak{}Coord.\allowbreak{}Dsum, N37.\allowbreak{}Coord.\allowbreak{}Dsum\_\allowbreak{}apply, N37.\allowbreak{}Coord.\allowbreak{}ad\_\allowbreak{}opD, N37.\allowbreak{}Coord.\allowbreak{}ad\_\allowbreak{}opD\_\allowbreak{}one, N37.\allowbreak{}Coord.\allowbreak{}ad\_\allowbreak{}Dsum\_\allowbreak{}one, N37.\allowbreak{}Coord.\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}ad\_\allowbreak{}one, N37.\allowbreak{}Coord.\allowbreak{}wt\_\allowbreak{}cast\_\allowbreak{}ne\_\allowbreak{}zero, N37.\allowbreak{}Coord.\allowbreak{}coef, N37.\allowbreak{}Coord.\allowbreak{}eq\_\allowbreak{}Dsum\_\allowbreak{}coef, N37.\allowbreak{}Coord.\allowbreak{}coef\_\allowbreak{}unique, N37.\allowbreak{}Coord.\allowbreak{}mem\_\allowbreak{}DO\_\allowbreak{}iff\_\allowbreak{}exists\_\allowbreak{}Dsum, N37.\allowbreak{}tup\allowbreak{}Ms, N37.\allowbreak{}card\_\allowbreak{}tup\allowbreak{}Ms, N37.\allowbreak{}tup\allowbreak{}Ms\_\allowbreak{}comp\_\allowbreak{}perm, N37.\allowbreak{}card\_\allowbreak{}fiber\_\allowbreak{}eq, N37.\allowbreak{}exists\_\allowbreak{}perm\_\allowbreak{}of\_\allowbreak{}tup\allowbreak{}Ms\_\allowbreak{}eq, N37.\allowbreak{}fibn, N37.\allowbreak{}self\_\allowbreak{}mem\_\allowbreak{}fibn, N37.\allowbreak{}fibn\_\allowbreak{}card\_\allowbreak{}ne\_\allowbreak{}zero, N37.\allowbreak{}fibn\_\allowbreak{}nonempty, N37.\allowbreak{}Is\allowbreak{}Symm.\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}tup\allowbreak{}Ms\_\allowbreak{}eq, N37.\allowbreak{}Coord.\allowbreak{}Osum, N37.\allowbreak{}Coord.\allowbreak{}Osum\_\allowbreak{}apply, N37.\allowbreak{}Coord.\allowbreak{}opD\_\allowbreak{}sum, N37.\allowbreak{}Coord.\allowbreak{}Osum\_\allowbreak{}eq\_\allowbreak{}Dsum, N37.\allowbreak{}Coord.\allowbreak{}Osum\_\allowbreak{}mem\_\allowbreak{}DO, N37.\allowbreak{}Coord.\allowbreak{}exists\_\allowbreak{}Osum\_\allowbreak{}symm, N37.\allowbreak{}Coord.\allowbreak{}Osum\_\allowbreak{}symm\_\allowbreak{}unique, N37.\allowbreak{}poly\allowbreak{}Coord, N37.\allowbreak{}poly\allowbreak{}Coord\_\allowbreak{}dd\_\allowbreak{}coe\_\allowbreak{}list, N37.\allowbreak{}jmap, N37.\allowbreak{}jmap\_\allowbreak{}apply, N37.\allowbreak{}jet\allowbreak{}Rel, N37.\allowbreak{}it\allowbreak{}Brk\_\allowbreak{}comp\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}DO\_\allowbreak{}zero, N37.\allowbreak{}tensor\allowbreak{}Ext, N37.\allowbreak{}tensor\allowbreak{}Ext\_\allowbreak{}tmul, N37.\allowbreak{}tensor\allowbreak{}Ext\_\allowbreak{}comp\_\allowbreak{}jmap, N37.\allowbreak{}jet\allowbreak{}Rel\_\allowbreak{}le\_\allowbreak{}ker, N37.\allowbreak{}jet\allowbreak{}Lift\_\allowbreak{}jet, N37.\allowbreak{}jet\allowbreak{}Lift\_\allowbreak{}comp\_\allowbreak{}jet, N37.\allowbreak{}span\_\allowbreak{}range\_\allowbreak{}jet, N37.\allowbreak{}comp\_\allowbreak{}jet\_\allowbreak{}mem\_\allowbreak{}DO, N37.\allowbreak{}jet\allowbreak{}Proj, N37.\allowbreak{}jet\allowbreak{}Proj\_\allowbreak{}comp\_\allowbreak{}jet, N37.\allowbreak{}jet\allowbreak{}Proj\_\allowbreak{}surjective, N37.\allowbreak{}Coord.\allowbreak{}comp\_\allowbreak{}Dsum, N37.\allowbreak{}Coord.\allowbreak{}Dsum\_\allowbreak{}congr, N37.\allowbreak{}Coord.\allowbreak{}jetP, N37.\allowbreak{}Coord.\allowbreak{}stdE, N37.\allowbreak{}Coord.\allowbreak{}jetP\_\allowbreak{}unique, N37.\allowbreak{}Coord.\allowbreak{}jet\allowbreak{}To\allowbreak{}Finsupp, N37.\allowbreak{}Coord.\allowbreak{}finsupp\allowbreak{}To\allowbreak{}Jet, N37.\allowbreak{}Coord.\allowbreak{}jet\allowbreak{}To\allowbreak{}Finsupp\_\allowbreak{}jetP, N37.\allowbreak{}Coord.\allowbreak{}jet\allowbreak{}Equiv\allowbreak{}Finsupp, N37.\allowbreak{}Coord.\allowbreak{}jet\allowbreak{}Basis\_\allowbreak{}apply, N37.\allowbreak{}tensor\allowbreak{}Act, N37.\allowbreak{}tensor\allowbreak{}Act\_\allowbreak{}tmul, N37.\allowbreak{}tensor\_\allowbreak{}smul\_\allowbreak{}def, N37.\allowbreak{}tmul\_\allowbreak{}smul\_\allowbreak{}tmul, N37.\allowbreak{}tensor\allowbreak{}Module\_\allowbreak{}is\allowbreak{}Scalar\allowbreak{}Tower, N37.\allowbreak{}brk\_\allowbreak{}tmul\_\allowbreak{}one\_\allowbreak{}map, N37.\allowbreak{}brk\_\allowbreak{}one\_\allowbreak{}tmul\_\allowbreak{}map, N37.\allowbreak{}adjoin\_\allowbreak{}tmul\_\allowbreak{}one\_\allowbreak{}union\_\allowbreak{}eq\_\allowbreak{}top, N37.\allowbreak{}tensorDOHom, N37.\allowbreak{}tensorDOHom\_\allowbreak{}mem, N37.\allowbreak{}tensorDO\_\allowbreak{}tmul, N37\allowbreak{}Port.\allowbreak{}smulL, N37\allowbreak{}Port.\allowbreak{}smulL\_\allowbreak{}apply, N37\allowbreak{}Port.\allowbreak{}smulL\_\allowbreak{}mul, N37\allowbreak{}Port.\allowbreak{}rmul, N37\allowbreak{}Port.\allowbreak{}rmul\_\allowbreak{}apply, N37\allowbreak{}Port.\allowbreak{}ad, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}apply, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}comm, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}smul, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}rmul, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}mul, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}add, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}smul\_\allowbreak{}left, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}neg, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}one, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}algebra\allowbreak{}Map, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}commute, N37\allowbreak{}Port.\allowbreak{}diffLT, N37\allowbreak{}Port.\allowbreak{}diff\allowbreak{}Ops, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}diffLT\_\allowbreak{}zero, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}diffLT\_\allowbreak{}succ, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}diff\allowbreak{}Ops\_\allowbreak{}zero, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}diff\allowbreak{}Ops\_\allowbreak{}succ, N37\allowbreak{}Port.\allowbreak{}diffLT\_\allowbreak{}le\_\allowbreak{}succ, N37\allowbreak{}Port.\allowbreak{}diffLT\_\allowbreak{}mono, N37\allowbreak{}Port.\allowbreak{}diff\allowbreak{}Ops\_\allowbreak{}mono, N37\allowbreak{}Port.\allowbreak{}smul\_\allowbreak{}mem\_\allowbreak{}diffLT, N37\allowbreak{}Port.\allowbreak{}rmul\_\allowbreak{}mem\_\allowbreak{}diffLT, N37\allowbreak{}Port.\allowbreak{}smul\_\allowbreak{}mem\_\allowbreak{}diff\allowbreak{}Ops, N37\allowbreak{}Port.\allowbreak{}rmul\_\allowbreak{}mem\_\allowbreak{}diff\allowbreak{}Ops, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}mem\_\allowbreak{}diffLT, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}mem\_\allowbreak{}diffLT\_\allowbreak{}self, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}diffLT\_\allowbreak{}iff\_\allowbreak{}prod, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}diff\allowbreak{}Ops\_\allowbreak{}iff\_\allowbreak{}prod, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}diffLT\_\allowbreak{}succ\_\allowbreak{}of\_\allowbreak{}adjoin, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}diffLT\_\allowbreak{}iff\_\allowbreak{}prod\_\allowbreak{}of\_\allowbreak{}adjoin, N37\allowbreak{}Port.\allowbreak{}prod\_\allowbreak{}ad\_\allowbreak{}mem\_\allowbreak{}diffLT, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}diffLT\_\allowbreak{}iff\_\allowbreak{}prod\_\allowbreak{}of\_\allowbreak{}range, N37\allowbreak{}Port.\allowbreak{}diff\allowbreak{}Ops\allowbreak{}All, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}diff\allowbreak{}Ops\allowbreak{}All, N37\allowbreak{}Port.\allowbreak{}diff\allowbreak{}Ops\_\allowbreak{}le\_\allowbreak{}diff\allowbreak{}Ops\allowbreak{}All, N37\allowbreak{}Port.\allowbreak{}Has\allowbreak{}Order, N37\allowbreak{}Port.\allowbreak{}smul\_\allowbreak{}mem\_\allowbreak{}diff\allowbreak{}Ops\allowbreak{}All, N37\allowbreak{}Port.\allowbreak{}rmul\_\allowbreak{}mem\_\allowbreak{}diff\allowbreak{}Ops\allowbreak{}All, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}comp, N37\allowbreak{}Port.\allowbreak{}comp\_\allowbreak{}mem\_\allowbreak{}diffLT, N37\allowbreak{}Port.\allowbreak{}comp\_\allowbreak{}mem\_\allowbreak{}diff\allowbreak{}Ops, N37\allowbreak{}Port.\allowbreak{}comp\_\allowbreak{}mem\_\allowbreak{}diff\allowbreak{}Ops\allowbreak{}All, N37\allowbreak{}Port.\allowbreak{}smulL\_\allowbreak{}mem\_\allowbreak{}diff\allowbreak{}Ops\_\allowbreak{}zero, N37\allowbreak{}Port.\allowbreak{}linear\allowbreak{}Map\_\allowbreak{}mem\_\allowbreak{}diff\allowbreak{}Ops\_\allowbreak{}zero, N37\allowbreak{}Port.\allowbreak{}tensor\allowbreak{}Action\_\allowbreak{}commute, N37\allowbreak{}Port.\allowbreak{}tensor\allowbreak{}Action\allowbreak{}Hom\_\allowbreak{}tmul, N37\allowbreak{}Port.\allowbreak{}tensor\allowbreak{}Module, N37\allowbreak{}Port.\allowbreak{}tensor\allowbreak{}Module\_\allowbreak{}is\allowbreak{}Scalar\allowbreak{}Tower, N37\allowbreak{}Port.\allowbreak{}map\_\allowbreak{}mem\_\allowbreak{}diffLT, N37\allowbreak{}Port.\allowbreak{}map\_\allowbreak{}mem\_\allowbreak{}diff\allowbreak{}Ops\_\allowbreak{}tensor\allowbreak{}Module, N37\allowbreak{}Port.\allowbreak{}dT, N37\allowbreak{}Port.\allowbreak{}dT\_\allowbreak{}apply, N37\allowbreak{}Port.\allowbreak{}dT\_\allowbreak{}comm, N37\allowbreak{}Port.\allowbreak{}d\allowbreak{}PolyA, N37\allowbreak{}Port.\allowbreak{}d\allowbreak{}PolyA\_\allowbreak{}X, N37\allowbreak{}Port.\allowbreak{}d\allowbreak{}PolyA\_\allowbreak{}mul\_\allowbreak{}X\_\allowbreak{}apply, N37\allowbreak{}Port.\allowbreak{}d\allowbreak{}PolyA\_\allowbreak{}C\_\allowbreak{}apply, N37\allowbreak{}Port.\allowbreak{}d\allowbreak{}PolyA\_\allowbreak{}one, N37\allowbreak{}Port.\allowbreak{}negX, N37\allowbreak{}Port.\allowbreak{}negX\_\allowbreak{}apply, N37\allowbreak{}Port.\allowbreak{}negX\_\allowbreak{}dT, N37\allowbreak{}Port.\allowbreak{}negX\_\allowbreak{}d\allowbreak{}PolyA, N37\allowbreak{}Port.\allowbreak{}op\allowbreak{}Of, N37\allowbreak{}Port.\allowbreak{}op\allowbreak{}Of\_\allowbreak{}apply, N37\allowbreak{}Port.\allowbreak{}op\allowbreak{}Of\_\allowbreak{}add\_\allowbreak{}left, N37\allowbreak{}Port.\allowbreak{}op\allowbreak{}Of\_\allowbreak{}smul\_\allowbreak{}left, N37\allowbreak{}Port.\allowbreak{}op\allowbreak{}Of\_\allowbreak{}zero\_\allowbreak{}left, N37\allowbreak{}Port.\allowbreak{}op\allowbreak{}Of\_\allowbreak{}smul\_\allowbreak{}right, N37\allowbreak{}Port.\allowbreak{}op\allowbreak{}Of\_\allowbreak{}sub\_\allowbreak{}right, N37\allowbreak{}Port.\allowbreak{}op\allowbreak{}Of\_\allowbreak{}apply\_\allowbreak{}one, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}negX\_\allowbreak{}op\allowbreak{}Of, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}X\_\allowbreak{}op\allowbreak{}Of, N37\allowbreak{}Port.\allowbreak{}op\allowbreak{}Of\_\allowbreak{}monomial\_\allowbreak{}mem, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}negX\_\allowbreak{}commute, N37\allowbreak{}Port.\allowbreak{}ad\allowbreak{}PolyX, N37\allowbreak{}Port.\allowbreak{}ad\allowbreak{}PolyX\_\allowbreak{}X, N37\allowbreak{}Port.\allowbreak{}ad\allowbreak{}PolyX\_\allowbreak{}op\allowbreak{}Of, N37\allowbreak{}Port.\allowbreak{}ad\allowbreak{}PolyX\_\allowbreak{}monomial\_\allowbreak{}eq\_\allowbreak{}zero, N37\allowbreak{}Port.\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}ad\allowbreak{}PolyX, N37\allowbreak{}Port.\allowbreak{}pderiv\_\allowbreak{}div\allowbreak{}Monomial, N37\allowbreak{}Port.\allowbreak{}coeff\_\allowbreak{}zero\_\allowbreak{}d\allowbreak{}PolyA\_\allowbreak{}div\allowbreak{}Monomial, N37\allowbreak{}Port.\allowbreak{}op\allowbreak{}Sum, N37\allowbreak{}Port.\allowbreak{}op\allowbreak{}Sum\_\allowbreak{}mem, N37\allowbreak{}Port.\allowbreak{}ad\allowbreak{}PolyX\_\allowbreak{}op\allowbreak{}Sum\_\allowbreak{}one, N37\allowbreak{}Port.\allowbreak{}eq\_\allowbreak{}op\allowbreak{}Sum, N37\allowbreak{}Port.\allowbreak{}op\allowbreak{}Of\_\allowbreak{}div\allowbreak{}Monomial, N37\allowbreak{}Port.\allowbreak{}mfact\_\allowbreak{}ne\_\allowbreak{}zero, N37\allowbreak{}Port.\allowbreak{}diff\allowbreak{}Ops\_\allowbreak{}of\_\allowbreak{}coeffs, N37\allowbreak{}Port.\allowbreak{}exists\_\allowbreak{}unique\_\allowbreak{}coeffs}
+\status{auxiliary; proved.}
+\end{bpremark}
+
+%======================================================================
+\section{Localization of a module by one element}
+
+\begin{definition}[\cid{NP37.05}; {the localization $M[1/r]$}]\label{np37:def:loc}
+\(M[1/r]\) is the space of fractions \(m/r^n\) of Polynomial Localizations for the operator \(T=r\cdot\); \(A\) acts by \(a\cdot(m/r^n)=(am)/r^n\), \(r\) acts invertibly and \(m\mapsto m/1\) is a morphism of modules.
+\src{\cite[Sect.~3, (3.1)]{Nik21}}
+\uses{\cidx{PLOC.01}, \cidx{PLOC.02}, \cidref{NP37.01}}
+\lean{N37P.\allowbreak{}act\_\allowbreak{}comm, N37P.\allowbreak{}act\_\allowbreak{}pow, N37P.\allowbreak{}loc\allowbreak{}ActL, N37P.\allowbreak{}loc\allowbreak{}ActL\_\allowbreak{}mk, N37P.\allowbreak{}loc\allowbreak{}Mod, N37P.\allowbreak{}loc\allowbreak{}Mod\_\allowbreak{}act\_\allowbreak{}mk, N37P.\allowbreak{}ofM\_\allowbreak{}act, N37P.\allowbreak{}loc\allowbreak{}Mod\_\allowbreak{}act\_\allowbreak{}r, N37P.\allowbreak{}ofMA, N37P.\allowbreak{}TinvA, N37P.\allowbreak{}is\allowbreak{}Unit\_\allowbreak{}act\_\allowbreak{}r, N37P.\allowbreak{}is\allowbreak{}Localized\allowbreak{}Module\_\allowbreak{}ofMA, N37P.\allowbreak{}e\allowbreak{}Loc, N37P.\allowbreak{}e\allowbreak{}Loc\_\allowbreak{}mk\_\allowbreak{}one, N37P.\allowbreak{}e\allowbreak{}Loc\_\allowbreak{}symm\_\allowbreak{}ofMA, N37P.\allowbreak{}restrict\_\allowbreak{}mem\_\allowbreak{}DO\_\allowbreak{}zero}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{bpremark}[auxiliary declarations of \S2]\label{np37:aux:2}
+Auxiliary definitions and lemmas: the fractions of the project for the multiplication by $r$ and the localizations at families of elements.
+\lean{N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}comp\_\allowbreak{}linear, N37\allowbreak{}Port.\allowbreak{}comp\_\allowbreak{}linear\_\allowbreak{}mem\_\allowbreak{}diffLT, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}linear\_\allowbreak{}comp, N37\allowbreak{}Port.\allowbreak{}linear\_\allowbreak{}comp\_\allowbreak{}mem\_\allowbreak{}diffLT, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}diffLT\_\allowbreak{}of\_\allowbreak{}linear\_\allowbreak{}comp, N37\allowbreak{}Port.\allowbreak{}smul\_\allowbreak{}pow\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}imp, N37\allowbreak{}Port.\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}comp\_\allowbreak{}smul\_\allowbreak{}pow, N37\allowbreak{}Port.\allowbreak{}RDiff, N37\allowbreak{}Port.\allowbreak{}RDiff.\allowbreak{}smul\_\allowbreak{}val\_\allowbreak{}apply, N37\allowbreak{}Port.\allowbreak{}RDiff.\allowbreak{}eval\allowbreak{}At, N37\allowbreak{}Port.\allowbreak{}RDiff.\allowbreak{}ad\allowbreak{}Map, N37\allowbreak{}Port.\allowbreak{}eval\allowbreak{}One, N37\allowbreak{}Port.\allowbreak{}eval\allowbreak{}One\_\allowbreak{}apply, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}eval\allowbreak{}One, N37\allowbreak{}Port.\allowbreak{}eval\allowbreak{}One\_\allowbreak{}mem\_\allowbreak{}diffLT, N37\allowbreak{}Port.\allowbreak{}toRDiff, N37\allowbreak{}Port.\allowbreak{}toRDiff\_\allowbreak{}apply, N37\allowbreak{}Port.\allowbreak{}eval\allowbreak{}One\_\allowbreak{}toRDiff, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}diffLT\_\allowbreak{}iff\_\allowbreak{}forall\_\allowbreak{}curry, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}pow\_\allowbreak{}eq\_\allowbreak{}zero, N37\allowbreak{}Port.\allowbreak{}RDiff.\allowbreak{}is\allowbreak{}Unit\_\allowbreak{}smul, N37\allowbreak{}Port.\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}comp\_\allowbreak{}eq\_\allowbreak{}zero, N37\allowbreak{}Port.\allowbreak{}injective\_\allowbreak{}of\_\allowbreak{}is\allowbreak{}Unit, N37\allowbreak{}Port.\allowbreak{}ext\allowbreak{}Op, N37\allowbreak{}Port.\allowbreak{}ext\allowbreak{}Op\_\allowbreak{}mem, N37\allowbreak{}Port.\allowbreak{}ext\allowbreak{}Op\_\allowbreak{}apply, N37\allowbreak{}Port.\allowbreak{}ext\allowbreak{}Op\_\allowbreak{}unique, N37\allowbreak{}Port.\allowbreak{}exists\_\allowbreak{}unique\_\allowbreak{}ext, N37\allowbreak{}Port.\allowbreak{}ext\allowbreak{}Op\_\allowbreak{}mem\_\allowbreak{}iff, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}ext\allowbreak{}Op, N37\allowbreak{}Port.\allowbreak{}smul\_\allowbreak{}ext\allowbreak{}Op, N37\allowbreak{}Port.\allowbreak{}rmul\_\allowbreak{}ext\allowbreak{}Op, N37\allowbreak{}Port.\allowbreak{}ext\allowbreak{}Op\_\allowbreak{}add, N37\allowbreak{}Port.\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}ext\allowbreak{}Op\_\allowbreak{}eq\_\allowbreak{}zero, N37\allowbreak{}Port.\allowbreak{}ext\allowbreak{}Op\_\allowbreak{}formula, N37\allowbreak{}Port.\allowbreak{}exists\_\allowbreak{}rep, N37\allowbreak{}Port.\allowbreak{}fam\_\allowbreak{}indep, N37\allowbreak{}Port.\allowbreak{}fam\allowbreak{}Fun, N37\allowbreak{}Port.\allowbreak{}fam\allowbreak{}Fun\_\allowbreak{}eq, N37\allowbreak{}Port.\allowbreak{}fam\allowbreak{}Lift, N37\allowbreak{}Port.\allowbreak{}fam\allowbreak{}Lift\_\allowbreak{}apply, N37\allowbreak{}Port.\allowbreak{}fam\allowbreak{}Lift\_\allowbreak{}unique, N37\allowbreak{}Port.\allowbreak{}fam\allowbreak{}Lift\_\allowbreak{}mk', N37\allowbreak{}Port.\allowbreak{}inv\allowbreak{}Act, N37\allowbreak{}Port.\allowbreak{}smul\_\allowbreak{}inv\allowbreak{}Act, N37\allowbreak{}Port.\allowbreak{}inv\allowbreak{}Act\_\allowbreak{}smul, N37\allowbreak{}Port.\allowbreak{}inv\allowbreak{}Act\_\allowbreak{}mul, N37\allowbreak{}Port.\allowbreak{}prod\allowbreak{}Hom, N37\allowbreak{}Port.\allowbreak{}prod\allowbreak{}Hom\_\allowbreak{}apply, N37\allowbreak{}Port.\allowbreak{}inv\allowbreak{}Family, N37\allowbreak{}Port.\allowbreak{}inv\allowbreak{}Family\_\allowbreak{}compat, N37\allowbreak{}Port.\allowbreak{}RDiff\allowbreak{}All.\allowbreak{}mk, N37\allowbreak{}Port.\allowbreak{}RDiff\allowbreak{}All.\allowbreak{}mk\_\allowbreak{}val, N37\allowbreak{}Port.\allowbreak{}RDiff\allowbreak{}All.\allowbreak{}mk\_\allowbreak{}compat, N37\allowbreak{}Port.\allowbreak{}semi\allowbreak{}Of\allowbreak{}Family, N37\allowbreak{}Port.\allowbreak{}semi\allowbreak{}Of\allowbreak{}Family\_\allowbreak{}mem, N37\allowbreak{}Port.\allowbreak{}curry\allowbreak{}At\_\allowbreak{}semi\allowbreak{}Of\allowbreak{}Family, N37\allowbreak{}Port.\allowbreak{}semi\allowbreak{}Of\allowbreak{}Family\_\allowbreak{}apply, N37\allowbreak{}Port.\allowbreak{}semi\allowbreak{}Of\allowbreak{}Family\_\allowbreak{}unique}
+\status{auxiliary; proved.}
+\end{bpremark}
+
+%======================================================================
+\section{Differential operators on localizations}
+
+\begin{theorem}[\cid{NP37.06}; extension to localizations (Theorem 3.1, Lemma 3.2)]\label{np37:thm:ext}
+Every \(u\in D^k_A(M,N)\) has an extension \(u^{\mathrm{ext}}\in D^k_A(M[1/r],N[1/r])\), \(u^{\mathrm{ext}}(m/1)=u(m)/1\), unique among the differential operators. If \(r\) is \(N\)-regular, \(v\in D^k_A(M,N)\) and \(v(r^n m)=0\) for all \(m\), then \(v=0\).
+\src{\cite[Theorem~3.1, (3.2), (3.3), Lemma~3.2]{Nik21}}
+\uses{\cidref{NP37.01}, \cidref{NP37.05}}
+\lean{N37P.\allowbreak{}theorem\_\allowbreak{}3\_\allowbreak{}1\_\allowbreak{}exists, N37P.\allowbreak{}theorem\_\allowbreak{}3\_\allowbreak{}1\_\allowbreak{}unique, N37P.\allowbreak{}lemma\_\allowbreak{}3\_\allowbreak{}2, N37.\allowbreak{}exists\_\allowbreak{}is\allowbreak{}Ext, N37.\allowbreak{}loc\allowbreak{}Ext, N37.\allowbreak{}eq\_\allowbreak{}loc\allowbreak{}Ext, N37.\allowbreak{}brk\_\allowbreak{}loc\allowbreak{}Ext, N37.\allowbreak{}loc\allowbreak{}Ext\_\allowbreak{}lact, N37.\allowbreak{}loc\allowbreak{}Ext\_\allowbreak{}ract, N37.\allowbreak{}loc\allowbreak{}Ext\allowbreak{}Hom\_\allowbreak{}injective, N37.\allowbreak{}loc\allowbreak{}Ext\_\allowbreak{}mem\_\allowbreak{}DO\_\allowbreak{}iff, N37.\allowbreak{}has\allowbreak{}Order\_\allowbreak{}loc\allowbreak{}Ext\_\allowbreak{}iff, N37.\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}apply\_\allowbreak{}pow\_\allowbreak{}smul}
+\status{proved; existence and uniqueness need no regularity.}
+\end{theorem}
+
+\begin{proposition}[differential operators between localized modules (Remark 3.1)]\label{np37:prop:locA}
+A differential operator over \(A\) between modules of a localization \(A'=S^{-1}A\) is a differential operator over \(A'\) of the same order.
+\src{\cite[Remark~3.1]{Nik21}}
+\uses{\cidref{NP37.06}}
+\lean{N37\allowbreak{}Port.\allowbreak{}adjoin\_\allowbreak{}localization\_\allowbreak{}eq\_\allowbreak{}top, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}diffLT\_\allowbreak{}localization, N37.\allowbreak{}mem\_\allowbreak{}DO\_\allowbreak{}localization, N37.\allowbreak{}loc\allowbreak{}Ext\_\allowbreak{}mem\_\allowbreak{}DO\_\allowbreak{}localization}
+\status{proved.}
+\end{proposition}
+
+\begin{bpremark}[auxiliary declarations of \S3]\label{np37:aux:3}
+Auxiliary definitions and lemmas: the extensions $u^{ext}$ built step by step on Mathlib's localized modules.
+\lean{N37.\allowbreak{}iota, N37.\allowbreak{}iota\_\allowbreak{}apply, N37.\allowbreak{}iota\_\allowbreak{}smul, N37.\allowbreak{}Is\allowbreak{}Ext, N37.\allowbreak{}smul\_\allowbreak{}inv\_\allowbreak{}smul, N37.\allowbreak{}smul\_\allowbreak{}smul\_\allowbreak{}inv, N37.\allowbreak{}smul\_\allowbreak{}mk\_\allowbreak{}self, N37.\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}smul, N37.\allowbreak{}Is\allowbreak{}Ext.\allowbreak{}brk, N37.\allowbreak{}Is\allowbreak{}Ext.\allowbreak{}lact, N37.\allowbreak{}Is\allowbreak{}Ext.\allowbreak{}ract, N37.\allowbreak{}Is\allowbreak{}Ext.\allowbreak{}add, N37.\allowbreak{}Is\allowbreak{}Ext.\allowbreak{}sub, N37.\allowbreak{}Is\allowbreak{}Ext.\allowbreak{}smul, N37.\allowbreak{}is\allowbreak{}Ext\_\allowbreak{}zero, N37.\allowbreak{}brk\_\allowbreak{}mem\_\allowbreak{}DO\_\allowbreak{}self, N37.\allowbreak{}brk\_\allowbreak{}mem\_\allowbreak{}DOall, N37.\allowbreak{}lact\_\allowbreak{}mem\_\allowbreak{}DOall, N37.\allowbreak{}ract\_\allowbreak{}mem\_\allowbreak{}DOall, N37.\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}is\allowbreak{}Ext\_\allowbreak{}zero, N37.\allowbreak{}is\allowbreak{}Ext\_\allowbreak{}unique, N37.\allowbreak{}extF, N37.\allowbreak{}extE\_\allowbreak{}mul, N37.\allowbreak{}extE\_\allowbreak{}one, N37.\allowbreak{}extE\_\allowbreak{}brk, N37.\allowbreak{}mk\_\allowbreak{}eq\_\allowbreak{}smul\_\allowbreak{}iota, N37.\allowbreak{}extF\_\allowbreak{}add, N37.\allowbreak{}extF\_\allowbreak{}smul, N37.\allowbreak{}extF\_\allowbreak{}scale, N37.\allowbreak{}extF\_\allowbreak{}wd, N37.\allowbreak{}ext\allowbreak{}Step, N37.\allowbreak{}ext\allowbreak{}Step\_\allowbreak{}mk, N37.\allowbreak{}is\allowbreak{}Ext\_\allowbreak{}ext\allowbreak{}Step, N37.\allowbreak{}brk\_\allowbreak{}ext\allowbreak{}Step, N37.\allowbreak{}loc\allowbreak{}Ext\_\allowbreak{}spec, N37.\allowbreak{}is\allowbreak{}Ext\_\allowbreak{}loc\allowbreak{}Ext, N37.\allowbreak{}loc\allowbreak{}Ext\_\allowbreak{}mem\_\allowbreak{}DOall, N37.\allowbreak{}loc\allowbreak{}Ext\_\allowbreak{}mem\_\allowbreak{}DO, N37.\allowbreak{}loc\allowbreak{}Ext\_\allowbreak{}add, N37.\allowbreak{}loc\allowbreak{}Ext\_\allowbreak{}smul, N37.\allowbreak{}loc\allowbreak{}Ext\allowbreak{}Hom, N37.\allowbreak{}iota\_\allowbreak{}injective, N37.\allowbreak{}pow\_\allowbreak{}regular, N37.\allowbreak{}powers\_\allowbreak{}regular, N37.\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}loc\allowbreak{}Ext\_\allowbreak{}eq\_\allowbreak{}zero, N37.\allowbreak{}adjoin\_\allowbreak{}localization\_\allowbreak{}eq\_\allowbreak{}top, N37.\allowbreak{}brk\_\allowbreak{}algebra\allowbreak{}Map\_\allowbreak{}loc, N37.\allowbreak{}brk\_\allowbreak{}mk\_\allowbreak{}one\_\allowbreak{}loc}
+\status{auxiliary; proved.}
+\end{bpremark}
+
+%======================================================================
+\section{Pullbacks of modules and differential operators}
+
+\begin{definition}[\cid{NP37.07}; pullbacks; $\vartheta$-differential operators; augmentations]\label{np37:def:pb}
+For a homomorphism \(\vartheta:A\to B\) and a \(B\)-module \(N\), the pullback \(\vartheta^*N\) is \(N\) with \(a\cdot m=\vartheta(a)m\) (3.4); \(D^k_\vartheta(M,N):=D^k_A(M,\vartheta^*N)\) (3.5), and \(D^k_\vartheta(M,\psi^*P)=D^k_{\psi\circ\vartheta}(M,P)\); for an augmentation \(\varepsilon:A\to K\) the operators of order \(0\) into \(\varepsilon^*V\) are the \(K\)-linear \(u\) with \(u(am)=\varepsilon(a)u(m)\).
+\src{\cite[Definition~3.1, (3.4)--(3.6)]{Nik21}}
+\uses{\cidref{NP37.01}, \cidx{ALG.08}}
+\lean{N37\allowbreak{}Port.\allowbreak{}pullback\allowbreak{}Module, N37\allowbreak{}Port.\allowbreak{}pullback\_\allowbreak{}is\allowbreak{}Scalar\allowbreak{}Tower, N37\allowbreak{}Port.\allowbreak{}diffLT\_\allowbreak{}pullback, N37\allowbreak{}Port.\allowbreak{}diffLT\_\allowbreak{}comp\_\allowbreak{}pullback, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}diff\allowbreak{}Ops\_\allowbreak{}zero\_\allowbreak{}augmentation, N37.\allowbreak{}PB, N37.\allowbreak{}inst\allowbreak{}ModuleA, N37.\allowbreak{}D$\theta$, N37.\allowbreak{}smulB\_\allowbreak{}mem\_\allowbreak{}D$\theta$, N37.\allowbreak{}ract\_\allowbreak{}smulB, N37.\allowbreak{}pb\allowbreak{}Comp, N37.\allowbreak{}Triv\allowbreak{}Mod}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{proposition}[compositions and tensor products of $\vartheta$-differential operators]\label{np37:prop:pbtensor}
+$(\vartheta_1\otimes\vartheta_2)^*(\mathcal M_1\otimes\mathcal M_2)\cong\vartheta_1^*\mathcal M_1\otimes\vartheta_2^*\mathcal M_2$; $v\circ u\in\mathrm D^{k+\ell}_{\psi\circ\vartheta}(\mathcal M,\mathcal P)$ for $u\in\mathrm D^k_\vartheta$, $v\in\mathrm D^\ell_\psi$; the inclusion (3.8) of tensor products of $\vartheta_j$-differential operators.
+\src{\cite[(3.7), Proposition~3.3~(a), (b), (3.8)]{Nik21}}
+\uses{\cidref{NP37.02}, \cidref{NP37.07}}
+\lean{N37.\allowbreak{}pb\allowbreak{}Tensor, N37.\allowbreak{}comp\_\allowbreak{}mem\_\allowbreak{}D$\theta$, N37.\allowbreak{}map\_\allowbreak{}mem\_\allowbreak{}D$\theta$, N37.\allowbreak{}tensorD$\theta$, N37.\allowbreak{}tensorD$\theta$\_\allowbreak{}injective}
+\status{proved ($n=2$ in (3.7)).}
+\end{proposition}
+
+\begin{proposition}[extension of $\vartheta$-differential operators to localizations]\label{np37:prop:pbext}
+Every $u\in\mathrm D_\vartheta(\mathcal M,\mathcal N)$ has a unique extension $u^{ext}\in\mathrm D_\vartheta(\mathcal M[1/r],\mathcal N[1/\vartheta(r)])$ with $u^{ext}(m)=u(m)$, of the same order.
+\src{\cite[Proposition~3.3~(c)]{Nik21}}
+\uses{\cidref{NP37.06}, \cidref{NP37.07}}
+\lean{N37.\allowbreak{}loc\allowbreak{}Ext$\theta$, N37.\allowbreak{}loc\allowbreak{}Ext$\theta$\_\allowbreak{}mem\_\allowbreak{}D$\theta$, N37.\allowbreak{}loc\allowbreak{}Ext$\theta$\_\allowbreak{}mk\_\allowbreak{}one, N37.\allowbreak{}eq\_\allowbreak{}loc\allowbreak{}Ext$\theta$}
+\status{proved.}
+\end{proposition}
+
+\begin{bpremark}[auxiliary declarations of \S4]\label{np37:aux:4}
+Auxiliary definitions and lemmas: the pulled back module structures, their tensor products and localizations.
+\lean{N37.\allowbreak{}inst\allowbreak{}ModuleB, N37.\allowbreak{}PB.\allowbreak{}smul\_\allowbreak{}def, N37.\allowbreak{}PB.\allowbreak{}equiv, N37.\allowbreak{}PB.\allowbreak{}equiv\_\allowbreak{}apply, N37.\allowbreak{}PB.\allowbreak{}equiv\_\allowbreak{}symm\_\allowbreak{}apply, N37.\allowbreak{}brk\_\allowbreak{}smulB, N37.\allowbreak{}pb\allowbreak{}Map, N37.\allowbreak{}pb\allowbreak{}Map\_\allowbreak{}mem\_\allowbreak{}DO, N37.\allowbreak{}comp\_\allowbreak{}D$\theta$\_\allowbreak{}apply, N37.\allowbreak{}pb\allowbreak{}Tensor\_\allowbreak{}aux, N37.\allowbreak{}pb\allowbreak{}Tensor\_\allowbreak{}tmul, N37.\allowbreak{}pb\allowbreak{}Tensor\allowbreak{}Post, N37.\allowbreak{}tensorD$\theta$\_\allowbreak{}tmul, N37.\allowbreak{}pb\allowbreak{}Loc\allowbreak{}Map, N37.\allowbreak{}pb\allowbreak{}Loc\allowbreak{}Map\_\allowbreak{}apply, N37.\allowbreak{}bijective\_\allowbreak{}smul\_\allowbreak{}loc, N37.\allowbreak{}is\allowbreak{}Localized\allowbreak{}Module\_\allowbreak{}pb\allowbreak{}Loc\allowbreak{}Map, N37.\allowbreak{}pb\allowbreak{}Loc\allowbreak{}Iso, N37.\allowbreak{}pb\allowbreak{}Loc\allowbreak{}Iso\_\allowbreak{}mk\_\allowbreak{}one, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}algebra\allowbreak{}Map\_\allowbreak{}localization}
+\status{auxiliary; proved.}
+\end{bpremark}
+
+%======================================================================
+\section{Adic topologies and completions}
+
+\begin{definition}[\cid{NP37.08}; the $J$-adic topology]\label{np37:def:adic}
+For an ideal $J$ of a commutative algebra $A$ and an $A$-module $M$, the $J$-adic topology of $M$ is the linear topology (PSR.12) whose neighbourhoods of zero are the submodules $J^nM$, $n\geqslant0$; they decrease with $n$. The completions $\widehat A$, $\widehat M$ are the inverse limits.
+\src{\cite[(4.1), (4.2)]{Nik21}}
+\uses{\cidx{PSR.12}, \cidx{PSR.13}, \cidx{ALG.01}}
+\lean{N37P.\allowbreak{}adic\allowbreak{}Nbhd, N37P.\allowbreak{}adic\allowbreak{}Nbhd\_\allowbreak{}anti, N37P.\allowbreak{}adic\allowbreak{}Top}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{proposition}[\cid{NP37.08}; Example 4.1]\label{np37:prop:ex41}
+For \(A=\mathbb{K}[\vec t]\) and \(J=(t_1,\dots,t_N)\) the completion is \(\mathbb{K}[[\vec t]]\), and \(V[[\vec t]]\) is the completion of \(V[\vec t]\) (the theorems of Power Series). A sequence converges in the $J$-adic topology iff every coefficient sequence is eventually constant.
+\src{\cite[Example~4.1]{Nik21}}
+\uses{\cidref{NP37.08}, \cidx{PSR.01}, \cidx{PSR.15}}
+\lean{N37P.\allowbreak{}example\_\allowbreak{}4\_\allowbreak{}1, N37P.\allowbreak{}example\_\allowbreak{}4\_\allowbreak{}1\_\allowbreak{}V, N37.\allowbreak{}example\_\allowbreak{}4\_\allowbreak{}1\_\allowbreak{}equiv, N37.\allowbreak{}example\_\allowbreak{}4\_\allowbreak{}1\_\allowbreak{}tendsto\_\allowbreak{}iff, N37.\allowbreak{}example\_\allowbreak{}4\_\allowbreak{}1\_\allowbreak{}literal\_\allowbreak{}false, N37.\allowbreak{}example\_\allowbreak{}4\_\allowbreak{}1\_\allowbreak{}V}
+\status{proved.}
+\end{proposition}
+
+\begin{proposition}[augmentation ideals (Examples 4.2, 4.3)]\label{np37:prop:aug}
+The ideal of Example~4.1 is the augmentation ideal of $\varepsilon(t_j)=0$; a homomorphism $\vartheta$ with $\varepsilon'\circ\vartheta=\varepsilon$ is continuous for the topologies of the augmentation ideals.
+\src{\cite[Examples~4.2, 4.3]{Nik21}}
+\uses{\cidref{NP37.07}, \cidref{NP37.08}}
+\lean{N37.\allowbreak{}example\_\allowbreak{}4\_\allowbreak{}2, N37.\allowbreak{}example\_\allowbreak{}4\_\allowbreak{}3}
+\status{proved.}
+\end{proposition}
+
+\begin{bpremark}[auxiliary declarations of \S5]\label{np37:aux:5}
+Auxiliary definitions and lemmas: the coefficients and truncations of the vector valued power series used for Example~4.1 and Corollary~4.3.
+\lean{N37.\allowbreak{}mem\_\allowbreak{}pow\_\allowbreak{}smul\_\allowbreak{}top\_\allowbreak{}power\allowbreak{}Series\_\allowbreak{}iff, N37.\allowbreak{}JTendsto, N37.\allowbreak{}coefV, N37.\allowbreak{}coefV\_\allowbreak{}tmul, N37.\allowbreak{}tmul\_\allowbreak{}mem\_\allowbreak{}pow\_\allowbreak{}smul\_\allowbreak{}top, N37.\allowbreak{}coefV\_\allowbreak{}eq\_\allowbreak{}zero, N37.\allowbreak{}coefVQ, N37.\allowbreak{}coefVQ\_\allowbreak{}mk, N37.\allowbreak{}deg\allowbreak{}Lt, N37.\allowbreak{}mem\_\allowbreak{}deg\allowbreak{}Lt, N37.\allowbreak{}truncV, N37.\allowbreak{}truncV\_\allowbreak{}sub\_\allowbreak{}mem, N37.\allowbreak{}coefV\_\allowbreak{}truncV, N37.\allowbreak{}sub\_\allowbreak{}truncV\_\allowbreak{}coef\_\allowbreak{}mem, N37.\allowbreak{}ps\allowbreak{}Fun, N37.\allowbreak{}ps\allowbreak{}Fun\_\allowbreak{}val, N37.\allowbreak{}power\allowbreak{}Series\allowbreak{}To\allowbreak{}Compl, N37.\allowbreak{}compl\allowbreak{}To\allowbreak{}Power\allowbreak{}Series, N37.\allowbreak{}compl\allowbreak{}To\allowbreak{}Power\allowbreak{}Series\_\allowbreak{}apply\_\allowbreak{}of\_\allowbreak{}mk, N37.\allowbreak{}dd\allowbreak{}Hat, N37.\allowbreak{}dd\allowbreak{}Hat\_\allowbreak{}of, N37.\allowbreak{}of\_\allowbreak{}smul\_\allowbreak{}compl, N37.\allowbreak{}Dsum\allowbreak{}Hat, N37.\allowbreak{}Dsum\allowbreak{}Hat\_\allowbreak{}apply, N37.\allowbreak{}Dsum\allowbreak{}Hat\_\allowbreak{}mem, N37.\allowbreak{}Dsum\allowbreak{}Hat\_\allowbreak{}comp\_\allowbreak{}of}
+\status{auxiliary; proved.}
+\end{bpremark}
+
+%======================================================================
+\section{Differential operators and formal completions}
+
+\begin{proposition}[continuity of differential operators (Lemma 4.2)]\label{np37:prop:cont}
+With the $J$-adic topologies, every $u\in\mathrm D^k_A(M,N)$ satisfies $u(J^{k+n}M)\subseteq J^nN$; in particular it is continuous.
+\src{\cite[Lemma~4.2, (4.3), Theorem~4.1~(a)]{Nik21}}
+\uses{\cidref{NP37.01}, \cidref{NP37.08}}
+\lean{N37P.\allowbreak{}is\allowbreak{}Cont\allowbreak{}Lin\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}DOA, N37.\allowbreak{}map\_\allowbreak{}pow\_\allowbreak{}smul\_\allowbreak{}top, N37.\allowbreak{}map\_\allowbreak{}pow\_\allowbreak{}smul\_\allowbreak{}mem, N37.\allowbreak{}is\allowbreak{}Cont\allowbreak{}Shift\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}DO}
+\status{proved.}
+\end{proposition}
+
+\begin{theorem}[\cid{NP37.09}; extension to completions (Theorem 4.1)]\label{np37:thm:compl}
+The extension \(\hat u\colon\hat M\to\hat N\) of \(u\in D^k_A(M,N)\) satisfies \(\hat u\circ\iota_M=\iota_N\circ u\), lies in \(D^k_A\) and in \(D^k_{\hat A}\), and for a finitely generated \(J\) it is the unique such differential operator (the completions are modelled by Mathlib's adic completion). \(u\in D^k_A(M,N)\) maps \(J^{k+\ell}M\) into \(J^\ell N\) (4.3); it extends uniquely to a continuous \(\hat u:\hat M\to \hat N\), which is a differential operator of the same order, the unique such extension, and a differential operator over \(\hat A\); homomorphisms preserving augmentations are continuous (Examples 4.2, 4.3).
+\src{\cite[Theorem~4.1]{Nik21}}
+\uses{\cidref{NP37.01}, \cidref{NP37.08}, \cidx{PSR.13}}
+\lean{N37P.\allowbreak{}theorem\_\allowbreak{}4\_\allowbreak{}1, N37\allowbreak{}Port.\allowbreak{}map\_\allowbreak{}pow\_\allowbreak{}smul\_\allowbreak{}top, N37\allowbreak{}Port.\allowbreak{}apply\_\allowbreak{}mem\_\allowbreak{}pow\_\allowbreak{}smul\_\allowbreak{}top, N37\allowbreak{}Port.\allowbreak{}Is\allowbreak{}Adic\allowbreak{}Dense, N37\allowbreak{}Port.\allowbreak{}compl\allowbreak{}Ext, N37\allowbreak{}Port.\allowbreak{}compl\allowbreak{}Ext\_\allowbreak{}mem\_\allowbreak{}diffLT, N37\allowbreak{}Port.\allowbreak{}compl\allowbreak{}Ext\_\allowbreak{}unique, N37\allowbreak{}Port.\allowbreak{}exists\_\allowbreak{}unique\_\allowbreak{}compl\allowbreak{}Ext, N37\allowbreak{}Port.\allowbreak{}exists\_\allowbreak{}unique\_\allowbreak{}compl\allowbreak{}Ext\_\allowbreak{}adic\allowbreak{}Completion, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}diffLT\_\allowbreak{}completed, N37.\allowbreak{}compl, N37.\allowbreak{}compl\_\allowbreak{}mem\_\allowbreak{}DO, N37.\allowbreak{}mem\_\allowbreak{}DO\_\allowbreak{}of\_\allowbreak{}compl\_\allowbreak{}mem\_\allowbreak{}DO, N37.\allowbreak{}eq\_\allowbreak{}compl, N37.\allowbreak{}compl\_\allowbreak{}mem\_\allowbreak{}DO\_\allowbreak{}completion, N37.\allowbreak{}theorem\_\allowbreak{}4\_\allowbreak{}1}
+\status{proved (the same order for Hausdorff $N$, the uniqueness for finitely generated $J$).}
+\end{theorem}
+
+\begin{proposition}[differential operators on completed polynomials (Corollary 4.3)]\label{np37:prop:cor43}
+For \(A=K[t_1,\dots,t_N]\) the restriction to \(A\) of \(u\in D^k_A(\hat A,\hat N)\) has the form \(u(f)=\sum_{|d|\le k}(\partial^df)\,U_d\) with unique \(U_d\in\hat N\), and \(u\) is determined by it.
+\src{\cite[Corollary~4.3]{Nik21}}
+\uses{\cidref{NP37.03}, \cidref{NP37.09}}
+\lean{N37\allowbreak{}Port.\allowbreak{}exists\_\allowbreak{}unique\_\allowbreak{}coeffs\_\allowbreak{}completion, N37.\allowbreak{}corollary\_\allowbreak{}4\_\allowbreak{}3}
+\status{proved.}
+\end{proposition}
+
+\begin{bpremark}[auxiliary declarations of \S6]\label{np37:aux:6}
+Auxiliary definitions and lemmas: the continuity estimates, the extension $\widehat u$ to the completions and its brackets.
+\lean{N37.\allowbreak{}pow\_\allowbreak{}succ\_\allowbreak{}smul\_\allowbreak{}top, N37.\allowbreak{}Is\allowbreak{}Cont\allowbreak{}Shift, N37.\allowbreak{}Is\allowbreak{}Cont\allowbreak{}Shift.\allowbreak{}mono, N37.\allowbreak{}Is\allowbreak{}Cont\allowbreak{}Shift.\allowbreak{}brk, N37.\allowbreak{}Is\allowbreak{}Cont\allowbreak{}Shift.\allowbreak{}zero, N37.\allowbreak{}Is\allowbreak{}Cont\allowbreak{}Shift.\allowbreak{}it\allowbreak{}Brk, N37.\allowbreak{}quot\allowbreak{}Map, N37.\allowbreak{}quot\allowbreak{}Map\_\allowbreak{}mk, N37.\allowbreak{}val\_\allowbreak{}eq\_\allowbreak{}mk\_\allowbreak{}of\_\allowbreak{}mk, N37.\allowbreak{}compl\allowbreak{}Fun, N37.\allowbreak{}compl\allowbreak{}Fun\_\allowbreak{}val, N37.\allowbreak{}compl\_\allowbreak{}val, N37.\allowbreak{}compl\_\allowbreak{}of, N37.\allowbreak{}compl\_\allowbreak{}val\_\allowbreak{}eq\_\allowbreak{}zero, N37.\allowbreak{}compl\_\allowbreak{}congr, N37.\allowbreak{}compl\_\allowbreak{}zero, N37.\allowbreak{}brk\_\allowbreak{}compl, N37.\allowbreak{}it\allowbreak{}Brk\_\allowbreak{}compl, N37.\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}comp\_\allowbreak{}of, N37.\allowbreak{}is\allowbreak{}Scalar\allowbreak{}Tower\_\allowbreak{}completion, N37.\allowbreak{}Approx\allowbreak{}At, N37.\allowbreak{}approx\allowbreak{}At\_\allowbreak{}compl, N37.\allowbreak{}val\_\allowbreak{}of\_\allowbreak{}val\_\allowbreak{}le, N37.\allowbreak{}Approx\allowbreak{}At.\allowbreak{}brk, N37.\allowbreak{}complDO, N37\allowbreak{}Port.\allowbreak{}pow\_\allowbreak{}smul\_\allowbreak{}top\_\allowbreak{}mono, N37\allowbreak{}Port.\allowbreak{}map\_\allowbreak{}pow\_\allowbreak{}smul\_\allowbreak{}top\_\allowbreak{}step, N37\allowbreak{}Port.\allowbreak{}apply\_\allowbreak{}mem\_\allowbreak{}pow\_\allowbreak{}smul\_\allowbreak{}top', N37\allowbreak{}Port.\allowbreak{}Is\allowbreak{}Limit\allowbreak{}At, N37\allowbreak{}Port.\allowbreak{}is\allowbreak{}Limit\allowbreak{}At\_\allowbreak{}of\_\allowbreak{}exists, N37\allowbreak{}Port.\allowbreak{}is\allowbreak{}Limit\allowbreak{}At\_\allowbreak{}unique, N37\allowbreak{}Port.\allowbreak{}exists\_\allowbreak{}is\allowbreak{}Limit\allowbreak{}At, N37\allowbreak{}Port.\allowbreak{}Is\allowbreak{}Limit\allowbreak{}At.\allowbreak{}add, N37\allowbreak{}Port.\allowbreak{}Is\allowbreak{}Limit\allowbreak{}At.\allowbreak{}smul, N37\allowbreak{}Port.\allowbreak{}compl\allowbreak{}Ext\_\allowbreak{}spec, N37\allowbreak{}Port.\allowbreak{}compl\allowbreak{}Ext\_\allowbreak{}apply\_\allowbreak{}of, N37\allowbreak{}Port.\allowbreak{}compl\allowbreak{}Ext\_\allowbreak{}cont, N37\allowbreak{}Port.\allowbreak{}compl\allowbreak{}Ext\_\allowbreak{}unique\_\allowbreak{}of\_\allowbreak{}cont, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}cont, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}compl\allowbreak{}Ext, N37\allowbreak{}Port.\allowbreak{}compl\allowbreak{}Ext\_\allowbreak{}mem\_\allowbreak{}iff, N37\allowbreak{}Port.\allowbreak{}map\_\allowbreak{}smul\_\allowbreak{}mem\_\allowbreak{}smul\_\allowbreak{}top, N37\allowbreak{}Port.\allowbreak{}completed\_\allowbreak{}smul\_\allowbreak{}mem\_\allowbreak{}smul\_\allowbreak{}top, N37\allowbreak{}Port.\allowbreak{}map\_\allowbreak{}completed\_\allowbreak{}mem, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}completed\_\allowbreak{}cont, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}ad\_\allowbreak{}completed, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}completed\_\allowbreak{}eq\_\allowbreak{}zero, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}completed\_\allowbreak{}mem\_\allowbreak{}diffLT, N37\allowbreak{}Port.\allowbreak{}compl\allowbreak{}Ext\_\allowbreak{}mem\_\allowbreak{}diffLT\_\allowbreak{}completed, N37\allowbreak{}Port.\allowbreak{}is\allowbreak{}Adic\allowbreak{}Dense\_\allowbreak{}of, N37\allowbreak{}Port.\allowbreak{}adic\allowbreak{}Completion\_\allowbreak{}is\allowbreak{}Scalar\allowbreak{}Tower, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}map\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}smul\_\allowbreak{}top, N37\allowbreak{}Port.\allowbreak{}exists\_\allowbreak{}compl\allowbreak{}Ext\_\allowbreak{}adic\allowbreak{}Completion\_\allowbreak{}completed, N37\allowbreak{}Port.\allowbreak{}map\_\allowbreak{}mem\_\allowbreak{}ker\_\allowbreak{}of\_\allowbreak{}augmentation, N37\allowbreak{}Port.\allowbreak{}map\_\allowbreak{}pow\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}augmentation}
+\status{auxiliary; proved.}
+\end{bpremark}
+
+%======================================================================
+\section{Semi-differential operators}
+
+\begin{definition}[\cid{NP37.10}; semi-differential operators (Definition 5.1)]\label{np37:def:sdo}
+\(u^{\{m\}}\colon A\to N\), \(a\mapsto u(am)\); \(\tilde D_A(M,N):=\{u\mid u^{\{m\}}\in D_A(A,N)\ \forall m\}\). Proposition 5.1: \(u\in D^k_A(M,N)\iff u^{\{m\}}\in D^k_A(A,N)\ \forall m\); \(D_A\subseteq\tilde D_A\); Proposition 5.3: \(\tilde D_A=D_A\) for finitely generated \(M\).
+\src{\cite[(5.1), Proposition~5.1, Corollary~5.2, Definition~5.1, Proposition~5.3]{Nik21}}
+\uses{\cidref{NP37.01}}
+\lean{N37P.\allowbreak{}m\allowbreak{}AppA, N37P.\allowbreak{}m\allowbreak{}AppA\_\allowbreak{}apply, N37P.\allowbreak{}m\allowbreak{}AppA\_\allowbreak{}eq, N37P.\allowbreak{}DOAall\_\allowbreak{}self\_\allowbreak{}eq, N37P.\allowbreak{}SDOA, N37P.\allowbreak{}mem\_\allowbreak{}SDOA, N37P.\allowbreak{}SDOA\_\allowbreak{}eq, N37P.\allowbreak{}prop\_\allowbreak{}5\_\allowbreak{}1, N37P.\allowbreak{}DOAall\_\allowbreak{}le\_\allowbreak{}SDOA, N37P.\allowbreak{}prop\_\allowbreak{}5\_\allowbreak{}3, N37.\allowbreak{}m\allowbreak{}App, N37.\allowbreak{}SDO, N37.\allowbreak{}mem\_\allowbreak{}SDO, N37.\allowbreak{}DOall\_\allowbreak{}le\_\allowbreak{}SDO, N37.\allowbreak{}mem\_\allowbreak{}DO\_\allowbreak{}iff\_\allowbreak{}m\allowbreak{}App, N37.\allowbreak{}mem\_\allowbreak{}DOall\_\allowbreak{}iff\_\allowbreak{}m\allowbreak{}App, N37.\allowbreak{}SDO\_\allowbreak{}eq\_\allowbreak{}DOall}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{proposition}[\cid{NP37.10}; properties of semi-differential operators]\label{np37:prop:sdoport}
+\(u^{\{m\}}(a):=u(am)\) (5.1)–(5.4); \(D_A(M,N)=\{u\mid\exists k\,\forall m\;u^{\{m\}}\in D^k_A(A,N)\}\); \(\tilde D_A(M,N)\) is a sub-bimodule, equal to \(D_A(M,N)\) for finitely generated \(M\); for a polynomial algebra \(A\) compositions of semi-differential operators are semi-differential; \(u_1\otimes u_2\) is semi-differential; the same for \(\vartheta\)-semi-differential operators.
+\src{\cite[(5.2)--(5.5), Theorem~5.4, Proposition~5.5, Definition~5.2, Corollary~5.8~(a), (b)]{Nik21}}
+\uses{\cidref{NP37.02}, \cidref{NP37.03}, \cidref{NP37.07}, \cidref{NP37.10}}
+\lean{N37\allowbreak{}Port.\allowbreak{}curry\allowbreak{}At, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}diff\allowbreak{}Ops\allowbreak{}All\_\allowbreak{}iff\_\allowbreak{}exists\_\allowbreak{}forall\_\allowbreak{}curry, N37\allowbreak{}Port.\allowbreak{}semi\allowbreak{}Diff, N37\allowbreak{}Port.\allowbreak{}semi\allowbreak{}Diff\_\allowbreak{}eq\_\allowbreak{}diff\allowbreak{}Ops\allowbreak{}All\_\allowbreak{}of\_\allowbreak{}finite, N37\allowbreak{}Port.\allowbreak{}comp\_\allowbreak{}mem\_\allowbreak{}semi\allowbreak{}Diff\_\allowbreak{}of\_\allowbreak{}polynomial, N37\allowbreak{}Port.\allowbreak{}map\_\allowbreak{}mem\_\allowbreak{}semi\allowbreak{}Diff, N37.\allowbreak{}lact\_\allowbreak{}m\allowbreak{}App, N37.\allowbreak{}ract\_\allowbreak{}m\allowbreak{}App, N37.\allowbreak{}m\allowbreak{}App\_\allowbreak{}smul\_\allowbreak{}right, N37.\allowbreak{}lact\_\allowbreak{}mem\_\allowbreak{}SDO, N37.\allowbreak{}ract\_\allowbreak{}mem\_\allowbreak{}SDO, N37.\allowbreak{}comp\_\allowbreak{}mem\_\allowbreak{}SDO\_\allowbreak{}of\_\allowbreak{}rep, N37.\allowbreak{}comp\_\allowbreak{}mem\_\allowbreak{}SDO, N37.\allowbreak{}comp\_\allowbreak{}mem\_\allowbreak{}SDO\_\allowbreak{}poly, N37.\allowbreak{}map\_\allowbreak{}mem\_\allowbreak{}SDO, N37.\allowbreak{}SD$\theta$, N37.\allowbreak{}smulB\_\allowbreak{}mem\_\allowbreak{}SD$\theta$, N37.\allowbreak{}comp\_\allowbreak{}mem\_\allowbreak{}SD$\theta$, N37.\allowbreak{}map\_\allowbreak{}mem\_\allowbreak{}SD$\theta$, N37.\allowbreak{}tensorSD$\theta$, N37.\allowbreak{}tensorSD$\theta$\_\allowbreak{}injective}
+\status{proved (Theorem~5.4 for polynomial algebras and for modules with coordinates).}
+\end{proposition}
+
+\begin{theorem}[\cid{NP37.11}; extension of semi-differential operators to localizations (Theorem 5.6)]\label{np37:thm:sdoext}
+Every semi-differential \(u\colon M\to N\) has an extension \(u^{\mathrm{ext}}\in\tilde D_A(M[1/r],N[1/r])\) with \(u^{\mathrm{ext}}(m/1)=u(m)/1\), unique among the semi-differential operators. For any multiplicative set \(S\): every \(u\in\tilde D_\vartheta(M,N)\) has a unique extension \(u_{\mathrm{ext}}\in\tilde D_\vartheta(S^{-1}M,N')\), given by (5.6) and satisfying (5.7); \((v\circ u)_{\mathrm{ext}}=v_{\mathrm{ext}}\circ u_{\mathrm{ext}}\) (5.8) and the tensor rule (5.9).
+\src{\cite[Theorem~5.6, (5.6), (5.7), Proposition~5.7, Corollary~5.8~(c)]{Nik21}}
+\uses{\cidref{NP37.05}, \cidref{NP37.06}, \cidref{NP37.10}}
+\lean{N37P.\allowbreak{}sdo\_\allowbreak{}conj\_\allowbreak{}mem, N37P.\allowbreak{}theorem\_\allowbreak{}5\_\allowbreak{}6\_\allowbreak{}exists, N37P.\allowbreak{}theorem\_\allowbreak{}5\_\allowbreak{}6\_\allowbreak{}unique, N37\allowbreak{}Port.\allowbreak{}ext\allowbreak{}Semi, N37\allowbreak{}Port.\allowbreak{}ext\allowbreak{}Semi\_\allowbreak{}mem, N37\allowbreak{}Port.\allowbreak{}ext\allowbreak{}Semi\_\allowbreak{}unique, N37\allowbreak{}Port.\allowbreak{}exists\_\allowbreak{}unique\_\allowbreak{}semi\allowbreak{}Ext, N37\allowbreak{}Port.\allowbreak{}ext\allowbreak{}Semi\_\allowbreak{}eq\_\allowbreak{}ext\allowbreak{}Op, N37\allowbreak{}Port.\allowbreak{}curry\allowbreak{}At\_\allowbreak{}ext\allowbreak{}Semi\_\allowbreak{}eq, N37\allowbreak{}Port.\allowbreak{}semi\allowbreak{}Ext\_\allowbreak{}comp, N37\allowbreak{}Port.\allowbreak{}semi\allowbreak{}Ext\_\allowbreak{}tensor, N37.\allowbreak{}sdo\allowbreak{}Ext, N37.\allowbreak{}m\allowbreak{}App\_\allowbreak{}sdo\allowbreak{}Ext, N37.\allowbreak{}sdo\allowbreak{}Ext\_\allowbreak{}mem\_\allowbreak{}SDO, N37.\allowbreak{}sdo\allowbreak{}Ext\_\allowbreak{}iota, N37.\allowbreak{}eq\_\allowbreak{}sdo\allowbreak{}Ext, N37.\allowbreak{}loc\allowbreak{}Ext\_\allowbreak{}comp\_\allowbreak{}SDO, N37.\allowbreak{}loc\allowbreak{}Ext\_\allowbreak{}comp\_\allowbreak{}SDO\_\allowbreak{}coord, N37.\allowbreak{}sdo\allowbreak{}Ext\_\allowbreak{}tensor, N37.\allowbreak{}sdo\allowbreak{}Ext$\theta$, N37.\allowbreak{}sdo\allowbreak{}Ext$\theta$\_\allowbreak{}mem, N37.\allowbreak{}eq\_\allowbreak{}sdo\allowbreak{}Ext$\theta$}
+\status{proved (Proposition~5.7~(a) when $v^{ext}\circ u^{ext}$ is semi-differential, (b) for regular elements).}
+\end{theorem}
+
+\begin{bpremark}[auxiliary declarations of \S7]\label{np37:aux:7}
+Auxiliary definitions and lemmas: the maps $u_{\{m\}}$, the extensions to localizations and their tensor products, on the modules of the project and on Mathlib's modules.
+\lean{N37.\allowbreak{}m\allowbreak{}App\_\allowbreak{}apply, N37.\allowbreak{}m\allowbreak{}App\_\allowbreak{}one, N37.\allowbreak{}brk\_\allowbreak{}m\allowbreak{}App, N37.\allowbreak{}m\allowbreak{}App\_\allowbreak{}add, N37.\allowbreak{}m\allowbreak{}App\_\allowbreak{}smul, N37.\allowbreak{}m\allowbreak{}App\_\allowbreak{}add\_\allowbreak{}right, N37.\allowbreak{}m\allowbreak{}App\_\allowbreak{}mem\_\allowbreak{}DOall, N37.\allowbreak{}comp\_\allowbreak{}smul\allowbreak{}Right\_\allowbreak{}eq, N37.\allowbreak{}brk\_\allowbreak{}tmul\_\allowbreak{}one\_\allowbreak{}map\_\allowbreak{}alg, N37.\allowbreak{}brk\_\allowbreak{}one\_\allowbreak{}tmul\_\allowbreak{}map\_\allowbreak{}alg, N37.\allowbreak{}map\_\allowbreak{}mem\_\allowbreak{}DO\_\allowbreak{}alg, N37.\allowbreak{}m\allowbreak{}App\_\allowbreak{}map\_\allowbreak{}tmul, N37.\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}apply\_\allowbreak{}smul, N37.\allowbreak{}m\allowbreak{}App\_\allowbreak{}smul\_\allowbreak{}K, N37.\allowbreak{}sdoF, N37.\allowbreak{}sdoF\_\allowbreak{}scale, N37.\allowbreak{}sdoF\_\allowbreak{}add, N37.\allowbreak{}sdoF\_\allowbreak{}smul, N37.\allowbreak{}sdoF\_\allowbreak{}wd, N37.\allowbreak{}sdo\allowbreak{}Ext\_\allowbreak{}mk, N37.\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}SDO\_\allowbreak{}iota, N37.\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}SDO\_\allowbreak{}iota, N37.\allowbreak{}m\allowbreak{}App\_\allowbreak{}comp, N37.\allowbreak{}comp\_\allowbreak{}linear\_\allowbreak{}mem\_\allowbreak{}SDO, N37.\allowbreak{}linear\_\allowbreak{}comp\_\allowbreak{}mem\_\allowbreak{}SDO, N37.\allowbreak{}loc\allowbreak{}Tensor\allowbreak{}Map, N37.\allowbreak{}loc\allowbreak{}Tensor\allowbreak{}Map\_\allowbreak{}tmul, N37.\allowbreak{}smul\_\allowbreak{}tmul\_\allowbreak{}pow, N37.\allowbreak{}mk\_\allowbreak{}pow\_\allowbreak{}smul\_\allowbreak{}aux, N37.\allowbreak{}is\allowbreak{}Localized\allowbreak{}Module\_\allowbreak{}loc\allowbreak{}Tensor\allowbreak{}Map, N37.\allowbreak{}loc\allowbreak{}Tensor\allowbreak{}Iso, N37.\allowbreak{}loc\allowbreak{}Tensor\allowbreak{}Iso\_\allowbreak{}mk\_\allowbreak{}one, N37.\allowbreak{}map\_\allowbreak{}sdo\allowbreak{}Ext\_\allowbreak{}loc\allowbreak{}Tensor\allowbreak{}Map, N37.\allowbreak{}theta\allowbreak{}Lin, N37.\allowbreak{}pb\allowbreak{}Map\_\allowbreak{}mem\_\allowbreak{}SDO, N37.\allowbreak{}sdo\allowbreak{}Ext$\theta$\_\allowbreak{}mk\_\allowbreak{}one, N37\allowbreak{}Port.\allowbreak{}curry\allowbreak{}At\_\allowbreak{}apply, N37\allowbreak{}Port.\allowbreak{}curry\allowbreak{}At\_\allowbreak{}add\_\allowbreak{}left, N37\allowbreak{}Port.\allowbreak{}curry\allowbreak{}At\_\allowbreak{}smul\_\allowbreak{}scalar, N37\allowbreak{}Port.\allowbreak{}curry\allowbreak{}At\_\allowbreak{}add\_\allowbreak{}right, N37\allowbreak{}Port.\allowbreak{}curry\allowbreak{}At\_\allowbreak{}zero\_\allowbreak{}right, N37\allowbreak{}Port.\allowbreak{}curry\allowbreak{}At\_\allowbreak{}smul\_\allowbreak{}left, N37\allowbreak{}Port.\allowbreak{}curry\allowbreak{}At\_\allowbreak{}rmul, N37\allowbreak{}Port.\allowbreak{}curry\allowbreak{}At\_\allowbreak{}smul\_\allowbreak{}right, N37\allowbreak{}Port.\allowbreak{}curry\allowbreak{}At\_\allowbreak{}comp, N37\allowbreak{}Port.\allowbreak{}curry\allowbreak{}At\_\allowbreak{}sum, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}semi\allowbreak{}Diff, N37\allowbreak{}Port.\allowbreak{}diff\allowbreak{}Ops\allowbreak{}All\_\allowbreak{}le\_\allowbreak{}semi\allowbreak{}Diff, N37\allowbreak{}Port.\allowbreak{}smul\_\allowbreak{}mem\_\allowbreak{}semi\allowbreak{}Diff, N37\allowbreak{}Port.\allowbreak{}rmul\_\allowbreak{}mem\_\allowbreak{}semi\allowbreak{}Diff, N37\allowbreak{}Port.\allowbreak{}d\allowbreak{}PolyA\_\allowbreak{}monomial\_\allowbreak{}mem, N37\allowbreak{}Port.\allowbreak{}alg\allowbreak{}Hom\_\allowbreak{}mem\_\allowbreak{}diff\allowbreak{}Ops\_\allowbreak{}zero, N37\allowbreak{}Port.\allowbreak{}curry\allowbreak{}At\_\allowbreak{}map\_\allowbreak{}tmul, N37\allowbreak{}Port.\allowbreak{}diffLT\_\allowbreak{}le\_\allowbreak{}diff\allowbreak{}Ops\allowbreak{}All, N37\allowbreak{}Port.\allowbreak{}linear\_\allowbreak{}comp\_\allowbreak{}mem\_\allowbreak{}semi\allowbreak{}Diff, N37\allowbreak{}Port.\allowbreak{}comp\_\allowbreak{}linear\_\allowbreak{}mem\_\allowbreak{}semi\allowbreak{}Diff, N37\allowbreak{}Port.\allowbreak{}ext\allowbreak{}Op\_\allowbreak{}congr, N37\allowbreak{}Port.\allowbreak{}RDiff\allowbreak{}All, N37\allowbreak{}Port.\allowbreak{}RDiff\allowbreak{}All.\allowbreak{}smul\_\allowbreak{}val, N37\allowbreak{}Port.\allowbreak{}RDiff\allowbreak{}All.\allowbreak{}smul\_\allowbreak{}val\_\allowbreak{}apply, N37\allowbreak{}Port.\allowbreak{}RDiff\allowbreak{}All.\allowbreak{}eval\allowbreak{}At, N37\allowbreak{}Port.\allowbreak{}RDiff\allowbreak{}All.\allowbreak{}is\allowbreak{}Unit\_\allowbreak{}smul, N37\allowbreak{}Port.\allowbreak{}eval\allowbreak{}One\allowbreak{}All, N37\allowbreak{}Port.\allowbreak{}eval\allowbreak{}One\allowbreak{}All\_\allowbreak{}apply, N37\allowbreak{}Port.\allowbreak{}curry\allowbreak{}At\_\allowbreak{}eval\allowbreak{}One\allowbreak{}All, N37\allowbreak{}Port.\allowbreak{}eval\allowbreak{}One\allowbreak{}All\_\allowbreak{}mem\_\allowbreak{}semi\allowbreak{}Diff, N37\allowbreak{}Port.\allowbreak{}toRDiff\allowbreak{}All, N37\allowbreak{}Port.\allowbreak{}toRDiff\allowbreak{}All\_\allowbreak{}apply, N37\allowbreak{}Port.\allowbreak{}eval\allowbreak{}One\allowbreak{}All\_\allowbreak{}toRDiff\allowbreak{}All, N37\allowbreak{}Port.\allowbreak{}ext\allowbreak{}Semi\_\allowbreak{}apply, N37\allowbreak{}Port.\allowbreak{}curry\allowbreak{}At\_\allowbreak{}ext\allowbreak{}Semi\_\allowbreak{}of, N37\allowbreak{}Port.\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}semi\allowbreak{}Diff\_\allowbreak{}of\_\allowbreak{}comp\_\allowbreak{}eq\_\allowbreak{}zero, N37\allowbreak{}Port.\allowbreak{}ext\allowbreak{}Semi\_\allowbreak{}eq\_\allowbreak{}ext\allowbreak{}Op\_\allowbreak{}of\_\allowbreak{}mem, N37\allowbreak{}Port.\allowbreak{}ext\allowbreak{}Semi\_\allowbreak{}add, N37\allowbreak{}Port.\allowbreak{}smul\_\allowbreak{}ext\allowbreak{}Semi, N37\allowbreak{}Port.\allowbreak{}rmul\_\allowbreak{}ext\allowbreak{}Semi, N37\allowbreak{}Port.\allowbreak{}semi\allowbreak{}Ext\_\allowbreak{}comp\_\allowbreak{}of\_\allowbreak{}polynomial}
+\status{auxiliary; proved.}
+\end{bpremark}
+
+%======================================================================
+\section{The residue as a semi-differential operator}
+
+\begin{theorem}[\cid{NP37.12}; the residue as a semi-differential operator (Theorem 6.1)]\label{np37:thm:res}
+For \(A=K[t]\), \(M=K[t,1/t]\), \(N=K\) with \(f\cdot c=f(0)c\): \(0=D_A(M,N)\subsetneq\tilde D_A(M,N)\subsetneq\mathrm{Hom}_K(M,N)\) (6.1); \(\mathrm{Hom}_K(M,N)\cong K[[t,1/t]]\) and \(\tilde D_A(M,N)\cong K((t))\); \(\mathrm{Res}\) is semi-differential and \(\mathrm{Res}(g)=\frac1{k!}[\partial_t^k(t^{k+1}g)]_{t=0}\) for all large \(k\).
+\src{\cite[(6.1), Theorem~6.1, (6.2)--(6.8), Remark~6.1]{Nik21}}
+\uses{\cidref{NP37.01}, \cidref{NP37.10}, \cidx{PSR.01}}
+\lean{N37\allowbreak{}Port.\allowbreak{}diff\allowbreak{}Ops\allowbreak{}All\_\allowbreak{}laurent\_\allowbreak{}eq\_\allowbreak{}bot, N37\allowbreak{}Port.\allowbreak{}kernel\allowbreak{}Equiv, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}semi\allowbreak{}Diff\_\allowbreak{}iff\_\allowbreak{}kernel\allowbreak{}Series, N37\allowbreak{}Port.\allowbreak{}res, N37\allowbreak{}Port.\allowbreak{}res\_\allowbreak{}mem\_\allowbreak{}semi\allowbreak{}Diff, N37\allowbreak{}Port.\allowbreak{}theorem\_\allowbreak{}6\_\allowbreak{}1, N37\allowbreak{}Port.\allowbreak{}res\_\allowbreak{}eq\_\allowbreak{}iterate\_\allowbreak{}derivative}
+\status{proved.}
+\end{theorem}
+
+\begin{bpremark}[auxiliary declarations of \S8]\label{np37:aux:8}
+Auxiliary definitions and lemmas: the kernels of functionals on Laurent polynomials and the iterated derivatives.
+\lean{N37\allowbreak{}Port.\allowbreak{}laurent\_\allowbreak{}is\allowbreak{}Scalar\allowbreak{}Tower, N37\allowbreak{}Port.\allowbreak{}aug, N37\allowbreak{}Port.\allowbreak{}aug\_\allowbreak{}X, N37\allowbreak{}Port.\allowbreak{}ad\_\allowbreak{}aug\_\allowbreak{}X, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}diffLT\_\allowbreak{}aug\_\allowbreak{}iff, N37\allowbreak{}Port.\allowbreak{}diff\allowbreak{}Ops\allowbreak{}All\_\allowbreak{}aug\_\allowbreak{}eq\_\allowbreak{}bot, N37\allowbreak{}Port.\allowbreak{}X\_\allowbreak{}pow\_\allowbreak{}smul\_\allowbreak{}T, N37\allowbreak{}Port.\allowbreak{}X\_\allowbreak{}smul\_\allowbreak{}surjective, N37\allowbreak{}Port.\allowbreak{}kernel\allowbreak{}Series, N37\allowbreak{}Port.\allowbreak{}of\allowbreak{}Kernel, N37\allowbreak{}Port.\allowbreak{}of\allowbreak{}Kernel\_\allowbreak{}T, N37\allowbreak{}Port.\allowbreak{}laurent\_\allowbreak{}hom\_\allowbreak{}ext, N37\allowbreak{}Port.\allowbreak{}kernel\allowbreak{}Series\_\allowbreak{}of\allowbreak{}Kernel, N37\allowbreak{}Port.\allowbreak{}of\allowbreak{}Kernel\_\allowbreak{}kernel\allowbreak{}Series, N37\allowbreak{}Port.\allowbreak{}kernel\allowbreak{}Series\_\allowbreak{}rmul\_\allowbreak{}X\_\allowbreak{}pow, N37\allowbreak{}Port.\allowbreak{}curry\allowbreak{}At\_\allowbreak{}T\_\allowbreak{}mem, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}semi\allowbreak{}Diff\_\allowbreak{}laurent\_\allowbreak{}iff, N37\allowbreak{}Port.\allowbreak{}res\_\allowbreak{}apply, N37\allowbreak{}Port.\allowbreak{}res\_\allowbreak{}T, N37\allowbreak{}Port.\allowbreak{}kernel\allowbreak{}Series\_\allowbreak{}res, N37\allowbreak{}Port.\allowbreak{}res\_\allowbreak{}ne\_\allowbreak{}zero, N37\allowbreak{}Port.\allowbreak{}sum\allowbreak{}Coeff, N37\allowbreak{}Port.\allowbreak{}sum\allowbreak{}Coeff\_\allowbreak{}T, N37\allowbreak{}Port.\allowbreak{}sum\allowbreak{}Coeff\_\allowbreak{}not\_\allowbreak{}mem\_\allowbreak{}semi\allowbreak{}Diff, N37\allowbreak{}Port.\allowbreak{}res\_\allowbreak{}T\_\allowbreak{}mul\_\allowbreak{}to\allowbreak{}Laurent, N37\allowbreak{}Port.\allowbreak{}res\_\allowbreak{}eq\_\allowbreak{}inv\_\allowbreak{}factorial\_\allowbreak{}mul}
+\status{auxiliary; proved.}
+\end{bpremark}
+
+%======================================================================
+\section{Separation of translations}
+
+\begin{proposition}[\cid{NP37.13}; separation of translations, abstract form]\label{np37:prop:sep}
+For an augmentation \(\varepsilon:A_1\to K\): \(D^{<p}_\varepsilon(M_1,W)=\{\Psi\mid\Psi(\mathfrak m^pM_1)=0\}\); \(\Phi\in D_{\varepsilon\otimes\mathrm{id}}(M_1\otimes M_2,N)\) iff its currying is an \(\varepsilon\)-differential operator with values in differential operators of bounded order (9.12), (9.13); division by \(Q\ne0\) in \(D_\varepsilon(A_1,W)\) for a Noetherian domain \(A_1\).
+\src{\cite[(9.8)--(9.13), Theorem~9.3]{Nik21}}
+\uses{\cidref{NP37.01}, \cidref{NP37.07}, \cidx{ALA.33}}
+\lean{N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}diffLT\_\allowbreak{}augmentation\_\allowbreak{}iff, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}diff\allowbreak{}Ops\allowbreak{}All\_\allowbreak{}eps\allowbreak{}Id\_\allowbreak{}iff, N37\allowbreak{}Port.\allowbreak{}exists\_\allowbreak{}rmul\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}augmentation, N37\allowbreak{}Port.\allowbreak{}exists\_\allowbreak{}rmul\_\allowbreak{}tmul\_\allowbreak{}eq}
+\status{proved (the abstract form (9.9), (9.12), (9.13)).}
+\end{proposition}
+
+\begin{definition}[register of duplicate notions]\label{np37:def:dup}
+The register of the notions of Sections~2--6 and 9 that have analogues in Mathlib (Appendix~B), with Lean-checked names.
+\src{\cite[Sections~2--6, 9]{Nik21}; the author's rules for the formalization.}
+\lean{N37\allowbreak{}Dup.\allowbreak{}registry, N37\allowbreak{}Dup.\allowbreak{}count\allowbreak{}By}
+\status{definition.}
+\end{definition}
+
+\begin{bpremark}[auxiliary declarations of \S9]\label{np37:aux:9}
+Auxiliary definitions and lemmas: the currying of operators on tensor products.
+\lean{N37\allowbreak{}Port.\allowbreak{}klinear\_\allowbreak{}comp\_\allowbreak{}mem\_\allowbreak{}diffLT, N37\allowbreak{}Port.\allowbreak{}exists\_\allowbreak{}factor\_\allowbreak{}of\_\allowbreak{}ker\_\allowbreak{}le, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}smul\_\allowbreak{}top\_\allowbreak{}iff\_\allowbreak{}mem, N37\allowbreak{}Port.\allowbreak{}eps\allowbreak{}Id, N37\allowbreak{}Port.\allowbreak{}eps\allowbreak{}Id\_\allowbreak{}tmul, N37\allowbreak{}Port.\allowbreak{}adjoin\_\allowbreak{}tmul\_\allowbreak{}gens, N37\allowbreak{}Port.\allowbreak{}curry\_\allowbreak{}eq\_\allowbreak{}zero, N37\allowbreak{}Port.\allowbreak{}curry\_\allowbreak{}zero', N37\allowbreak{}Port.\allowbreak{}curry\_\allowbreak{}ad\_\allowbreak{}left, N37\allowbreak{}Port.\allowbreak{}curry\_\allowbreak{}ad\_\allowbreak{}right, N37\allowbreak{}Port.\allowbreak{}curry\_\allowbreak{}mem\_\allowbreak{}diffLT, N37\allowbreak{}Port.\allowbreak{}mem\_\allowbreak{}diffLT\_\allowbreak{}of\_\allowbreak{}curry}
+\status{auxiliary; proved.}
+\end{bpremark}
+
+%======================================================================
+\appendix
+\section{Foundations dossier: notions taken from Mathlib}
+By decision of the author, standard linear algebra and everything below it are taken from Mathlib
+\cite{Mathlib} (v4.37.0, pinned). The notions below are used in this formalization. \cite{Lang} is cited by chapter and
+section, \cite{BourbakiE} by chapter, section and subsection.
+
+{\raggedright\begin{description}[leftmargin=0pt,itemsep=4pt,font=\normalfont\bfseries]
+\item[Vector spaces; linear maps; tensor products.] \emph{Mathlib:} \texttt{Module}, \texttt{LinearMap},
+\texttt{TensorProduct}, \texttt{TensorProduct.\allowbreak{}map}, \texttt{TensorProduct.\allowbreak{}homTensorHomMap}.\newline
+\emph{Meaning:} as in the author's synopsis of linear algebra, \S\S1--2 and \S\S9--10.\newline
+\emph{Textbook:} [L] III.1--2, XVI.1--2; [B] II.3.\newline
+\emph{In this project:} the spaces $\Hom_\K(M,N)$, the tensor products (2.5), (2.6), (3.8), (5.11), (9.12).
+
+\item[Rings, ideals and their powers; modules.] \emph{Mathlib:} \texttt{CommRing}, \texttt{Ideal}, \texttt{Submodule}
+(with $J^n\cdot M$), \texttt{Algebra}.\newline
+\emph{Meaning:} commutative rings and algebras, ideals, the submodules $J^nM$.\newline
+\emph{Textbook:} [L] II.1--2, III.1; [B] I.8, II.1.\newline
+\emph{In this project:} the tool structures of Proposition~\ref{np37:prop:tools}, the adic topologies.
+
+\item[Localization and adic completion.] \emph{Mathlib:} \texttt{IsLocalizedModule}, \texttt{LocalizedModule},
+\texttt{AdicCompletion}.\newline
+\emph{Meaning:} the module of fractions at a multiplicative set; the inverse limit of $M/J^nM$.\newline
+\emph{Textbook:} [L] II.4, III.10; [B] II.2.\newline
+\emph{In this project:} tools in the proofs of Theorems~3.1, 4.1 and 5.6, connected with the fractions of PLOC.01 by
+the equivalence \texttt{N37P.\allowbreak{}eLoc}.
+\end{description}\par}
+
+\noindent\textbf{Not taken from Mathlib}: differential and semi-differential operators, the brackets $u^{\{a\}}$, jets,
+the extensions $u^{ext}$, $\widehat u$, pullbacks, the residue on Laurent polynomials and its kernels.
+
+%======================================================================
+\section{Register of duplicate notions (publication \texorpdfstring{$\leftrightarrow$}{<->} Mathlib)}
+The register is generated from the Lean file \texttt{N37/\allowbreak{}Duplicates.\allowbreak{}lean}; every name is checked by
+Lean. Kinds: \textbf{T} taken from Mathlib, \textbf{D} own name for a Mathlib object, \textbf{C} compared on the author's
+instruction, \textbf{C-tool} compared only as a tool, \textbf{N} not compared.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.12\linewidth}
+>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}
+>{\raggedright\arraybackslash}p{0.07\linewidth}@{}}
+\toprule
+Place & Notion: own Lean names & Mathlib & Kind\\\midrule\endhead
+Sect.~2 & algebras and modules of the project as rings and modules: \texttt{AlgBridge.\allowbreak{}ARing}, \texttt{AlgBridge.\allowbreak{}AMod} & \texttt{CommRing}, \texttt{Module} & C-tool\\
+Sect.~2 & differential operators: \texttt{AlgBridge.\allowbreak{}DOA}, \texttt{N37.\allowbreak{}DO} & --- & N\\
+Sect.~3 & $M[1/r]$: \texttt{N37P.\allowbreak{}locMod} (the fractions of PLOC.01) & \texttt{LocalizedModule} (\texttt{N37P.\allowbreak{}isLocalizedModule\_\allowbreak{}ofMA}) & C-tool\\
+Sect.~4 & the $J$-adic completion of a module & \texttt{AdicCompletion} & T\\
+Sect.~4 & the extension of continuous operators to the completions: \texttt{N37.\allowbreak{}compl}, \texttt{N37.\allowbreak{}complDO} & --- & N\\
+Sect.~5 & semi-differential operators: \texttt{N37P.\allowbreak{}SDOA}, \texttt{N37.\allowbreak{}SDO} & --- & N\\
+Sect.~6 & the residue: \texttt{N37Port.\allowbreak{}res} & --- & N\\
+\bottomrule
+\end{longtable}}
+
+%======================================================================
+\section{Independent back-translation: result}
+An independent agent received only the outputs of \texttt{\#check} (with binder types) and the bodies of the definitions
+of the 240 declarations named in the Lean lines of this blueprint (the declarations of the remarks on auxiliary
+declarations were not included); it did not see the publication \cite{Nik21}, this document or the \texttt{.lean} files.
+It wrote a translation into mathematical English with 15 ``NOTE'' lines. All 240 names it received are covered, and it
+found no statement that looks false. The comparison with this blueprint, point by point:
+
+\begin{enumerate}[leftmargin=1.4em,label=(\arabic*)]
+\item \emph{Agreement.} The translation describes the definitions and statements of \S\S1--9 above: the differential
+operators $\mathrm D^k_A(M,N)$ through the brackets $u^{\{a\}}$, their basic properties and tensor products, the form
+(2.7) for polynomial algebras, the jets; the localization $M[1/r]$ by the fractions of PLOC and the extension $u^{ext}$
+(Theorem~3.1) with its uniqueness; pullbacks, $\vartheta$-differential operators and augmentations; the $J$-adic
+topology and completion, Example~4.1, the extension $\widehat u$ to the completions (Theorem~4.1) and Corollary~4.3; the
+semi-differential operators, their properties and the extension to localizations (Theorem~5.6, Proposition~5.7); the
+residue as a semi-differential operator (Theorem~6.1) and the separation of translations.
+\item \emph{Changed after the back-translation.} (a) The agent read the three statements \texttt{N37P.kCAlg\_mul},
+\texttt{kCAlg\_add}, \texttt{kCAlg\_one} as reflexive. For the first two this was so: the type ascriptions of the source
+were absorbed by the elaboration, and both sides used the same operation. They are now stated with the transport
+\texttt{ARing.of} (the product and the sum of the ring built from the algebra of ALG are those of the polynomials). (b)
+The correspondence of the jets was only a bijection; the lemmas \texttt{N37.jetEquiv\_add} and \texttt{jetEquiv\_smul} now
+show that it is additive and $\K$-linear (Proposition~\ref{np37:prop:jets}). (c) In the register (Appendix~B) the
+completion row named the own extension \texttt{N37.compl} as taken from Mathlib; it is now split into the $J$-adic
+completion of a module (\texttt{AdicCompletion}, taken from Mathlib) and the extension of the operators
+(\texttt{N37.compl}, \texttt{N37.complDO}, own, not compared). The printouts of \texttt{N37Port.semiExt\_comp} and
+\texttt{semiExt\_tensor} were cut (``$\cdots$'') and Theorem~6.1 did not show its modules; a second run of the same agent,
+with these declarations printed in full, translated them: Theorem~6.1 is (6.1) for $M=K[t,1/t]$, $N=K$ with the
+augmentation $f\mapsto f(0)$, and \texttt{semiExt\_comp} is (5.8) under the assumption that $v^{ext}\circ u^{ext}$ is
+semi-differential. The second run agrees with the text above. The build passes without \texttt{sorry}, and
+\texttt{\#print axioms} shows only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+\item \emph{Points that agree with the typeset text.} The lemma \texttt{N37.example\_4\_1\_literal\_false} shows that
+a literal reading of the condition of Example~4.1 is false; the typeset text (the Article tab) and
+Proposition~\ref{np37:prop:ex41} give the condition in its intended form: a sequence converges iff every coefficient
+sequence is eventually constant. The composition rule (5.8) is proved under the condition that $v^{ext}\circ u^{ext}$ is
+semi-differential, as Proposition~5.7~(a) states it in the typeset text, and unconditionally for polynomial source
+algebras; closure of the semi-differential operators under composition is proved with coordinates, as Theorem~5.4
+states it there. Hausdorffness in Theorem~4.1~(b) and finite generation in (c) are hypotheses, as in the typeset text.
+\item \emph{Points that are as intended.} The differential operators are defined by recursion on the order; the agent
+read their meaning from the characterizing lemmas, as intended. The extension to localizations is defined for every
+linear map and is the extension of Theorem~3.1 on differential operators (\texttt{eq\_locExt}); outside them its value
+is $0$ and is not used. The name \texttt{locExt\_comp\_SDO} refers to the localization of Theorem~5.6; it is a statement
+on the extension of semi-differential operators. An unused argument of \texttt{N37P.mAppA\_eq} is harmless. The
+statement on the coefficients of the completion of Example~4.1 uses the degree filtration of the ported formalization of
+\cite{BN06}, a shared tool. The definitions that the agent did not see (\texttt{semiDiff}, \texttt{diffOpsAll},
+\texttt{extSemi}, the structures of ALG) are definitions of the project or of the ported formalization, fixed by the
+statements of the Lean lines.
+\end{enumerate}
+No serious discrepancy between the publication and the Lean code was found.
+
+%======================================================================
+\section{Register of concepts}\label{app:register}
+Every concept of \cite{Nik21}, Sections~2--6 and~9, has an identifier NP37.$n$ from the project's register of concepts.
+It stands in parentheses after the number of each item that defines or states the concept, and the Uses line of an item
+lists the identifiers of the concepts on which it depends.
+
+{\scriptsize\setlength{\tabcolsep}{2.5pt}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.125\linewidth}>{\raggedright\arraybackslash}p{0.075\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}@{}}
+\toprule
+ID & Concept & Source & Items & Uses & Mathlib\\\midrule\endhead
+\conceptgroup{1}{Differential operators on modules}
+\conceptrow{NP37.01}{differential operators $\mathrm D^k_A(M,N)$, $\mathrm D_A(M,N)$; $u^{\{a\}}$}{\cite[Sect.~2]{Nik21}}{\citem{1.1}, \citem{1.2}}{\cidx{ALG.01}, \cidx{ALG.04}, \cidx{ALG.14}, \cidx{ALA.03}}{---}
+\conceptrow{NP37.02}{tensor products of differential operators}{\cite[Prop.~2.1b]{Nik21}}{\citem{1.3}}{\cidref{NP37.01}, \cidx{ALA.33}, \cidx{ALA.36}}{---}
+\conceptrow{NP37.03}{the form (2.7) of differential operators on polynomials}{\cite[Example~2.1]{Nik21}}{\citem{1.4}}{\cidref{NP37.01}, \cidx{POL.01}, \cidx{PSR.10}}{---}
+\conceptrow{NP37.04}{jets $J_kA$, $j_k$}{\cite[Remark~2.1]{Nik21}}{\citem{1.5}}{\cidref{NP37.01}, \cidref{NP37.03}}{---}
+\conceptgroup{2}{Localization of a module by one element}
+\conceptrow{NP37.05}{the localization $M[1/r]$}{\cite[Sect.~3]{Nik21}}{\citem{2.1}}{\cidx{PLOC.01}, \cidx{PLOC.02}, \cidref{NP37.01}}{---}
+\conceptgroup{3}{Differential operators on localizations}
+\conceptrow{NP37.06}{the extension $u^{ext}$ to localizations}{\cite[Thm.~3.1]{Nik21}}{\citem{3.1}}{\cidref{NP37.01}, \cidref{NP37.05}}{---}
+\conceptgroup{4}{Pullbacks of modules and differential operators}
+\conceptrow{NP37.07}{pullbacks $\vartheta^*N$; $\vartheta$-differential operators; augmentations}{\cite[Def.~3.1]{Nik21}}{\citem{4.1}}{\cidref{NP37.01}, \cidx{ALG.08}}{---}
+\conceptgroup{5}{Adic topologies and completions}
+\conceptrow{NP37.08}{$J$-adic topology and completion}{\cite[(4.1), (4.2)]{Nik21}}{\citem{5.1}, \citem{5.2}}{\cidx{PSR.12}, \cidx{PSR.13}, \cidx{ALG.01}, \cidx{PSR.01}, \cidx{PSR.15}}{\texttt{Adic\allowbreak{}Completion} (tool)}
+\conceptgroup{6}{Differential operators and formal completions}
+\conceptrow{NP37.09}{the extension $\widehat u$ to completions}{\cite[Thm.~4.1]{Nik21}}{\citem{6.2}}{\cidref{NP37.01}, \cidref{NP37.08}, \cidx{PSR.13}}{---}
+\conceptgroup{7}{Semi-differential operators}
+\conceptrow{NP37.10}{semi-differential operators $\widetilde{\mathrm D}_A(M,N)$}{\cite[Def.~5.1]{Nik21}}{\citem{7.1}, \citem{7.2}}{\cidref{NP37.01}, \cidref{NP37.02}, \cidref{NP37.03}, \cidref{NP37.07}}{---}
+\conceptrow{NP37.11}{the extension of semi-differential operators to localizations}{\cite[Thm.~5.6]{Nik21}}{\citem{7.3}}{\cidref{NP37.05}, \cidref{NP37.06}, \cidref{NP37.10}}{---}
+\conceptgroup{8}{The residue as a semi-differential operator}
+\conceptrow{NP37.12}{the residue as a semi-differential operator}{\cite[Thm.~6.1]{Nik21}}{\citem{8.1}}{\cidref{NP37.01}, \cidref{NP37.10}, \cidx{PSR.01}}{---}
+\conceptgroup{9}{Separation of translations}
+\conceptrow{NP37.13}{separation of translations (abstract form)}{\cite[(9.9), (9.13)]{Nik21}}{\citem{9.1}}{\cidref{NP37.01}, \cidref{NP37.07}, \cidx{ALA.33}}{---}
+\bottomrule
+\end{longtable}}
+
+%======================================================================
+\begin{thebibliography}{Mathlib}
+\addcontentsline{toc}{section}{References}
+
+\bibitem[Nik21]{Nik21} N.~M.~Nikolov, Semi-differential operators and the algebra of operator product expansion of
+quantum fields, \emph{Commun. Math. Phys.} \textbf{384} (2021), 201--244.
+DOI: \href{https://doi.org/10.1007/s00220-021-04051-9}{10.1007/s00220-021-04051-9}.
+
+\bibitem[BN06]{BN06} B.~Bakalov, N.~M.~Nikolov, Jacobi identities for vertex algebras in higher dimensions,
+\emph{J. Math. Phys.} \textbf{47} (2006), 053505.
+DOI: \href{https://doi.org/10.1063/1.2197687}{10.1063/1.2197687}.
+
+
+\bibitem[NP1]{NP1} \href{https://drive.google.com/file/d/1jp1eQHoJm_8koJssgMPJtEaFeIbZQ3g6/view}{Polynomials with coefficients in graded spaces}, typeset of \href{https://drive.google.com/file/d/1yP2xHRE3jQVXeg02mSLmAoMAfRgoC3YI/view}{handwritten notes}.
+
+\bibitem[NP2]{NP2} \href{https://drive.google.com/file/d/1EOwFD1P4KODN_6Dq5ySsAV0StARLxP9n/view}{Formal power series, the derivations $\partial_{x_j}$ and the formal topology}, typeset of \href{https://drive.google.com/file/d/1egBVFJQ3SG5J8rwXXG8euUPAzbvTP-wh/view}{handwritten notes}.
+
+\bibitem[L]{Lang} S.~Lang, \emph{Algebra}, revised third edition, Graduate Texts in Mathematics 211, Springer, New York, 2002.
+DOI: \href{https://doi.org/10.1007/978-1-4613-0041-0}{10.1007/978-1-4613-0041-0}.
+
+\bibitem[B]{BourbakiE} N.~Bourbaki, \emph{Algebra I, Chapters 1--3}, Elements of Mathematics, Springer, Berlin, 1989 (English
+translation of 1974); the French second edition \cite{BourbakiF} has the same chapters.
+
+\bibitem[BF]{BourbakiF} N.~Bourbaki, \emph{Alg\`ebre, Chapitres 1 \`a 3}, 2nd ed., Springer, Berlin, 2007.
+DOI: \href{https://doi.org/10.1007/978-3-540-33850-5}{10.1007/978-3-540-33850-5}.
+
+\bibitem[Mathlib]{Mathlib} The mathlib Community, The Lean mathematical library, in: \emph{Proceedings of the 9th ACM SIGPLAN International
+Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, pp.~367--381.
+DOI: \href{https://doi.org/10.1145/3372885.3373824}{10.1145/3372885.3373824}. Version used: Mathlib v4.37.0 (pinned).
+
+\bibitem[Lean4]{Lean4} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in: \emph{Automated Deduction --
+CADE~28}, Lecture Notes in Computer Science, Springer, 2021, pp.~625--635.
+DOI: \href{https://doi.org/10.1007/978-3-030-79876-5_37}{10.1007/978-3-030-79876-5\_37}. Version used: Lean v4.37.0.
+\end{thebibliography}
+
+\end{document}
