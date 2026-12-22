@@ -471,13 +471,14 @@ $e^{\vy\cdot\pd_{\vx}}(a\cdot X)=e^{\vy\cdot\pd_{\vx}}a\cdot e^{\vy\cdot\pd_{\vx
 \section{\texorpdfstring{Hasse derivatives: alternative (E2)}{Hasse derivatives, alternative E2}}
 
 \begin{definition}[\cid{PLOC.09}; multi-index binomial coefficients]\label{def:mchoose}
+$\binom\alpha\beta:=\prod_j\binom{\alpha_j}{\beta_j}$ for multi-indices $\alpha$, $\beta$. Then
 $\binom\alpha\beta=0$ unless $\beta\le\alpha$; $\binom\alpha0=1$;
 $\sum_{\gamma+\delta=\beta}\binom a\gamma\binom b\delta=\binom{a+b}\beta$ (Vandermonde);
-$\binom{a+b}b\,a!\,b!=(a+b)!$. The action of $\K$ on $V$ is a module over the algebra $\K$.
+$\binom{a+b}b\,a!\,b!=(a+b)!$.
 \src{\cite[point 6)]{NL1}; alternative (E2).}
 \uses{\cidref{PLOC.08}, \cidx{PSR.02}}
 \lean{scalarModule, mchoose, mchoose\_\allowbreak{}eq\_\allowbreak{}zero, le\_\allowbreak{}of\_\allowbreak{}mchoose\_\allowbreak{}ne\_\allowbreak{}zero, mchoose\_\allowbreak{}zero\_\allowbreak{}right, mchoose\_\allowbreak{}vandermonde, mchoose\_\allowbreak{}mul\_\allowbreak{}mfact}
-\status{definitions; proved.}
+\status{definitions; proved. (Tool: \texttt{scalarModule}, the action of $\K$ on $V$ as a module over the algebra $\K$.)}
 \end{definition}
 
 \begin{definition}[\cid{PLOC.09}; Hasse derivatives; the Taylor series $\tau$]\label{def:taylor}

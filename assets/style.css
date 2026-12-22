@@ -4,7 +4,7 @@
   --border:#cfd5dc; --border-soft:#e5e8ed; --link:#1a57b0; --link-visited:#6a3d9a;
   --brand:#8a1c3a; --brand-soft:#f8ecf0; --code-bg:#f3f4f6; --target:#fff4c2;
   --def:#2a6fbb; --thm:#2e7d4f; --rem:#9a7a1d; --src:#1c4f96; --lean:#1e6b3a;
-  --ok-bg:#e2f3e7; --ok-fg:#1e6b3a; --def-bg:#e4eefb; --def-fg:#1c4f96; --tool-bg:#eceef1; --tool-fg:#4c5560;
+  --ok-bg:#e2f3e7; --ok-fg:#1e6b3a; --def-bg:#e4eefb; --def-fg:#1c4f96; --tool-bg:#eceef1; --tool-fg:#4c5560; --part-bg:#fbe9d2; --part-fg:#8a4b08;
   --kw:#8a1c3a; --comment:#6a737d;
   --font-sans:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
   --font-serif:Georgia,"Iowan Old Style","Palatino Linotype","Times New Roman",serif;
@@ -17,7 +17,7 @@ html[data-theme=dark]{
   --border:#3a4049; --border-soft:#2a2f36; --link:#7fb2f5; --link-visited:#b99be6;
   --brand:#e58aa3; --brand-soft:#2a1b20; --code-bg:#1f232a; --target:#4a4215;
   --def:#6ea6e6; --thm:#63b784; --rem:#cfae4e; --src:#8fb8ee; --lean:#7fc79a;
-  --ok-bg:#1c3525; --ok-fg:#8fd3a8; --def-bg:#1b2c44; --def-fg:#9cc2f2; --tool-bg:#2a2f36; --tool-fg:#b5bcc5;
+  --ok-bg:#1c3525; --ok-fg:#8fd3a8; --def-bg:#1b2c44; --def-fg:#9cc2f2; --tool-bg:#2a2f36; --tool-fg:#b5bcc5; --part-bg:#3b2a17; --part-fg:#f0b877;
   --kw:#e58aa3; --comment:#8b949e;
 }
 @media (prefers-color-scheme:dark){
@@ -27,7 +27,7 @@ html[data-theme=dark]{
     --border:#3a4049; --border-soft:#2a2f36; --link:#7fb2f5; --link-visited:#b99be6;
     --brand:#e58aa3; --brand-soft:#2a1b20; --code-bg:#1f232a; --target:#4a4215;
     --def:#6ea6e6; --thm:#63b784; --rem:#cfae4e; --src:#8fb8ee; --lean:#7fc79a;
-    --ok-bg:#1c3525; --ok-fg:#8fd3a8; --def-bg:#1b2c44; --def-fg:#9cc2f2; --tool-bg:#2a2f36; --tool-fg:#b5bcc5;
+    --ok-bg:#1c3525; --ok-fg:#8fd3a8; --def-bg:#1b2c44; --def-fg:#9cc2f2; --tool-bg:#2a2f36; --tool-fg:#b5bcc5; --part-bg:#3b2a17; --part-fg:#f0b877;
     --kw:#e58aa3; --comment:#8b949e;
   }
 }
@@ -155,6 +155,8 @@ mjx-container{overflow-wrap:normal}
 .badge-proved{background:var(--ok-bg);color:var(--ok-fg)}
 .badge-def{background:var(--def-bg);color:var(--def-fg)}
 .badge-tool{background:var(--tool-bg);color:var(--tool-fg)}
+.badge-partial{background:var(--part-bg);color:var(--part-fg)}
+.badge + .badge{margin-left:.35em}
 .item-body > p:first-child{margin-top:.1em}
 .item-meta{font-size:.84rem;margin-top:.55em;padding-top:.4em;border-top:1px dashed var(--border);display:grid;gap:.2em}
 .meta-row{display:grid;grid-template-columns:4.1em minmax(0,1fr);gap:.7em}

@@ -231,7 +231,7 @@ $\GrLie(\A)$ denotes $\A$ with the multiplication $[\cdot,\cdot]_{\gr}$.
 \status{definition.}
 \end{definition}
 
-\begin{proposition}[\cid{DIF.04}; the author's formula; the bilinear extension is unique]\label{prop:grbr}
+\begin{proposition}[\cid{DIF.04}; the graded commutator on homogeneous elements; the bilinear extension is unique]\label{prop:grbr}
 (i) For $a\in\A_\gamma$, $a'\in\A_{\gamma'}$: $[a,a']_{\gr}=a\sq a'-(-1)^{[\gamma]_2[\gamma']_2}a'\sq a$.
 (ii) $[\cdot,\cdot]_{\gr}$ is the only bilinear map $\A\times\A\to\A$ with property (i).
 (iii) $[\A_\gamma,\A_{\gamma'}]_{\gr}\subseteq\A_{\gamma+\gamma'}$.
@@ -338,11 +338,11 @@ $[\cdot]_2$. If $X\in\Der^\gamma(\A)$ and $Y\in\Der^\delta(\A)$, then
 \src{\cite[p.~2, \bg{,,Теорема А.``}]{NMM}, transferred to an arbitrary $\Gamma$-graded algebra as asked in \cite[p.~2, \bg{,,Да се пренесе това определение за произволна $\Gamma$-градуирана алгебра``}]{NMM}.}
 \uses{\cidref{DIF.07}}
 \lean{grComm\_\allowbreak{}mem\_\allowbreak{}derDeg}
-\status{proved. Answer to the question of p.~2 (\bg{,,Да се изследва нужна ли е и градуирана
-комутативност``}): graded commutativity is not needed, and neither is associativity.}
+\status{proved. Answer to the question of the source whether graded commutativity is also needed: it is not needed, and
+neither is associativity.}
 \end{theorem}
 
-\begin{theorem}[\cid{DIF.08}; the Theorem of p.~1]\label{thm:der}
+\begin{theorem}[\cid{DIF.08}; $\Der^\bullet(\A)$ is a graded Lie subalgebra]\label{thm:der}
 For every $\Gamma$-graded algebra $\A$ and parity $[\cdot]_2$, $\Der^\bullet(\A)$ is a $\Gamma$-graded Lie subalgebra of
 $\GrLie(\End^\bullet(\A))$. Consequently $\Der^\bullet(\A)$, with the bracket $[X,Y]_{\gr}=X\circ
 Y-(-1)^{[\gamma]_2[\delta]_2}Y\circ X$ and the grading $\Der^\bullet(\A)\cap\End^\gamma(\A)=\Der^\gamma(\A)$, is a
@@ -375,7 +375,7 @@ Let $(\A,\sq)$ be a $\Z$-graded algebra (in the notes $\A=\Omega(M)$ and $\sq=\w
 $T\colon\A\to\A$ with $T(\A_r)\subseteq\A_{r+t}$ for every $r\in\Z$ is called a \emph{derivation of degree $t$} if
 \[T(\alpha\sq\beta)=(T\alpha)\sq\beta+(-1)^{t|\alpha|}\,\alpha\sq T\beta\]
 for $\alpha\in\A_{|\alpha|}$, $\beta\in\A$.
-This is exactly the definition of p.~1 for $\Gamma=\Z$, $[t]_2=t\bmod2$: $T$ is a derivation of degree $t$ if and only if
+This is exactly Definition~\ref{def:der} for $\Gamma=\Z$, $[t]_2=t\bmod2$: $T$ is a derivation of degree $t$ if and only if
 $T\in\Der^t(\A)$.
 \src{\cite[p.~2, \bg{,,Извадка от лекционни записки: Един линеен оператор $T\colon\Omega^r(M)\to\Omega^{r+t}(M)$ определен при
 всяко $r\in\{0,\dots,n=\dim M\}$\ldots\ се нарича диференциране от степен $t$``}; \bg{,,Пренасяне``}]{NMM}.}
@@ -407,7 +407,7 @@ algebra (ALG.21), so Definition~\ref{def:derZ}, Theorem~\ref{thm:AZ} and Theorem
 
 \begin{bpremark}[not formalized]\label{rem:notform}
 The algebra $\Omega(M)$ of differential forms on a manifold $M$ and the operators $d$, $\iota_\xi$, $L_\xi$ are outside the
-foundations of the project; the remark \bg{,,Внимание``} of p.~2 on the order of differential operators (a derivation is a
+foundations of the project; the remark ``Attention'' of \cite[p.~2]{NMM} on the order of differential operators (a derivation is a
 differential operator of order $\le1$) is not formalized. The general statements above contain the case of
 $\Omega(M)$ once $\Omega(M)$ is available as a $\Z$-graded algebra.
 \end{bpremark}

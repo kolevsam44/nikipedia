@@ -177,7 +177,7 @@ Let $\mathrm{char}\,\K=0$ and $D\geqslant1$. Every $p\in\K_n[\vz]$ has a unique 
 \end{lemma}
 
 \begin{proposition}[\cid{NP12.03}; the direct sum (1.6)]\label{np12:prop:dsum}
-$\K_m[\vz]=\K_m^{\mathrm{harm}}[\vz]\oplus z^2\,\K_{m-2}[\vz]$ ($\mathrm{char}\,\K=0$); the multiplication by $z^2$ maps $\K_{m-2}[\vz]$ into $\K_m[\vz]$.
+$\K_m[\vz]=\K_m^{\mathrm{harm}}[\vz]\oplus z^2\,\K_{m-2}[\vz]$ ($\mathrm{char}\,\K=0$; $\K_{m-2}[\vz]:=0$ for $m<2$); the multiplication by $z^2$ maps $\K_{m-2}[\vz]$ into $\K_m[\vz]$.
 \src{\cite[(1.6)]{Nik05}}
 \uses{\cidref{NP12.02}}
 \lean{HarmP.\allowbreak{}harm\_\allowbreak{}sup\_\allowbreak{}eq, HarmP.\allowbreak{}harm\_\allowbreak{}disjoint, HarmP.\allowbreak{}map\_\allowbreak{}mulR\_\allowbreak{}r2}
@@ -242,7 +242,7 @@ Let $V$ be a complex vector space. Every $a(z)\in V\ps{\vz}$ has a unique repres
 \end{theorem}
 
 \begin{theorem}[\cid{NP12.08}; the dual differential operators (1.11)]\label{np12:thm:dual}
-For all $n,m=0,1,\dots$ and $\sigma=1,\dots,\mathfrak h_m$ there is a unique polynomial $P_{\{n,m,\sigma\}}$, homogeneous of degree $2n+m$, with $P_{\{n,m,\sigma\}}(\pd_z)\,a(z)|_{z=0}=a_{\{n,m,\sigma\}}$ for every $a(z)\in V\ps{\vz}$.
+For all $n,m=0,1,\dots$ and $\sigma=1,\dots,\mathfrak h_m$ there is a polynomial $P_{\{n,m,\sigma\}}$, homogeneous of degree $2n+m$, with $P_{\{n,m,\sigma\}}(\pd_z)\,a(z)|_{z=0}=a_{\{n,m,\sigma\}}$ for every $a(z)\in V\ps{\vz}$; it is unique if $V\ne0$.
 \src{\cite[(1.11)]{Nik05}}
 \uses{\cidref{NP12.06}, \cidref{NP12.07}}
 \lean{HarmP.\allowbreak{}dualP, HarmP.\allowbreak{}dualP\_\allowbreak{}is\allowbreak{}Homog, HarmP.\allowbreak{}equation\_\allowbreak{}1\_\allowbreak{}11, HarmP.\allowbreak{}equation\_\allowbreak{}1\_\allowbreak{}11\_\allowbreak{}unique, N12\allowbreak{}Port.\allowbreak{}dual\allowbreak{}Polynomial, N12\allowbreak{}Port.\allowbreak{}equation\_\allowbreak{}1\_\allowbreak{}11, N12\allowbreak{}Port.\allowbreak{}dual\allowbreak{}Polynomial\_\allowbreak{}unique}
@@ -287,7 +287,7 @@ The constants $A^{(m)}$, $B^{(m)}$ of (1.14) give the action of $z_\mu$ and of $
 \src{\cite[(1.14) and the text before and after it]{Nik05}}
 \uses{\cidref{NP12.09}, \cidref{NP12.13}, \cidx{PLOC.06}, \cidx{PLOC.07}}
 \lean{N12\allowbreak{}Port.\allowbreak{}Series.\allowbreak{}A\_\allowbreak{}expand, N12\allowbreak{}Port.\allowbreak{}Series.\allowbreak{}equation\_\allowbreak{}1\_\allowbreak{}14, N12\allowbreak{}Port.\allowbreak{}Series.\allowbreak{}distribution\allowbreak{}Module, N12\allowbreak{}Port.\allowbreak{}Series.\allowbreak{}derivative\_\allowbreak{}apply}
-\status{proved.}
+\status{proved (the module structure, the derivatives and (1.14)). Not formalized in this model: the Leibniz rule for the coordinates and the comparison with the derivatives of $V\ps{z}_{z^2}$.}
 \end{proposition}
 
 \begin{proposition}[\cid{NP12.11}; several variables (1.15), (1.16)]\label{np12:prop:several}
@@ -324,7 +324,7 @@ Auxiliary definitions and lemmas: the coefficient families indexed by $(n,m,\sig
 \section{\texorpdfstring{The operators $A_\mu$ on harmonic polynomials}{The operators A_mu on harmonic polynomials}}
 
 \begin{definition}[\cid{NP12.13}; the operators $A_\mu$]\label{np12:def:amu}
-For $m\in\Z$ let $\K^{\mathrm{harm}}_m[\vz]=0$ when $m<0$, $c_m:=(D+2m-2)^{-1}$ and $A_\mu h:=z_\mu h-c_m\,z^2\,\pd_\mu h$ for $h\in\K^{\mathrm{harm}}_m[\vz]$. Then $\pd_\mu$ and $A_\mu$ map $\K^{\mathrm{harm}}_m[\vz]$ to $\K^{\mathrm{harm}}_{m-1}[\vz]$ and $\K^{\mathrm{harm}}_{m+1}[\vz]$.
+For $m\in\Z$ let $\K^{\mathrm{harm}}_m[\vz]=0$ when $m<0$, $c_m:=(D+2m-2)^{-1}$ and $A_\mu h:=z_\mu h-c_m\,z^2\,\pd_\mu h$ for $h\in\K^{\mathrm{harm}}_m[\vz]$. Then $\pd_\mu$ and $A_\mu$ map $\K^{\mathrm{harm}}_m[\vz]$ to $\K^{\mathrm{harm}}_{m-1}[\vz]$ and $\K^{\mathrm{harm}}_{m+1}[\vz]$. For $m=0$ the term with $c_m$ is absent, since $\pd_\mu h=0$ (for $D=2$ the number $c_0$ is not defined).
 \src{\cite[Sect.~1, before (1.14)]{Nik05}; \cite[(2.12)]{BN06}.}
 \uses{\cidref{NP12.01}, \cidref{NP12.02}, \cidx{PSR.10}}
 \lean{HarmP.\allowbreak{}HarmZ, HarmP.\allowbreak{}cc, HarmP.\allowbreak{}Aop, HarmP.\allowbreak{}X\_\allowbreak{}mul\_\allowbreak{}eq, HarmP.\allowbreak{}mid, HarmP.\allowbreak{}poly\allowbreak{}Alg\allowbreak{}Der\_\allowbreak{}mem\_\allowbreak{}HarmZ, HarmP.\allowbreak{}Aop\_\allowbreak{}mem\_\allowbreak{}HarmZ}
@@ -406,7 +406,7 @@ For a field $u(z_1,\dots,z_n)$, $u(z,\dots,z)\,a:=(z^2)^{-nN_a}\bigl[(z_1^2\dots
 \end{proposition}
 
 \begin{theorem}[\cid{NP12.18}; operator product expansion]\label{np12:thm:ope}
-Let $a(z)$, $b(z)$ be mutually local fields. For $N\gg0$, $v\in\mathcal V$ and $M=0,1,\dots$ there is a unique decomposition (2.4) of $(z_{12}^2)^Na(z_1)\,b(z_2)\,v$ with fields $\theta^{(N,M)}_{\{n,m,\sigma\}}(z)$, $\psi^{(N,M)}_{\mu_1\dots\mu_{M+1}}(z_1,z_2)$; the fields $a(z)_{\{n,m,\sigma\}}b(z):=\theta^{(N,M)}_{\{n+N,m,\sigma\}}(z)$ do not depend on $N$ and $M$ and are given by (2.5). A field local with respect to $a(z)$ and $b(z)$ is local with respect to every $a(z)_{\{n,m,\sigma\}}b(z)$, also for mixed parities, with an exponent common to all states.
+Let $a(z)$, $b(z)$ be mutually local fields. For $N\gg0$, $v\in\mathcal V$ and $M=0,1,\dots$ there is a decomposition (2.4) of $(z_{12}^2)^Na(z_1)\,b(z_2)\,v$ with fields $\theta^{(N,M)}_{\{n,m,\sigma\}}(z)$, $\psi^{(N,M)}_{\mu_1\dots\mu_{M+1}}(z_1,z_2)$. The fields $\theta^{(N,M)}_{\{n,m,\sigma\}}$, and hence the remainder as a whole, are unique; the individual $\psi^{(N,M)}_{\mu_1\dots\mu_{M+1}}$ are not (for $D\geqslant2$). The fields $a(z)_{\{n,m,\sigma\}}b(z):=\theta^{(N,M)}_{\{n+N,m,\sigma\}}(z)$ do not depend on $N$ and $M$ and are given by (2.5). A field local with respect to $a(z)$ and $b(z)$ is local with respect to every $a(z)_{\{n,m,\sigma\}}b(z)$, also for mixed parities, with an exponent common to all states.
 \src{\cite[Theorem~2.1, (2.4), (2.5), (2.8), (2.9)]{Nik05}}
 \uses{\cidref{NP12.08}, \cidref{NP12.16}, \cidref{NP12.17}}
 \lean{N12\allowbreak{}Port.\allowbreak{}Products.\allowbreak{}theorem\_\allowbreak{}2\_\allowbreak{}1, N12\allowbreak{}Port.\allowbreak{}Products.\allowbreak{}field\allowbreak{}Product\_\allowbreak{}independent, N12\allowbreak{}Port.\allowbreak{}Products.\allowbreak{}equation\_\allowbreak{}2\_\allowbreak{}4\_\allowbreak{}operator\_\allowbreak{}fields, N12\allowbreak{}Port.\allowbreak{}Products.\allowbreak{}product\allowbreak{}Jet\_\allowbreak{}unique, N12\allowbreak{}Port.\allowbreak{}Dong.\allowbreak{}locality\_\allowbreak{}field\allowbreak{}Product, N12\allowbreak{}Port.\allowbreak{}Dong.\allowbreak{}theorem\_\allowbreak{}2\_\allowbreak{}1\_\allowbreak{}mutual\_\allowbreak{}locality}
@@ -414,7 +414,7 @@ Let $a(z)$, $b(z)$ be mutually local fields. For $N\gg0$, $v\in\mathcal V$ and $
 \end{theorem}
 
 \begin{lemma}[\cid{NP12.18}; Taylor expansion in the relative variable]\label{np12:lem:taylor}
-Every $f(z_1,z_2)\in V\ps{z_1,z_2}_{z_1^2z_2^2}$ has, for every $M$, a unique decomposition (2.6): a polynomial of degree $\leqslant M$ in the relative variable with harmonic coefficients $g_{\{n,m,\sigma\}}(z_2)\in V\ps{z}_{z^2}$ and a remainder $\sum z_{12}^{\mu_1}\cdots z_{12}^{\mu_{M+1}}g^{(M)}_{\mu_1\dots\mu_{M+1}}$; for $f\in V\ps{z_1,z_2}$ all terms are power series.
+Every $f(z_1,z_2)\in V\ps{z_1,z_2}_{z_1^2z_2^2}$ has, for every $M$, a decomposition (2.6): a polynomial of degree $\leqslant M$ in the relative variable with harmonic coefficients $g_{\{n,m,\sigma\}}(z_2)\in V\ps{z}_{z^2}$ and a remainder $\sum z_{12}^{\mu_1}\cdots z_{12}^{\mu_{M+1}}g^{(M)}_{\mu_1\dots\mu_{M+1}}$; the coefficients $g_{\{n,m,\sigma\}}$ and the remainder as a whole are unique; for $f\in V\ps{z_1,z_2}$ all terms are power series.
 \src{\cite[Lemma~2.2, (2.6)]{Nik05}}
 \uses{\cidref{NP12.07}, \cidref{NP12.08}, \cidref{NP12.11}}
 \lean{N12\allowbreak{}Port.\allowbreak{}Diagonal.\allowbreak{}equation\_\allowbreak{}2\_\allowbreak{}6, N12\allowbreak{}Port.\allowbreak{}Diagonal.\allowbreak{}equation\_\allowbreak{}2\_\allowbreak{}6\_\allowbreak{}regular, N12\allowbreak{}Port.\allowbreak{}Diagonal.\allowbreak{}taylor\_\allowbreak{}unique, N12\allowbreak{}Port.\allowbreak{}Diagonal.\allowbreak{}denominator\_\allowbreak{}difference}
@@ -442,7 +442,7 @@ For $D=1$ the harmonic polynomials are $h^{(0)}=1$, $h^{(1)}=z$; $a_{\{n,0,1\}}=
 \src{\cite[Remark~2.1]{Nik05}}
 \uses{\cidref{NP12.09}, \cidref{NP12.18}}
 \lean{N12\allowbreak{}Port.\allowbreak{}Chiral.\allowbreak{}actual\allowbreak{}Mode\allowbreak{}Equiv, N12\allowbreak{}Port.\allowbreak{}Chiral.\allowbreak{}recover\_\allowbreak{}ordinary, N12\allowbreak{}Port.\allowbreak{}Chiral.\allowbreak{}actual\_\allowbreak{}even\_\allowbreak{}odd, N12\allowbreak{}Port.\allowbreak{}Chiral.\allowbreak{}remark\_\allowbreak{}2\_\allowbreak{}1}
-\status{proved.}
+\status{proved for the modes; the correspondence of the products is not formalized.}
 \end{proposition}
 
 \begin{definition}[register of duplicate notions]\label{np12:def:dup}
@@ -600,7 +600,7 @@ ID & Concept & Source & Items & Uses & Mathlib\\\midrule\endhead
 theory, \emph{Commun. Math. Phys.} \textbf{253} (2005), 283--322.
 DOI: \href{https://doi.org/10.1007/s00220-004-1133-4}{10.1007/s00220-004-1133-4}.
 
-\bibitem[BN06]{BN06} B.~Bakalov, N.~M.~Nikolov, Jacobi identities for vertex algebras in higher dimensions,
+\bibitem[BN06]{BN06} B.~Bakalov, N.~M.~Nikolov, Jacobi identity for vertex algebras in higher dimensions,
 \emph{J. Math. Phys.} \textbf{47} (2006), 053505.
 DOI: \href{https://doi.org/10.1063/1.2197687}{10.1063/1.2197687}.
 

@@ -638,7 +638,7 @@ $(A_1\opr A_2)(v_1\otimes v_2):=A_1(v_1)\otimes A_2(v_2)$.
 \uses{\cidref{ALA.33}}
 \lean{oprTensor, oprTensor\_\allowbreak{}tmul, oprTensor\_\allowbreak{}unique}
 \status{definition (Mathlib's tensor product of maps); proved: it satisfies the formula and is the only linear map that does
-(``\bg{защо е достатъчно за определение?}'').}
+(the question of the source: why is this sufficient for a definition?).}
 \end{definition}
 
 \begin{proposition}[\cid{ALA.36}]\label{prop:oprcomp}
@@ -777,7 +777,7 @@ $\Sym_n$ is the symmetric group on $\{1,\dots,n\}$ and $\sgn(\sigma)\in\{\pm1\}$
 are written in Lean for an arbitrary field; every \emph{statement} about them below assumes
 characteristic $0$, as the synopsis does.
 (3) The formula of Definition~\ref{def:perm} makes $\sigma\mapsto\sigma$ a right action:
-the map of $\sigma\tau$ is the map of $\tau$ followed by the map of $\sigma$. This is exactly the
+the map of $\sigma\tau$ is the map of $\sigma$ followed by the map of $\tau$. This is exactly the
 formula of the synopsis; it does not affect $P_s$, $P_a$, which sum over all of $\Sym_n$.
 \end{bpremark}
 
@@ -828,8 +828,9 @@ P_\chi\big(P_\chi(\omega_1)\otimes\cdots\otimes P_\chi(\omega_k)\big)=P_\chi(\om
 
 \begin{definition}[\cid{ALA.48}, \cid{ALA.49}]\label{def:powers}
 \[
-S^n(V):=P_s(V^{\otimes n}),\quad \Lambda^n(V):=P_a(V^{\otimes n})\quad(\text{subspaces of }V^{\otimes n}),
+S^n(V):=P_s(V^{\otimes n}),\quad \Lambda^n(V):=P_a(V^{\otimes n})
 \]
+(subspaces of $V^{\otimes n}$), and
 \[
 S(V)\equiv S^\bullet(V):=\bigoplus_{n\ge0}S^n(V),\qquad
 \Lambda(V)\equiv\Lambda^\bullet(V):=\bigoplus_{n\ge0}\Lambda^n(V).

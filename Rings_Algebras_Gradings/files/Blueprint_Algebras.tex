@@ -481,13 +481,12 @@ tensorProj\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}ne, tensor\_\allowbr
 For graded algebras $\A$, $\B$ the space $\A\otimes\B$ (graded by Definition~\ref{def:tensgr}) carries:
 \begin{itemize}[leftmargin=1.2em]
 \item the \emph{tensor product of graded algebras} $\A\otimes\B$: $(a\otimes b)\sq(a'\otimes b'):=(a\sq a')\otimes(b\sq b')$;
-\item for a given parity, the \emph{graded tensor product of graded algebras}, also \emph{Koszul tensor product}
-(\bg{градуирано-тензорно, още Кошулево-тензорно произведение}), $\A\mathbin{\hat\otimes}\B$:
+\item for a given parity, the \emph{graded tensor product of graded algebras}, also \emph{Koszul tensor product}, $\A\mathbin{\hat\otimes}\B$:
 $(a\otimes b)\sq(a'\otimes b'):=(-1)^{[\beta]_2[\alpha']_2}(a\sq a')\otimes(b\sq b')$ for $b\in\B_\beta$, $a'\in\A_{\alpha'}$.
 \end{itemize}
 Both are extended bilinearly; for $\A\mathbin{\hat\otimes}\B$ this is
 $x\sq y=xy-2\,\bigl((\mathrm{id}\otimes P_1)x\bigr)\bigl((P_1\otimes\mathrm{id})y\bigr)$, $P_1$ the odd projection.
-\src{\cite[p.~6, 6) (,,\bg{тензорен фактор}``), 6)(ii)]{NMN}; names by the author.}
+\src{\cite[p.~6, 6) (,,\bg{тензорен фактор}``), 6)(ii)]{NMN}; names by the author (\bg{градуирано-тензорно, още Кошулево-тензорно произведение}).}
 \uses{\cidref{ALG.12}, \cidref{ALG.16}, \cidref{ALG.13}}
 \lean{tensorMul, tensorAlg, tensorAlg\_\allowbreak{}tmul, gradedTensorAlg, gradedTensorAlg\_\allowbreak{}mul\_\allowbreak{}tmul, gradedTensorAlg\_\allowbreak{}tmul,
 gradedTensorAlg\_\allowbreak{}eq\_\allowbreak{}plain\_\allowbreak{}left, gradedTensorAlg\_\allowbreak{}eq\_\allowbreak{}plain\_\allowbreak{}right, gradedTensorAlg\_\allowbreak{}eq\_\allowbreak{}plain\_\allowbreak{}of\_\allowbreak{}even}
@@ -515,7 +514,7 @@ lamAlg\_\allowbreak{}isGradedCommAlg, theta\_\allowbreak{}tmul\_\allowbreak{}the
 \status{proved.}
 \end{theorem}
 
-\begin{definition}[\cid{ALG.19}; 6)(iii) modules over a graded commutative ring --- supplement outside the current scope]\label{def:tensover}
+\begin{definition}[\cid{ALG.19}; 6)(iii) modules over a graded commutative ring]\label{def:tensover}
 Let $\RR$ be $\Gamma$-graded commutative (associative, with $1$) and $M$, $N$ graded $\RR$-modules. The right action
 $m\cdot r:=(-1)^{[\mu]_2[\rho]_2}r\,m$ ($m\in M_\mu$, $r\in\RR_\rho$), extended additively. The tensor product
 $M\otimes_\RR N:=(M\otimes_\Z N)/\langle m\cdot r\otimes n-m\otimes rn\rangle$ with $r(m\otimes n):=(rm)\otimes n$ and
@@ -535,7 +534,7 @@ $(m\cdot r)\cdot r'=m\cdot(rr')$, $m\cdot1=m$, $r(m\cdot r')=(rm)\cdot r'$.
 (iv) $M\otimes_\RR N=\bigoplus_\gamma(M\otimes_\RR N)_\gamma$ and $\RR_\rho(M\otimes_\RR N)_\gamma\subseteq
 (M\otimes_\RR N)_{\rho+\gamma}$: $M\otimes_\RR N$ is a $\Gamma$-graded $\RR$-module.
 \src{\cite[p.~6, 6)(iii)]{NMN}.}
-\uses{\cidref{ALG.13}, \cidref{ALG.14}, \cidref{ALG.16}, \cidref{ALG.11}--\cidref{ALG.19}}
+\uses{\cidref{ALG.13}, \cidref{ALG.14}, \cidref{ALG.16}, \cidref{ALG.11}--\cidref{ALG.18}}
 \lean{one\_\allowbreak{}mem\_\allowbreak{}zero\_\allowbreak{}ring, smul\_\allowbreak{}rightAct, rightAct\_\allowbreak{}rightAct, rightAct\_\allowbreak{}one, tensorOverRel\_\allowbreak{}le\_\allowbreak{}comap, tensorOverSmul\_\allowbreak{}mul,
 tensorOverSmul\_\allowbreak{}one, tensorOverSmul\_\allowbreak{}add, tensorOverSmul\_\allowbreak{}zero, tensorOverRel\_\allowbreak{}le\_\allowbreak{}comap\_\allowbreak{}proj, isGraded\_\allowbreak{}tensorOverGr,
 tensorOverSmul\_\allowbreak{}mem, isGradedModule\_\allowbreak{}tensorOver}
@@ -607,7 +606,7 @@ dsAlg\_\allowbreak{}mul, dsAlg\_\allowbreak{}isAssoc, dsAlg\_\allowbreak{}isUnit
 
 \begin{theorem}[\cid{ALG.21}; $T(V)$]\label{thm:TV}
 $T(V)=\bigoplus_nV^{\otimes n}$ (\S11 of \cite{NN}) is a $\Z$-graded associative algebra with unit. Universal property
-(\S11, ,,\bg{Теорема.}``) in the author's terms: for every associative algebra $\A$ with unit $e$ and every linear
+(\S11, ``Theorem'') in the author's terms: for every associative algebra $\A$ with unit $e$ and every linear
 $\varphi\colon V\to\A$ there is a unique morphism of unital algebras $\tilde\varphi\colon T(V)\to\A$ ($\tilde\varphi(1)=e$)
 with $\tilde\varphi|_V=\varphi$. Without $\pi(1)=1$ uniqueness fails: if $\A\ne0$, the zero map and $\tilde0$ are two
 different morphisms extending $\varphi=0$.
