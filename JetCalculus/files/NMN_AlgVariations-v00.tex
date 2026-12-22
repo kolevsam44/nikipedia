@@ -1,0 +1,3124 @@
+% !TeX program = pdflatex
+% !TeX encoding = UTF-8
+% Original: NN_Variations.pdf, 94 pages
+% Yellow marks editorial corrections and mathematical additions.
+\input{Head.tex}
+\input{NMN-common.tex}
+\hypersetup{pdftitle={Algebraic approach to the variational calculus},
+            pdfauthor={Nikolay M. Nikolov}}
+\setcounter{tocdepth}{1}
+\begin{document}
+\selectlanguage{english}
+\begin{center}
+  {\LARGE\bfseries Algebraic approach to the\\[3pt]variational calculus\par}
+  \medskip
+  {\large Nikolay M. Nikolov\par}
+\end{center}
+\tableofcontents
+\clearpage
+% Source p. 1
+\section{Basic calculus in differential geometry}
+
+Let $M\subseteq\mathbb R^D$ be an open subset with coordinates
+$x=(x^\mu)\in M$. Introduce the basic vector fields on $M$
+\[
+  \partial_{x^\mu}\equiv\frac{\partial}{\partial x^\mu}
+\]
+and the basic $1$-forms $dx^\mu$.
+
+A general vector field on $M$ takes the form $X^\mu(x)\,\partial_{x^\mu}$
+and it generates a (local) flow on $M$
+\[
+\begin{gathered}
+  x=(x^\mu)\longmapsto
+  \bigl(\mathcal F^\mu_{(\varepsilon)}(x)\bigr)
+   =\mathcal F_{(\varepsilon)}(x),\\
+  \left.\mathcal F^\mu_{(\varepsilon)}(x)\right|_{\varepsilon=0}=x^\mu.
+\end{gathered}
+\]
+Hence,
+\[
+  X^\mu(x)=\left.\frac{\partial}{\partial\varepsilon}
+     \mathcal F^\mu_{(\varepsilon)}(x)\right|_{\varepsilon=0}.
+\]
+
+% Source p. 2
+\begin{center}
+\begin{tikzpicture}[x=0.16mm,y=-0.16mm,line cap=round,
+                     line join=round]
+  \draw[line width=1.6pt]
+    (108,325) .. controls (116,209) and (295,116) .. (441,115)
+              .. controls (575,112) and (678,179) .. (667,271)
+              .. controls (656,388) and (487,480) .. (331,476)
+              .. controls (203,474) and (101,416) .. cycle;
+  \node at (100,209) {$M$};
+  \begin{scope}[draw=red!85!orange,line width=0.85pt]
+    \draw (157,300) .. controls (180,192) and (307,209) .. (356,149);
+    \draw (164,386) .. controls (206,205) and (347,264) .. (426,133);
+    \draw (216,424) .. controls (259,212) and (403,274) .. (466,133);
+    \draw (256,436) .. controls (307,224) and (446,308) .. (541,148);
+    \draw (292,442) .. controls (340,245) and (514,303) .. (597,176);
+    \draw (330,453) .. controls (377,294) and (543,333) .. (636,208);
+    \draw (414,443) .. controls (443,312) and (564,357) .. (638,261);
+    \draw (483,433) .. controls (497,360) and (560,389) .. (606,330);
+  \end{scope}
+  \foreach \a/\b/\c/\d in {
+    165.6/273.7/185.7/230.2,
+    218.3/219.9/260.2/196.6,
+    300.5/185.7/344.8/167.2,
+    191.1/315.8/215.9/274.7,
+    257.4/253.1/299.1/229.3,
+    360.6/200.4/400.9/174.3,
+    248.0/333.4/271.8/291.7,
+    321.7/258.9/362.4/233.5,
+    409.2/206.0/447.1/176.6,
+    284.4/358.8/307.6/316.7,
+    354.0/287.3/395.3/262.8,
+    453.7/236.9/494.9/212.1,
+    319.0/373.0/343.3/331.7,
+    403.1/296.1/445.6/273.9,
+    514.1/247.1/556.9/225.3,
+    353.9/400.2/380.3/360.1,
+    438.0/330.6/480.9/309.2,
+    548.5/280.5/590.9/258.0,
+    429.7/400.1/453.1/358.2,
+    491.4/346.4/534.9/326.2,
+    570.5/314.2/613.8/293.3,
+    487.9/415.6/502.3/379.4,
+    531.1/376.8/567.3/362.2}{
+      \fill[blue!75!black] (\a,\b) circle[radius=1.9pt];
+      \draw[blue!75!black,line width=0.95pt,-{Stealth[length=2.2mm]}]
+        (\a,\b) -- (\c,\d);
+  }
+\end{tikzpicture}
+\end{center}
+
+The primary meaning of a vector field $X=X^\mu(x)\,\partial_{x^\mu}$
+is as a linear operator
+\[
+  \begin{aligned}
+    X\colon C^\infty(M)&\longrightarrow C^\infty(M),\\
+    f&\longmapsto X(f):=X^\mu\,\partial_{x^\mu}f
+  \end{aligned}
+\]
+on the vector space $C^\infty(M)$ of all smooth functions
+$f\colon M\to\mathbb R$. Such operators are \emph{derivations} in the
+sense that
+\[
+  X(f_1f_2)=X(f_1)\,f_2+f_1X(f_2)
+\]
+($X$ satisfies the \emph{Leibniz rule}).
+
+% Source p. 3
+Note that conversely, if $X$ is a linear operator on $C^\infty(M)$
+which satisfies the Leibniz rule, then $X$ is uniquely representable
+in the form $X=X^\mu(x)\,\partial_{x^\mu}$, as the coefficient functions
+$X^\mu(x)$ can be determined as $X^\mu(x)=X$ acting on $x^\mu$.
+
+As an application of the last result one observes that if
+$X_1=X_1^\mu(x)\,\partial_{x^\mu}$ and $X_2=X_2^\mu(x)\,\partial_{x^\mu}$
+are two vector fields on $M$, then their commutator
+$X=[X_1,X_2]$, as operators acting on $C^\infty(M)$, is a derivation
+again and hence is a vector field. One obtains
+$X=X^\mu(x)\,\partial_{x^\mu}$ for
+\[
+  \begin{aligned}
+    X^\mu(x)&=X_1^\nu(x)\,\partial_{x^\nu}X_2^\mu(x)\\
+            &\quad-X_2^\nu(x)\,\partial_{x^\nu}X_1^\mu(x).
+  \end{aligned}
+\]
+
+% Source p. 4
+A general (external) $r$-form on $M$ has the form
+\[
+  \gamma=\Gamma_{\mu_1\ldots\mu_r}(x)\,dx^{\mu_1}\cdots dx^{\mu_r}
+\]
+(note $dx^\mu dx^\nu\equiv dx^\mu\wedge dx^\nu=-dx^\nu dx^\mu$).
+Here $\Gamma_{\mu_1\ldots\mu_r}(x)\in C^\infty(M)$ and
+$\gamma\in\Omega^r(M)$, the space of all $r$-forms on $M$.
+
+The \emph{de Rham (exterior) differential} is
+\[
+  d\gamma=\partial_{x^\mu}\Gamma_{\mu_1\ldots\mu_r}(x)\,
+             dx^\mu dx^{\mu_1}\cdots dx^{\mu_r}
+\]
+and $d\gamma\in\Omega^{r+1}(M)$, $d^2\gamma=0$.
+
+Having a (local) flow
+\[
+  \mathcal F_{(\varepsilon)}\colon (x^\mu)\longmapsto
+  \bigl(\mathcal F^\mu_{(\varepsilon)}(x)\bigr)
+\]
+one has an induced \emph{pullback} action on forms
+% Source p. 5
+\[
+\begin{aligned}
+ \mathcal F_{(\varepsilon)}^*\gamma(x)
+  &:=\frac{\partial\mathcal F_{(\varepsilon)}^{\nu_1}(x)}
+           {\partial x^{\mu_1}}
+     \cdots
+     \frac{\partial\mathcal F_{(\varepsilon)}^{\nu_r}(x)}
+           {\partial x^{\mu_r}}\\
+  &\quad{}\times\Gamma_{\nu_1\ldots\nu_r}\bigl(\mathcal F_{(\varepsilon)}(x)\bigr)
+      \,dx^{\mu_1}\cdots dx^{\mu_r}.
+\end{aligned}
+\]
+It induces the Lie derivative $L_X\gamma$ of $\gamma$ along the vector field
+\[
+  X:=X^\mu(x)\,\partial_{x^\mu}
+\]
+that generates the flow $\mathcal F_{(\varepsilon)}$, by the formula
+\[
+  L_X\gamma:=\left.\frac{\partial}{\partial\varepsilon}
+    \mathcal F^*_{(\varepsilon)}\gamma\right|_{\varepsilon=0}.
+\]
+One calculates the explicit form of
+\[
+  L_X\gamma=\Gamma'_{\mu_1\ldots\mu_r}(x)\,dx^{\mu_1}\cdots dx^{\mu_r},
+\]
+where
+\[
+  \begin{aligned}
+   &\Gamma'_{\mu_1\ldots\mu_r}(x)\\
+   &\quad=X^\mu(x)\,\partial_{x^\mu}\Gamma_{\mu_1\ldots\mu_r}(x)\\
+   &\qquad+\sum_{j=1}^r
+   \bigl(\partial_{x^{\mu_j}}X^{\nu_j}(x)\bigr)
+       \Gamma_{\mu_1\ldots\nu_j\ldots\mu_r}(x).
+  \end{aligned}
+\]
+
+% Source p. 6
+Recall that
+\[
+  \Omega^\bullet(M):=\bigoplus_{r=0}^D\Omega^r(M)
+\]
+(where $\Omega^0(M):=C^\infty(M)$) is a graded commutative algebra,
+i.e., if $\gamma_1\in\Omega^{r_1}(M)$ and $\gamma_2\in\Omega^{r_2}(M)$
+then
+\[
+ \gamma_1\gamma_2\equiv\gamma_1\wedge\gamma_2\in\Omega^{r_1+r_2}(M)
+\]
+and $\gamma_1\gamma_2=(-1)^{r_1r_2}\gamma_2\gamma_1$.
+
+One checks that the Lie derivatives
+\[
+  L_X\colon\Omega^\bullet(M)\longrightarrow\Omega^\bullet(M)
+\]
+are derivations of the algebra $\Omega^\bullet(M)$ of degree $0$.
+The latter means that
+\begin{enumerate}
+\item[a)] $L_X\colon\Omega^r(M)\to\Omega^r(M)$ (preserves the degrees).
+\item[b)] $L_X(\gamma_1\gamma_2)=L_X(\gamma_1)\gamma_2+\gamma_1 L_X(\gamma_2)$
+  (Leibniz rule).
+\end{enumerate}
+
+% Source p. 7
+In particular, on $\Omega^0(M)=C^\infty(M)$, $L_X$ acts as a vector
+field, i.e., $L_X(f)\equiv X(f)$.
+
+In general, a linear operator $A\colon\Omega^\bullet(M)\to\Omega^\bullet(M)$
+is said to be a derivation of degree $p\in\mathbb Z$ iff
+\begin{enumerate}
+\item[a)] $A\colon\Omega^r(M)\to\Omega^{r+p}(M)$
+  ($A$ shifts the degree by $p$).
+\item[b)] \(\displaystyle
+    A(\gamma_1\gamma_2)=A(\gamma_1)\gamma_2+
+       (-1)^{pr_1}\gamma_1A(\gamma_2)\)
+   (the graded Leibniz rule), where $\gamma_j\in\Omega^{r_j}(M)$
+   ($j=1,2$).
+\end{enumerate}
+An example of a derivation of degree $1$ is the exterior differential
+\[
+  d(\gamma_1\gamma_2)=d(\gamma_1)\gamma_2+
+       (-1)^{r_1}\gamma_1d(\gamma_2).
+\]
+
+% Source p. 8
+Another example is the \textquotedblleft iota-operation\textquotedblright{}
+\[
+  \iota_X\colon\Omega^r(M)\longrightarrow\Omega^{r-1}(M)
+\]
+defined for a vector field $X$, which is a derivation of
+\fixtext{degree} $-1$,
+\[
+ \iota_X(\gamma_1\gamma_2)=\iota_X(\gamma_1)\gamma_2+
+       (-1)^{r_1}\gamma_1\iota_X(\gamma_2).
+\]
+This operation is defined by
+\[
+ \iota_X\gamma=\Gamma''_{\mu_1\ldots\mu_{r-1}}\,
+                    dx^{\mu_1}\cdots dx^{\mu_{r-1}},
+\]
+\[
+\begin{aligned}
+  &\Gamma''_{\mu_1\ldots\mu_{r-1}}(x)\\
+  &\quad:=\sum_{j=1}^r\fixmath{(-1)^{j-1}}\,X^\nu(x)
+    \,\Gamma_{\fixmath{\mu_1\ldots\mu_{j-1}\nu\mu_j\ldots\mu_{r-1}}}(x).
+\end{aligned}
+\]
+It follows that
+\[
+  \iota_{fX}\gamma=f\,\iota_X\fixmath{\gamma},
+  \qquad L_X=d\,\iota_X+\iota_Xd
+\]
+(the latter is \emph{Cartan's formula}).
+
+% Source p. 9
+The Cartan formula is easily proven by the following two observations.
+\begin{enumerate}
+\item[1)] If $A_1$ and $A_2$ are two derivations of $\Omega^\bullet(M)$
+of degrees $p_1$ and $p_2$, respectively, then their
+\emph{graded commutator}, defined by
+\[
+   [A_1,A_2]:=A_1A_2-(-1)^{p_1p_2}A_2A_1,
+\]
+is a derivation of $\Omega^\bullet(M)$ of degree $p_1+p_2$.
+\item[2)] $\Omega^\bullet(M)$ is generated, as an algebra, by
+$\Omega^0(M)=C^\infty(M)$ and all $dx^\mu$. Therefore, to prove an
+identity between two derivations it is enough to check it for functions
+$f\in C^\infty(M)$ and all $dx^\mu$.
+\end{enumerate}
+
+% Source p. 10
+By the Cartan formula it follows also that
+\[
+  L_Xd=dL_X
+\]
+since
+\[
+  \begin{aligned}
+  L_Xd&=(d\,\iota_X+\iota_Xd)d\\
+      &=d\,\iota_Xd=dL_X.
+  \end{aligned}
+\]
+In fact, one can prove that $d$ commutes with any (local) flow
+$\mathcal F_{(\varepsilon)}$,
+\[
+ d\mathcal F_{(\varepsilon)}^*=\mathcal F_{(\varepsilon)}^*d.
+\]
+Note also that if $N$ is a manifold with (local) coordinates $y=(y^a)$
+and
+\[
+  \mathcal F\colon N\to M,\qquad
+  (y^a)\longmapsto\bigl(x^\mu=\mathcal F^\mu(y)\bigr)
+\]
+is a smooth map, then it induces a pullback map
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+  \node (left) at (-1.9,0) {$\mathcal F^*\colon\Omega^r(M)$};
+  \node (right) at (2.5,0) {$\Omega^r(N)\quad(\forall\,r)$};
+  \draw[->] (left) -- (right) coordinate[midway] (tip);
+  \node[red!75!black,font=\small] (notice) at (1.45,.95)
+           {Note the reverse order!};
+  \draw[red!75!black,->,shorten >=3pt]
+            (notice.south) to[out=-90,in=90] (tip);
+\end{tikzpicture}
+\end{center}
+defined in the same way as follows.
+% Source p. 11
+\[
+  \begin{aligned}
+  (\mathcal F^*\gamma)(y)
+    &:=\frac{\partial\mathcal F^{\mu_1}(y)}{\partial y^{a_1}}\cdots
+       \frac{\partial\mathcal F^{\mu_r}(y)}{\partial y^{a_r}}\\
+    &\quad{}\times\Gamma_{\mu_1\ldots\mu_r}\bigl(\mathcal F(y)\bigr)
+                 \,dy^{a_1}\cdots dy^{a_r}
+  \end{aligned}
+\]
+\fixtext{if} $\gamma=\Gamma_{\mu_1\ldots\mu_r}(x)\,dx^{\mu_1}\cdots dx^{\mu_r}$.
+
+One has
+\[
+\begin{aligned}
+  \mathcal F^*(\gamma_1\gamma_2)&=\mathcal F^*(\gamma_1)\,\mathcal F^*(\gamma_2),\\
+  (\mathcal F_1\circ\mathcal F_2)^*&=\mathcal F_2^*\circ\mathcal F_1^*,\\
+  d\circ\mathcal F^*&=\mathcal F^*\circ d.
+\end{aligned}
+\]
+In particular, for a submanifold $j\colon N\hookrightarrow M$,
+$j^*\gamma=:\gamma|_N$ is called a restriction of $\gamma$ to $N$.
+
+% Source p. 12
+\subsection*{Integration}
+
+Volume forms on $M$ are called the exterior forms $\Lambda\in\Omega^D(M)$
+of top degree $D=\dim(M)$.
+\fixblock{Here the term is used for any top-degree form. In the usual stricter terminology a volume form must be nowhere vanishing.}
+Then $\Lambda=\mathcal L(x)\,dx^1\cdots dx^D$ and we define
+\[
+ \int_M\Lambda:=\int_M\mathcal L(x)\,dx^1\cdots dx^D
+\]
+(note that this definition relies on an orientation on $M$ provided by
+the order $dx^1\cdots dx^D$).
+
+More generally, if $\gamma$ is an exterior form on $M$ of degree
+$\dim N$, for an oriented submanifold $j\colon N\hookrightarrow M$,
+then $j^*\gamma$ is a volume form on $N$ and we set
+\[
+  \int_N\gamma:=\int_N j^*\gamma.
+\]
+\textbf{Stokes' theorem.}
+\fixblock{For $\gamma$ of degree $\dim N-1$ with $j^*\gamma$ compactly supported on $N$, and with the induced boundary orientation,}
+\[
+  \int_N d\gamma=\int_{\partial N}\gamma.
+\]
+
+% Source p. 13
+\subsection*{Useful formulas}
+\[
+\begin{aligned}
+  L_Xf&=X(f),\\
+  L_X(\gamma_1\gamma_2)&=L_X(\gamma_1)\gamma_2+\gamma_1L_X(\gamma_2),\\
+  L_Xd&=dL_X,\\
+  L_X&=d\,\iota_X+\iota_Xd\\
+  \Longrightarrow\quad L_{fX}&=fL_X+(df)\,\iota_X,\\
+  [L_X,L_Y]&=L_{[X,Y]}.
+\end{aligned}
+\]
+\[
+\begin{gathered}
+  d=\partial_{x^\mu}\otimes dx^\mu\colon\\
+  \underbrace{C^\infty(M)\otimes\Lambda^\bullet[dx^1,\ldots,dx^D]}_
+    {\Omega^\bullet(M)}\ \circlearrowleft\\[4pt]
+  d=L_{\partial_{x^\mu}}\,dx^\mu
+     \equiv L_{\partial_{x^\mu}}\circ dx^\mu.
+\end{gathered}
+\]
+\fixblock{As an operator, $dx^\mu$ here means left exterior multiplication by $dx^\mu$.}
+
+% Source p. 14
+\section{Basic calculus on bundles}
+
+Let $M\subseteq\mathbb R^D$ and $F\subseteq\mathbb R^N$ be open
+subsets, set $E=M\times F$ and consider the trivial bundle
+$\xi=(E,p\colon E\to M,M)$ with coordinates $x=(x^\mu)\in M$ and
+$u=(u^A)\in F$. Introduce the basic vector fields on $E$
+\[
+  \partial_{x^\mu}\equiv\frac{\partial}{\partial x^\mu}
+  \qquad\text{and}\qquad
+  \partial_{u^A}\equiv\frac{\partial}{\partial u^A}
+\]
+and the basic $1$-forms $dx^\mu$, $du^A$.
+A general vector field on $E$ takes the form
+\[
+  Z=X^\mu(x,u)\,\partial_{x^\mu}+Y^A(x,u)\,\partial_{u^A}
+\]
+and it generates a (local) flow on $E$
+\[
+ (x,u)\longmapsto
+  \bigl(\mathcal F_{(\varepsilon)}(x,u),G_{(\varepsilon)}(x,u)\bigr).
+\]
+Hence,
+\[
+\begin{aligned}
+ X^\mu(x,u)&=\left.\frac{\partial}{\partial\varepsilon}
+     \mathcal F^\mu_{(\varepsilon)}(x,u)\right|_{\varepsilon=0},\\
+ Y^A(x,u)&=\left.\frac{\partial}{\partial\varepsilon}
+     G^A_{(\varepsilon)}(x,u)\right|_{\varepsilon=0}.
+\end{aligned}
+\]
+
+% Source p. 15
+The flow
+\[
+ (x,u)\longmapsto
+  \bigl(\mathcal F_{(\varepsilon)}(x,u),G_{(\varepsilon)}(x,u)\bigr)
+\]
+is called \emph{vertical} iff $\mathcal F^\mu_{(\varepsilon)}(x,u)\equiv x^\mu$
+and hence iff $X^\mu(x,u)=0$. Then the generating vector field
+$Z=Y^A(x,u)\,\partial_{u^A}$ is also called \emph{vertical}.
+
+The flow
+\[
+ (x,u)\longmapsto
+  \bigl(\mathcal F_{(\varepsilon)}(x,u),G_{(\varepsilon)}(x,u)\bigr)
+\]
+is called \emph{vertically consistent} iff $\mathcal F_{(\varepsilon)}$
+depends only on $x$, and hence iff $X^\mu$ depend only on $x$.
+Then the generating vector field
+\[
+  Z=X^\mu(x)\,\partial_{x^\mu}+Y^A(x,u)\,\partial_{u^A}
+\]
+is also called \emph{vertically consistent}.
+
+% Source p. 16
+\emph{Note.} Vertical consistency of a map (flow) means that
+fibers are not torn.
+\begin{center}
+\begin{tikzpicture}[x=0.93cm,y=0.90cm,>=Stealth,thick,
+                     line cap=round,line join=round]
+  \draw (0,0) rectangle (9,4.6);
+  \node[anchor=south] at (8.5,4.8) {$\overbrace{M\times F}^{E}$};
+  \draw (0,-2.35) -- (9,-2.35) node[right=6pt] {$M$};
+  \foreach \k in {1,...,8}{
+    \draw (\k,0) -- (\k,4.6);
+    \draw[->] (\k,-.65) -- (\k,-1.7);
+  }
+  \foreach \y/\z/\h in {3.5/3.05/.95,2.50/2.2/.70,1.52/1.3/.45}{
+    \fill (1,\y) circle[radius=2pt] (3,\z) circle[radius=2pt];
+    \draw[->,red!85!orange,shorten <=1.5pt,shorten >=2.4pt]
+      (1,\y) .. controls (1.92,{\y+\h}) and (2.12,\z) .. (3,\z);
+  }
+  \foreach \y/\z/\h in {4.10/3.75/.78,2.94/2.72/.51,2.02/1.86/.42}{
+    \fill (2,\y) circle[radius=2pt] (5,\z) circle[radius=2pt];
+    \draw[->,red!85!orange,shorten <=1.5pt,shorten >=2.4pt]
+      (2,\y) .. controls (2.9,{\y-\h}) and (4,{\z-\h}) .. (5,\z);
+  }
+  \foreach \k/\h in {6/3.8,7/3.56,8/3.35}{
+    \fill (\k,1.3) circle[radius=2pt] (\k,\h) circle[radius=2pt];
+    \draw[->,blue!80!black,line width=1.1pt,shorten >=2.4pt]
+      (\k,1.35) -- (\k,\h);
+  }
+\end{tikzpicture}
+\end{center}
+Note also that every vertical flow or vector field is also vertically
+consistent.
+
+The compositions of maps (flows) and the commutators preserve
+these categories.
+
+% Source p. 17
+Note that every vertically consistent map $\mathcal H\colon E\to E$
+induces a unique map $\mathcal F\colon M\to M$ which makes the diagram
+\begin{center}
+\begin{tikzpicture}[>=Stealth,semithick,every node/.style={inner sep=5pt}]
+  \node (ee) at (0,0) {$E$};
+  \node (ef) at (2.9,0) {$E$};
+  \node (me) at (0,-1.75) {$M$};
+  \node (mf) at (2.9,-1.75) {$M$};
+  \draw[->] (ee) -- node[above] {$\mathcal H$} (ef);
+  \draw[->] (ee) -- node[left] {$p$} (me);
+  \draw[->] (ef) -- node[right] {$p$} (mf);
+  \draw[->] (me) -- node[below] {$\mathcal F$} (mf);
+\end{tikzpicture}
+\end{center}
+commutative, and vice versa, the commutativity of the above diagram
+ensures that the map $\mathcal H$ is vertically consistent.
+
+Sometimes $\mathcal H$ is called a \emph{lift} of the map $\mathcal F$
+to $E$.
+
+\emph{Example.} The \emph{tangential lift} of $\mathcal F$ on the
+tangential bundle $E=T(M)$ (in this case $T(M)\cong M\times\mathbb R^D$)
+is
+\[
+ \bigl((x^\mu),(u^\nu)\bigr)\longmapsto
+ \left(\bigl(\mathcal F^\mu(x)\bigr),
+         \left(\frac{\partial\mathcal F^\nu(x)}{\partial x^\rho}
+                     u^\rho\right)\right).
+\]
+
+% Source p. 18
+The tangential lift of the map $\mathcal F\colon M\to M$ is denoted by
+$\mathcal F^\tau\colon T(M)\to T(M)$.
+
+If $\mathcal F_{(\varepsilon)}\colon M\to M$ is a (local) flow
+generated by the vector field
+\[
+ X=X^\mu(x)\,\partial_{x^\mu},\qquad
+ X^\mu(x)=\left.\frac{\partial}{\partial\varepsilon}
+           \mathcal F^\mu_{(\varepsilon)}(x)\right|_{\varepsilon=0}
+\]
+then the tangential lift $\mathcal F^\tau_{(\varepsilon)}$ is a flow
+on $T(M)$ generated by
+\[
+ \color{blue!75!black}
+ X^{(\tau)}:=X^\mu(x)\,\partial_{x^\mu}
+    +\partial_{x^\rho}X^\nu(x)\,u^\rho\,\partial_{u^\nu}.
+\]
+Another example is the lift of $X$ to $T(M)$ provided by a parallel
+transport
+\[
+ \color{blue!75!black}
+ X^{(\nabla)}:=X^\mu(x)\,\partial_{x^\mu}
+    +\Gamma^\nu_{\rho\sigma}(x)\,X^\rho(x)\,u^\sigma\,\partial_{u^\nu}.
+\]
+\fixblock{The sign convention here is $du^\nu=\Gamma^\nu_{\rho\sigma}
+u^\sigma dx^\rho$ along parallel transport.}
+{\color{red!75!black}\emph{Note.}
+\[
+\begin{aligned}
+  [X_1^{(\tau)},X_2^{(\tau)}]&=[X_1,X_2]^{(\tau)},\\
+  [X_1^{(\nabla)},X_2^{(\nabla)}]&=[X_1,X_2]^{(\nabla)}\\
+    &\quad+R(X_1,X_2)^\nu\,\partial_{u^\nu}.
+\end{aligned}
+\]}
+\fixblock{Here $R(X_1,X_2)^\nu$ denotes the vertical component of the
+difference between the commutator of the lifts and the lift of the
+commutator, evaluated at $(x,u)$.}
+
+% Source p. 19
+\subsection*{Sections}
+Note that every \textquotedblleft field\textquotedblright{}
+$\psi\colon M\to F$ (i.e., a smooth map $M\to F$) can be equivalently
+seen as a \emph{section} of the trivial bundle
+$\xi=(E,p\colon E\to M,M)$, $E=M\times F$, i.e., as a smooth map
+\[
+ \begin{array}{r@{\;}c@{\;\;}c@{\;\;}c}
+    \widehat\psi\colon & M & \longrightarrow & E=M\times F\\[2pt]
+    & \rotatebox[origin=c]{90}{$\in$} &&
+      \rotatebox[origin=c]{90}{$\in$}\\[2pt]
+    & x & \longmapsto & \overbrace{\vphantom{A}(x,\psi(x))}
+ \end{array}
+\]
+such that $p\circ\widehat\psi=\mathrm{id}_M$. Thus
+\[
+  \underbrace{C^\infty(M,F)}_{\substack{\text{the set of all smooth}\\
+                   \text{maps }M\to F}}
+       \cong
+  \underbrace{C^\infty(\xi)}_{\substack{\text{the set of all}\\
+                   \text{sections of }\xi}}.
+\]
+In fact, $\widehat\psi$ maps $M$ to the graph of $\psi$.
+\begin{center}
+\begin{tikzpicture}[x=.91cm,y=1cm,>=Stealth,line join=round,semithick]
+  \draw (0,0) rectangle (8,2.10);
+  \draw (0,-1.30) -- (8,-1.30);
+  \draw[thick,domain=0:8,samples=60,smooth]
+     plot (\x,{.93+.37*sin(45*\x-45)});
+  \foreach \k in {1,...,7}{
+    \pgfmathsetmacro{\h}{.93+.37*sin(45*\k-45)}
+    \draw (\k,0) -- (\k,2.10);
+    \fill (\k,\h) circle[radius=2pt] (\k,-1.30) circle[radius=2pt];
+    \draw[blue!75!black,->,thick] (\k,-.12) -- (\k,-1.08);
+    \draw[red!85!orange,->,thick] ({\k+.15},-1.11)
+     .. controls ({\k+.6},-.55) and ({\k+.49},{\h-.54})
+      .. ({\k+.15},{\h-.16});
+  }
+  \begin{scope}[blue!75!black]
+    \node (Ltop) at (-.73,.34) {$E$};
+    \node (Lbot) at (-.73,-1.30) {$M$};
+    \draw[->,thick] (Ltop) -- node[left=3pt] {$p$} (Lbot);
+  \end{scope}
+  \begin{scope}[red!85!orange]
+    \node (Rtop) at (8.73,.34) {$E$};
+    \node (Rbot) at (8.73,-1.30) {$M$};
+    \draw[->,thick] (Rbot) -- node[right=3pt] {$\widehat\psi$} (Rtop);
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+
+% Source p. 20
+% The manuscript has a second heading numbered 2 at this point.
+\subsection*{\fixtext{Fields' transformations}}
+
+\paragraph{a) Fields' transformations under vertically consistent flows.}
+Assume we have a (local) vertically consistent flow on $E$
+\[
+  (x,u)\longmapsto\bigl(\mathcal F(x),G(x,u)\bigr)
+\]
+($\mathcal F=\mathcal F_{(\varepsilon)}$, $G=G_{(\varepsilon)}$).
+Under this flow the fields (or the multicomponent field)
+$u=\psi(x)$ are transformed to new fields $u'=\psi'(x')$ according
+to the rule
+\[
+  \psi'\bigl(\underbrace{\mathcal F(x)}_{x'}\bigr)=G\bigl(x,\psi(x)\bigr).
+\]
+
+% Source p. 21
+\paragraph{b) Generalized fields' transformations.}
+Assume we have a (local) flow on $E$
+\[
+  (x,u)\longmapsto\bigl(\mathcal F(x,u),G(x,u)\bigr)
+\]
+($\mathcal F=\mathcal F_{(\varepsilon)}$, $G=G_{(\varepsilon)}$).
+Together with a field $u=\psi(x)$ this induces the following.
+\begin{center}
+\begin{tikzpicture}[>=Stealth,semithick,
+      equation box/.style={draw,inner sep=6pt,font=\small},
+      callout/.style={magenta!75!black,font=\small\itshape,align=center,
+                      inner sep=4pt}]
+  \node[equation box] (input) at (0,0) {$\begin{aligned}
+           x'&=\mathcal F(x,u)\\
+           u'&=G(x,u)\\
+           u&=\psi(x)
+          \end{aligned}$};
+  \node[equation box,anchor=north] (output) at (-2.72,-2)
+            {$u'=\psi'(x')$};
+  \node[equation box,anchor=north] (effective) at (2.12,-2)
+      {$\begin{gathered}
+           x'=\mathcal F^{(\psi)}(x)\\
+           u'=G^{(\psi)}\fixmath{(x')}\\
+           \text{for }u'=\psi'(x')
+        \end{gathered}$};
+  \draw[->,rounded corners=10pt,shorten >=1.5pt] (input.west) -| (output.north);
+  \draw[->,rounded corners=10pt,shorten >=1.5pt] (input.east) -| (effective.north);
+  \node[callout,below=.62cm of output] (labeloutput)
+      {the transformed\\fields};
+  \node[callout,below=.62cm of effective] (labeltransform)
+      {\textquotedblleft effective\textquotedblright{} vertically\\consistent transformation};
+  \draw[magenta!75!black,->,shorten >=1.5pt] (labeloutput) -- (output);
+  \draw[magenta!75!black,->,shorten >=1.5pt] (labeltransform) -- (effective);
+\end{tikzpicture}
+\end{center}
+Here
+\[
+\begin{aligned}
+ \psi'\bigl(\mathcal F(x,\psi(x))\bigr)&=G\bigl(x,\psi(x)\bigr),\\
+ \mathcal F^{(\psi)}(x)&=\mathcal F\bigl(x,\psi(x)\bigr),\\
+ G^{(\psi)}(x')&=\psi'(x').
+\end{aligned}
+\]
+\fixblock{These formulas define a transformed graph locally wherever
+$\mathcal F^{(\psi)}$ has a smooth local inverse. In the last equality
+$x=(\mathcal F^{(\psi)})^{-1}(x')$ and $\psi'(x')=G(x,\psi(x))$.}
+
+% Source p. 22
+\begin{center}
+\begin{tikzpicture}[>=Stealth,semithick,x=.95cm,y=1cm,
+                    line cap=round,line join=round]
+  \foreach \h/\panel in {0/a,-4.2/b}{
+    \begin{scope}[yshift=\h cm]
+      \draw (0,0) rectangle (8.5,2.1);
+      \node at (-1.35,1.93) {\panel)};
+      \node at (-.58,.45) {$E$};
+      \draw (0,-1.03) -- (8.5,-1.03);
+      \node at (-.58,-1.03) {$M$};
+    \end{scope}
+  }
+  \draw[red!85!orange,thick,domain=0:8.5,samples=60,smooth]
+    plot (\x,{1.50+.27*sin(36*\x-34)});
+  \draw[blue!75!black,thick,domain=0:8.5,samples=60,smooth]
+    plot (\x,{.61+.28*sin(36*\x-24)});
+  \foreach \k in {0,...,6}{
+    \pgfmathsetmacro{\xa}{.58+1.12*\k}
+    \pgfmathsetmacro{\xb}{\xa+.56}
+    \pgfmathsetmacro{\ya}{.61+.28*sin(36*\xa-24)}
+    \pgfmathsetmacro{\yb}{1.50+.27*sin(36*\xb-34)}
+    \fill[blue!75!black] (\xa,\ya) circle[radius=1.8pt]
+                          (\xa,-1.03) circle[radius=1.8pt];
+    \fill[red!85!orange] (\xb,\yb) circle[radius=1.8pt]
+                          (\xb,-1.03) circle[radius=1.8pt];
+    \draw[->,shorten <=3pt,shorten >=3pt] (\xa,\ya) -- (\xb,\yb);
+    \draw[->,red!85!orange] (\xb,-.19) -- (\xb,-.83);
+  }
+  \begin{scope}[yshift=-4.2cm]
+    \draw[blue!75!black,thick] (0,.74) -- (8.5,.74);
+    \draw[red!85!orange,thick,domain=0:8.5,samples=60,smooth]
+      plot (\x,{1.04+.30*sin(45*\x-73)});
+    % The two marked points on each orbit lie on the two graphs.
+    \foreach \xb/\start in {.89/255,1.81/255,2.77/255,3.78/255,4.76/255,5.67/255,6.45/80,7.14/80,7.83/80}{
+      \pgfmathsetmacro{\xa}{\xb+.30*cos(45*\xb-73)}
+      \pgfmathsetmacro{\yb}{1.04+.30*sin(45*\xb-73)}
+      \draw[->] (\xa,1.04) ++(\start:.30)
+               arc[start angle=\start,delta angle=-350,radius=.30];
+      \fill[blue!75!black] (\xa,-1.03) circle[radius=1.65pt];
+      \fill[red!85!orange] (\xb,\yb) circle[radius=1.85pt]
+                             (\xb,-1.03) circle[radius=1.85pt];
+      \draw[->,red!85!orange] (\xb,-.19) -- (\xb,-.83);
+    }
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+Let us differentiate in $\varepsilon$ at $\varepsilon=0$.
+(Note that $\mathcal F=\mathcal F_{(\varepsilon)}$, $G=G_{(\varepsilon)}$,
+$\psi'=\psi'_{(\varepsilon)}$,
+$\mathcal F^{(\psi)}=\mathcal F^{(\psi)}_{(\varepsilon)}$ and
+$G^{(\psi)}=G^{(\psi)}_{(\varepsilon)}$, but $\psi$ does not depend on
+$\varepsilon$.)
+
+And let, as before,
+\[
+ \begin{aligned}
+  \left.\frac{\partial}{\partial\varepsilon}
+     \mathcal F^\mu_{(\varepsilon)}(x,u)\right|_{\varepsilon=0}
+     &=:X^\mu(x,u),\\
+  \left.\frac{\partial}{\partial\varepsilon}
+     G^A_{(\varepsilon)}(x,u)\right|_{\varepsilon=0}
+     &=:Y^A(x,u).
+ \end{aligned}
+\]
+Then using $\left.\mathcal F^\mu_{(\varepsilon)}(x,u)\right|_{\varepsilon=0}=x^\mu$,
+$\left.G^A_{(\varepsilon)}(x,u)\right|_{\varepsilon=0}=u^A$ one gets
+% Source p. 23
+\[
+ Z=X^\mu(x,u)\,\partial_{x^\mu}+Y^A(x,u)\,\partial_{u^A},
+\]
+the vector field on $E$ generating the flow.
+\[
+ \begin{aligned}
+ \left.\frac{\partial}{\partial\varepsilon}
+     \bigl(\mathcal F_{(\varepsilon)}^{(\psi)}\bigr)^\mu
+     \right|_{\varepsilon=0}
+    &=X^\mu\bigl(x,\psi(x)\bigr),\\
+ \left.\frac{\partial}{\partial\varepsilon}
+     \bigl(G_{(\varepsilon)}^{(\psi)}\bigr)^A
+     \right|_{\varepsilon=0}
+    &=Y^A\bigl(x,\psi(x)\bigr)\\
+    &\quad-X^\mu\bigl(x,\psi(x)\bigr)\,\partial_{x^\mu}\psi^A(x).
+ \end{aligned}
+\]
+The above result has the following geometric interpretation.
+\begin{center}
+\begin{tikzpicture}[x=1.07cm,y=1cm,>=Stealth,line join=round,semithick]
+  \draw (0,0) rectangle (9,4.4);
+  \draw (0,-1.64) -- (9,-1.64);
+  \node at (9.5,1.56) {$E$};
+  \node at (9.5,-1.64) {$M$};
+  \foreach \k in {1,...,8}{
+    \draw[black!65] (\k,0) -- (\k,4.4);
+    \draw[->] (\k,-.32) -- (\k,-1.29);
+  }
+  \draw[blue!75!black,thick,smooth,domain=0:9,samples=80]
+     plot (\x,{1.13+.59*sin(36*\x-56)});
+  \coordinate (P) at (2,{1.13+.59*sin(16)});
+  \coordinate (H) at ($(P)+(.83,.296)$);
+  \coordinate (V) at ($(P)+(0,1.55)$);
+  \coordinate (Z) at ($(V)+(.83,.296)$);
+  \draw[black!40,thin] (H) -- (Z) -- (V);
+  \draw[blue!75!black,->,line width=1.05pt] (P) -- (H);
+  \draw[red!85!orange,->,line width=1.05pt] (P) -- (V);
+  \draw[brown!75!black,->,line width=1.05pt] (P) -- (Z);
+  \fill (P) circle[radius=1.9pt] (2,-1.64) circle[radius=1.9pt];
+  \node[blue!75!black,font=\small] at (2.50,.79) {$Z^h$};
+  \node[red!85!orange,font=\small] at (1.50,2.88) {$Z^v$};
+  \node[brown!75!black,font=\small] at (2.50,3.69) {$Z$};
+  \draw[violet,->,line width=1.05pt] (2.05,-1.64) -- (2.83,-1.64);
+\end{tikzpicture}
+\end{center}
+\[
+\begin{aligned}
+  \color{violet}X^{(\psi)}&\color{violet}{}=X^\mu(x,\psi(x))\,\partial_{x^\mu},\\
+  \color{red!85!orange}Z^v\equiv Z^{v,\psi}
+    &\color{red!85!orange}{}:=
+      \fixmath{\left.\frac{d}{d\varepsilon}
+      \bigl(G_{(\varepsilon)}^{(\psi)}\bigr)^A\right|_{\varepsilon=0}}
+        \partial_{u^A},\\
+  \color{blue!75!black}Z^h\equiv Z^{h,\psi}
+    &\color{blue!75!black}{}:=Z-Z^{v,\psi},
+\end{aligned}
+\]
+% Source p. 24
+where
+\[
+\begin{aligned}
+ Z^v&=\bigl(Y^A(x,u)-X^\mu(x,u)\,\partial_{x^\mu}\psi(x)^A\bigr)
+            \partial_{u^A}\\
+    &=\bigl(Y^A(x,u)-X^\mu(x,u)\,u^A_\mu\bigr)\partial_{u^A},\\
+ Z^h&=X^\mu(x,u)\,\partial_{x^\mu}\\
+    &\quad+X^\nu(x,u)\,\partial_{x^\nu}\psi(x)^A\,\partial_{u^A}\\
+    &=X^\mu(x,u)\bigl(\partial_{x^\mu}+u^A_\mu\,\partial_{u^A}\bigr),
+\end{aligned}
+\]
+defined only over the field's graph, i.e., for
+\[
+  (x,u)=(x,\psi(x)),\qquad u^A_\mu=\partial_{x^\mu}\psi(x)^A.
+\]
+Note that $Z^h$ is tangential to the graph of $\psi$. To prove this
+one first observes that a vector field $Z$ is tangential to the graph
+iff $Z^v=0$, i.e., iff
+\[
+ Y^A(x,\psi(x))=X^\mu(x,\psi(x))\,\partial_{x^\mu}\psi^A.
+\]
+Next, the necessary and sufficient condition for the latter is
+% Source p. 25
+\[
+  \iota_Zd^vu^A=0\qquad(\forall\,A),
+\]
+where
+\[
+  d^vu^A:=du^A-u^A_\mu\,dx^\mu
+  \qquad\bigl(\text{for }u^A_\mu=\partial_{x^\mu}\psi^A\bigr)
+\]
+is the so-called vertical differential of $u^A$. But then, one checks
+that
+\[
+   \iota_{Z^h}d^vu^A=0.
+\]
+Hence, $Z^h$ is always tangential to the graph of $\psi$.
+
+Note that in this section $u^A_\mu$ is not an independent coordinate
+but a function of $x$. Later, we shall introduce the so-called jet
+bundles, where $u^A_\mu$, together with $u$, will become an independent
+variable.
+
+% Source p. 26
+\paragraph{c) Fields' variations.}
+A fields' transformation generated by a vertical flow on $E$
+\[
+ (x,u)\longmapsto\bigl(x,G(x,u)\bigr)
+\]
+($G=G_{(\varepsilon)}$) is called a fields' variation.
+Under every fields' variation we obtain a one-parameter family of fields
+$\psi_\varepsilon$,
+\[
+ \psi_\varepsilon(x)=\psi'(x),\qquad
+ \text{such that }\psi_{\varepsilon=0}(x)=\psi(x),
+\]
+the initial field.
+
+Note that for every field $u=\psi(x)$ and for every
+\fixtext{smooth} one-parameter family $\psi_\varepsilon(x)$ such
+that $\psi_{\varepsilon=0}(x)=\psi(x)$ there exists
+\fixtext{locally a family of vertical maps}
+that generates the one-parameter family $\psi_\varepsilon(x)$.
+\fixblock{For instance, take $G_{(\varepsilon)}(x,u)=u+
+\psi_\varepsilon(x)-\psi(x)$ near the initial graph. This family
+need not be a flow of a single time-independent vector field.}
+Hence, with a slight abuse of the notation, we shall call every
+one-parameter family $\psi_\varepsilon(x)$, such that
+$\psi_{\varepsilon=0}(x)=\psi(x)$, a fields' variation of $\psi(x)$.
+
+
+% Source p. 27
+\section{Multiindices}
+
+\paragraph{a) Symmetric multiindex}
+\[
+\begin{gathered}
+  \underline\mu=(\mu_1,\ldots,\mu_n)
+     =(\mu_{\sigma(1)},\ldots,\mu_{\sigma(n)}),\\
+  |\underline\mu|:=n,\qquad
+  \underline\mu\nu\equiv\nu\underline\mu
+      :=(\mu_1,\ldots,\mu_n,\nu).
+\end{gathered}
+\]
+\[
+\begin{gathered}
+ \partial_{\underline\mu}\psi(x)
+   =\partial_{x^{\mu_1}}\cdots\partial_{x^{\mu_n}}\psi(x)\\
+ \Longrightarrow\quad
+ \partial_{x^\nu}\partial_{\underline\mu}\psi(x)
+       =\partial_{\nu\underline\mu}\psi(x),\\[3pt]
+ x^{\underline\mu}:=x^{\mu_1}\cdots x^{\mu_n}
+   \quad\Longrightarrow\quad
+ x^\nu x^{\underline\mu}=x^{\nu\underline\mu}.
+\end{gathered}
+\]
+Taylor's formula in symmetric multiindices
+\fixblock{is understood as a formal Taylor expansion, or as an equality
+of functions where the Taylor series represents $\psi$. When a symmetric
+multiindex is counted only once, its term carries the multiplicity
+$m(\underline\mu)$, the number of distinct orderings of its entries.}
+\[
+\begin{aligned}
+ &\psi(x)=\sum_{\underline\mu}
+   \frac{\fixmath{m(\underline\mu)}}{|\underline\mu|!}\,
+   \partial_{\underline\mu}\psi(x_0)\,(x-x_0)^{\underline\mu}\\
+ &\quad=\psi(x_0)+\sum_{\underline{\dot\mu}}
+   \frac{\fixmath{m(\underline{\dot\mu})}}{|\underline{\dot\mu}|!}\,
+   \partial_{\underline{\dot\mu}}\psi(x_0)\,(x-x_0)^{\underline{\dot\mu}},
+\end{aligned}
+\]
+where $\underline{\dot\mu}$ stands for a multiindex with
+$|\underline{\dot\mu}|\geq1$.
+We also will use Einstein's convention
+\[
+\begin{aligned}
+ x^{\underline\mu}\partial_{\underline\mu}\psi
+    &:=\sum_{\underline\mu} x^{\underline\mu}\partial_{\underline\mu}\psi,\\
+ x^{\underline{\dot\mu}}\partial_{\underline{\dot\mu}}\psi
+    &:=\sum_{\underline{\dot\mu}}
+        x^{\underline{\dot\mu}}\partial_{\underline{\dot\mu}}\psi.
+\end{aligned}
+\]
+
+% Source p. 28
+\paragraph{b) Nonsymmetric multiindices}
+\[
+  \underline r=(r_1,\ldots,r_D)\in\{0,1,2,\ldots\}^{\times D},
+\]
+\[
+  |\underline r|:=r_1+\cdots+r_D,\quad
+  \underline e_\mu:=(0,\ldots,
+  \hbox{\begin{tikzpicture}[baseline=(base.base)]
+      \node[inner sep=0pt] (base) {$1$};
+      \node[red!80!black,inner sep=0pt] (above) at (.49,.89) {$\scriptstyle\mu$};
+      \draw[red!80!black,-{Stealth[length=1.5mm]},shorten <=3pt,shorten >=3pt]
+         (above.south) to[out=-90,in=90] (base.north);
+    \end{tikzpicture}},\ldots,0).
+\]
+\[
+\begin{aligned}
+ \partial_{\underline r}\psi(x)
+   &\equiv (\partial_x)^{\underline r}\psi(x)\\
+   &:=(\partial_{x^1})^{r_1}\cdots(\partial_{x^D})^{r_D}\psi(x),\\
+ \partial_{x^\mu}\partial_{\underline r}\psi(x)
+   &=\partial_{\underline r+\underline e_\mu}\psi(x).
+\end{aligned}
+\]
+\[
+ \begin{gathered}
+ x^{\underline r}:=(x^1)^{r_1}\cdots(x^D)^{r_D},\qquad
+ x^{\underline r}x^{\underline s}=x^{\underline r+\underline s},\\
+ \begin{aligned}
+  \psi(x)&=\sum_{\underline r}\frac{1}{\underline r!}\,
+       \partial_{\underline r}\psi(x_0)\,(x-x_0)^{\underline r}\\
+   &=\psi(x_0)+\sum_{\underline{\dot r}}\frac{1}{\underline{\dot r}!}\,
+       \partial_{\underline{\dot r}}\psi(x_0)\,(x-x_0)^{\underline{\dot r}},
+ \end{aligned}
+ \end{gathered}
+\]
+where $\underline{\dot r}$ stands for a multiindex with
+$|\underline{\dot r}|\geq1$ and $\underline r!:=r_1!\cdots r_D!$.
+\[
+\begin{aligned}
+ x^{\underline r}\partial_{\underline r}\psi
+    &:=\sum_{\underline r} x^{\underline r}\partial_{\underline r}\psi,\\
+ x^{\underline{\dot r}}\partial_{\underline{\dot r}}\psi
+    &:=\sum_{\underline{\dot r}}
+        x^{\underline{\dot r}}\partial_{\underline{\dot r}}\psi.
+\end{aligned}
+\]
+
+% Source p. 29
+\paragraph{c) The correspondence.}
+\[
+\begin{gathered}
+  \underline r=(r_1,\ldots,r_D)
+    \quad\equiv\quad\underline\mu=(\mu_1,\ldots,\mu_n)\\[3pt]
+  \Updownarrow\ \text{iff}\\[3pt]
+  \underline\mu=\bigl(\underbrace{1,\ldots,1}_{r_1},
+                   \ldots,\underbrace{D,\ldots,D}_{r_D}\bigr)\\[3pt]
+  \Updownarrow\ \text{iff}\\[3pt]
+  r_j=\fixmath{\#\{i\mid 1\leq i\leq n,\ \mu_i=j\}}
+            \quad\text{for }j=1,\ldots,D.
+\end{gathered}
+\]
+\[
+  \fixmath{m(\underline\mu)=\frac{|\underline\mu|!}{\underline r!}.}
+\]
+
+\paragraph{d) Negative (or impossible) multiindices.}
+The nonsymmetric index $\underline r=(r_1,\ldots,r_D)$ is called
+negative (or impossible) if all $r_j$ are integers and some of them are
+negative. We set every term in a sum which contains a negative
+multiindex equal to zero. For example,
+\[
+  \partial_{\underline r}x^{\underline s}
+     =\frac{\underline s!}{(\underline s-\underline r)!}\,
+                      x^{\underline s-\underline r},
+\]
+which is zero iff $\underline s-\underline r$ is negative.
+
+% Source p. 30
+However, one needs some precaution. We have
+\[
+ x^{\underline r}x^{\underline s}\ne x^{\underline r+\underline s}
+\]
+if $\underline r$ is negative but $\underline s$ and
+$\underline r+\underline s$ are nonnegative (according to the previous
+convention).
+
+It is convenient to set
+\[
+\begin{aligned}
+ \underline r=(r_1,\ldots,r_D)\geq\underline 0
+     &\quad\text{iff}\quad r_j\geq0\quad(\forall\,j),\\
+ \underline r\geq\underline s
+     &\quad\text{iff}\quad\underline r-\underline s\geq\underline 0.
+\end{aligned}
+\]
+Thus, $\underline r$ is nonnegative iff $\underline r\geq\underline 0$,
+and $\underline r$ is negative iff $\underline r\ngeq\underline 0$.
+
+For a symmetric multiindex $\underline\mu=(\mu_1,\ldots,\mu_n)$
+and $\nu=1,\ldots,D$ we set $\underline\mu\setminus\nu$ to be the
+symmetric multiindex corresponding to $\underline r-\underline e_\nu$
+if $\underline\mu\equiv\underline r$. This $\underline\mu\setminus\nu$
+is negative iff $\underline r-\underline e_\nu$ is negative.
+The latter is also equivalent to the fact that $\nu$ does not appear
+in the list of $\underline\mu=(\mu_1,\ldots,\mu_n)$. Otherwise,
+$\underline\mu\setminus\nu$ is obtained by removing one entry of $\nu$
+in the list of $\underline\mu$.
+
+% Source p. 31
+\paragraph{e) Multiindex Newton's binomial formula and the binomial
+Leibniz rule}
+\[
+ (x+y)^{\underline r}=
+  \sum_{\underline0\leq\underline s\leq\underline r}
+   \frac{\underline r!}{\underline s!\,(\underline r-\underline s)!}
+      x^{\underline s}y^{\underline r-\underline s}.
+\]
+Let $\mathcal A$ be an associative algebra and $A_1,\ldots,A_D$ be a
+set of mutually commuting derivations on $\mathcal A$, i.e.,
+\[
+\begin{aligned}
+ A_j(ab)&=A_j(a)\,b+a\,A_j(b) &&(\forall\,a,b\in\mathcal A),\\
+ A_j A_k&=A_k A_j &&(\forall\,j,k=1,\ldots,D).
+\end{aligned}
+\]
+Set $\underline A^{\underline r}:=A_1^{r_1}\cdots A_D^{r_D}$. Then
+\[
+ \begin{aligned}
+ \underline A^{\underline r}(ab)
+    &=\sum_{\underline0\leq\underline s\leq\underline r}
+       \frac{\underline r!}{\underline s!\,(\underline r-\underline s)!}\\
+    &\quad{}\times\underline A^{\underline s}(a)\,
+          \underline A^{\underline r-\underline s}(b),
+ \end{aligned}
+\]
+\[
+ \begin{aligned}
+ a\,\underline A^{\underline r}(b)
+    &=\sum_{\underline0\leq\underline s\leq\underline r}
+       \frac{\underline r!}{\underline s!\,(\underline r-\underline s)!}\\
+    &\quad{}\times(-1)^{\fixmath{|\underline r|-|\underline s|}}\,
+      \underline A^{\underline s}\bigl(
+       \underline A^{\underline r-\underline s}(a)\,b\bigr).
+ \end{aligned}
+\]
+% Source p. 32
+\paragraph{f) Combinatorics}
+\[
+ D_n:=\#\{\underline\mu\mid |\underline\mu|=n\}
+ =\fixmath{\binom{D+n-1}{n}},
+ \qquad D_1=D .
+\]
+To prove this note that
+\[
+\begin{aligned}
+ \sum_{n=0}^{\infty}D_n t^n
+ &=\left.\sum_{\underline r}x^{\underline r}t^{|\underline r|}
+   \right|_{x^1=\cdots=x^D=1}\\
+ &=\left.\prod_{\mu=1}^{D}(1-x^\mu t)^{-1}
+   \right|_{x^1=\cdots=x^D=1}\\
+ &=(1-t)^{-D}
+ =\sum_{n=0}^{\infty}(-1)^n\fixmath{\binom{-D}{n}}\,t^n .
+\end{aligned}
+\]
+Hence
+\[
+ D_n=(-1)^n\fixmath{\binom{-D}{n}}
+ =\fixmath{\binom{D+n-1}{n}} .
+\]
+
+% Source p. 33
+\section{Jet bundles}
+Recall that \(E=M\times F\) with \(M\subseteq\mathbb R^D\),
+\(F\subseteq\mathbb R^N\) open. Set
+\[
+ E^{(n)}:=M\times F\times F^{(1)}\times\cdots\times F^{(n)},
+\]
+where \(F^{(k)}:=\mathbb R^{ND_k}\). We denote the coordinates
+in \(F^{(k)}\) by \((u^A_{\underline\mu})\), where
+\(A=1,\ldots,N\) and \(\underline\mu\) is a symmetric multiindex
+with \(|\underline\mu|=k\). Equivalently, one can work with
+nonsymmetric multiindices,
+\[
+ u^A_{\underline\mu}\equiv u^A_{\underline r}
+ \quad\text{iff}\quad \underline\mu\equiv\underline r.
+\]
+Thus, the coordinates on \(E^{(n)}\) are \((x,u^{(n)})\), where
+\[
+ x=(x^\mu)_{\mu=1}^{D},\qquad
+ u^{(n)}=\bigl(u^A_{\underline\mu}\bigr)_{A=1,\ldots,N;\,|\underline\mu|\le n}
+\]
+with the convention \(u^A=u^A_{\underline\mu}\) for the empty
+multiindex \(\underline\mu\) (i.e., for \(|\underline\mu|=0\)).
+There are natural projections
+\[
+\begin{aligned}
+ p_n\colon E^{(n)}&\twoheadrightarrow E^{(n-1)}\\
+ (x,u^{(n)})&\longmapsto (x,u^{(n-1)}).
+\end{aligned}
+\]
+
+% Source p. 34
+\begin{center}
+\begin{tikzpicture}[x=2.35cm,y=1.65cm,
+  every node/.style={inner sep=3pt},
+  projection/.style={-{Classical TikZ Rightarrow[scale=1.25]Classical TikZ Rightarrow[scale=1.25]},
+                      shorten <=1pt,shorten >=1pt}]
+ \node (e) at (0,1) {\(E\)};
+ \node (f) at (1,1) {\(E^{(1)}\)};
+ \node (g) at (2,1) {\(E^{(2)}\)};
+ \node (h) at (3,1) {\(\cdots\)};
+ \node (a) at (0,0) {\(M\)};
+ \node (b) at (1,0) {\(M\)};
+ \node (c) at (2,0) {\(M\)};
+ \node (d) at (3,0) {\(\cdots\)};
+ \draw[projection] (f) -- node[above=2pt] {\(p_1\)} (e);
+ \draw[projection] (g) -- node[above=2pt] {\(p_2\)} (f);
+ \draw[projection] (h) -- (g);
+ \draw[projection] (e) -- node[left=2pt] {\(p\)} (a);
+ \draw[projection] (f) -- (b);
+ \draw[projection] (g) -- (c);
+ \foreach \s/\t in {a/b,b/c,c/d}
+   \draw[double,double distance=2pt,shorten <=3pt,shorten >=3pt]
+     (\s) -- (\t);
+\end{tikzpicture}
+\end{center}
+The pullbacks of functions along \(p_n\), i.e.,
+\[
+\begin{array}{@{}r@{\;}c@{\quad}c@{\quad}c@{}}
+ p_n^*\colon &C^\infty(E^{(n-1)})&\hookrightarrow&C^\infty(E^{(n)})\\
+ &\rotatebox[origin=c]{90}{\(\in\)}&&\rotatebox[origin=c]{90}{\(\in\)}\\
+ & f&\longmapsto&f\circ p_n ,
+\end{array}
+\]
+induce inclusions
+\[
+ C^\infty(M)\subseteq C^\infty(E)\subseteq C^\infty(E^{(1)})
+ \subseteq\cdots ,
+\]
+and we set
+\[
+ C^\infty(E^{(\infty)}):=\bigcup_{n=1}^{\infty}C^\infty(E^{(n)}).
+\]
+Thus, a function in \(C^\infty(E^{(\infty)})\) is a function of
+\(x\) and finitely many \(u^A_{\underline\mu}\).
+
+% Source p. 35
+\section{Jet prolongations}
+\noindent\foreignlanguage{bulgarian}{(струйни продължения\,/\,повдигания)}
+
+\paragraph{a) Jet prolongations of sections}
+If we have a section of \(\xi=(E,p\colon E\to M,M)\),
+\[
+\begin{array}{@{}r@{\;}c@{\quad}c@{\quad}c@{}}
+ \hat\psi^{(0)}\colon&M&\longrightarrow&E=M\times F\\
+ &\rotatebox[origin=c]{90}{\(\in\)}&&\rotatebox[origin=c]{90}{\(\in\)}\\[2pt]
+ &x&\longmapsto&\overbrace{\rule{0pt}{2.6ex}(x,\psi(x))},
+\end{array}
+\]
+then we obtain a section
+\[
+\begin{array}{@{}r@{\;}c@{\quad}c@{\quad}c@{}}
+ \hat\psi^{(n)}\colon&M&\longrightarrow&E^{(n)}\\
+ &\rotatebox[origin=c]{90}{\(\in\)}&&\rotatebox[origin=c]{90}{\(\in\)}\\[2pt]
+ &x&\longmapsto&\overbrace{\rule{0pt}{2.6ex}\bigl(x,u^{(n)}=\psi^{(n)}(x)\bigr)},
+\end{array}
+\]
+where \(u^{(n)}=\psi^{(n)}(x)\) stands for
+\[
+ u^A_{\underline\mu}=\partial_{\underline\mu}\psi^A(x)
+ \quad\text{for all }\underline\mu\text{ with }|\underline\mu|\le n .
+\]
+Thus, while the coordinate \(u^A\) serves for the value of the field's
+component \(\psi^A(x)\), \(u^A_{\underline\mu}\) serves for the
+value of its partial derivative.
+
+% Source p. 36
+\paragraph{b) Jet prolongations of flows/maps and vector fields}
+Assume we have a (local) flow on \(E\),
+\[
+ E\longrightarrow E,\qquad
+ (x,u)\longmapsto\bigl(\mathcal F(x,u),G(x,u)\bigr)
+\]
+(\(\mathcal F=\mathcal F_{(\varepsilon)}\),
+\(G=G_{(\varepsilon)}\)). We look for a (local) flow on \(E^{(n)}\),
+\[
+ (x,u^{(n)})\longmapsto
+ \bigl(\mathcal F(x,u),G^{(n)}(x,u^{(n)})\bigr),
+\]
+with the properties
+\begin{equation*}
+\begin{aligned}
+ &p_n\bigl(\mathcal F(x,u),G^{(n)}(x,u^{(n)})\bigr)\\
+ &\qquad=\bigl(\mathcal F(x,u),G^{(n-1)}(x,u^{(n-1)})\bigr)
+\end{aligned}
+\tag{\(\mathrm{pr}_1\)}
+\end{equation*}
+(recall \(p_n\colon E^{(n)}\twoheadrightarrow E^{(n-1)}\)).
+
+\noindent\((\mathrm{pr}_2)\) If a field \(u=\psi(x)\) is transformed
+to a field \(u'=\psi'(x')\) under the rule
+\[
+ \psi'\bigl(\mathcal F(x,\psi(x))\bigr)=G(x,\psi(x)),
+\]
+then
+\[
+ (\psi')^{(n)}\bigl(\mathcal F(x,\psi(x))\bigr)
+ = G^{(n)}\bigl(x,\psi^{(n)}(x)\bigr).
+\]
+
+% Source p. 37
+\medskip
+\noindent\textbf{Theorem.}
+There exists a unique (local) flow \(E^{(n)}\to E^{(n)}\),
+\[
+ (x,u^{(n)})\longmapsto
+ \bigl(\mathcal F(x,u),G^{(n)}(x,u^{(n)})\bigr)
+\]
+(\(\mathcal F=\mathcal F_{(\varepsilon)}\),
+\(\fixmath{G^{(n)}}=G^{(n)}_{(\varepsilon)}\)),
+for all \(n=1,2,\ldots\), satisfying the conditions
+\((\mathrm{pr}_1)\) and \((\mathrm{pr}_2)\) for every field \(u=\psi(x)\).
+
+\begin{proof}
+We use induction in \(n=0,1,2,\ldots\) (for \(n=0\) we take the starting
+map \(E\to E\)). Assume we have constructed
+\[
+ G^{(n)}(x,u^{(n)})=
+ \bigl(G^A_{\underline\mu}(x,u^{(n)})\bigr)_{A=1,\ldots,N;\,|\underline\mu|\le n}
+\]
+so that
+\[
+ \partial_{\underline\mu}\psi'^{A}\bigl(\mathcal F(x,\psi(x))\bigr)
+ =G^A_{\underline\mu}\bigl(x,\psi^{(n)}(x)\bigr).
+\]
+We take a derivative \(\partial_{x^\nu}\) on both sides and obtain
+\[
+\begin{aligned}
+ &\partial_{\rho\underline\mu}\psi'^{A}\bigl(\mathcal F(x,\psi(x))\bigr)\\
+ &\quad{}\times\Bigl[(\partial_{x^\nu}\mathcal F^\rho)(x,\psi(x))\\
+ &\qquad\quad{}+(\partial_{u^B}\mathcal F^\rho)(x,\psi(x))
+                      \,\partial_{x^\nu}\psi^B(x)\Bigr]\\
+% Source p. 38
+ &= (\partial_{x^\nu}G^A_{\underline\mu})\bigl(x,\psi^{(n)}(x)\bigr)\\
+ &\quad{}+
+ (\partial_{u^B_{\underline\sigma}}G^A_{\underline\mu})
+ \bigl(x,\psi^{(n)}(x)\bigr)\,
+ \partial_{x^\nu}\partial_{\underline\sigma}\psi^B(x).
+\end{aligned}
+\]
+Let us try to use the desired identity
+\[
+ \partial_{\rho\underline\mu}\psi'^{A}\bigl(\mathcal F(x,\psi(x))\bigr)
+ =G^A_{\rho\underline\mu}\bigl(x,\psi^{(n+1)}(x)\bigr)
+\]
+at order \(n+1\) for the construction of \(G^{(n+1)}\),
+\[
+\boxed{\begin{aligned}
+ &G^A_{\rho\underline\mu}(x,u^{(n+1)})
+ \Bigl[(\partial_{x^\nu}\mathcal F^\rho)(x,u)\\
+ &\qquad\qquad{}+(\partial_{u^B}\mathcal F^\rho)(x,u)\,u^B_\nu\Bigr]\\
+ &=(\partial_{x^\nu}G^A_{\underline\mu})(x,u^{(n)})\\
+ &\quad{}+(\partial_{u^B_{\underline\sigma}}G^A_{\underline\mu})
+ (x,u^{(n)})\,u^B_{\nu\underline\sigma}.
+\end{aligned}}
+\]
+Here we have replaced everywhere
+\(\partial_{\underline\sigma}\psi^B\) by
+\(u^B_{\underline\sigma}\) for all \(B=1,\ldots,N\) and
+\(|\underline\sigma|\le n+1\) (because for every \(u^{(n+1)}\) and
+a fixed \(x\) there always exists a field \(\psi\) such that
+\(u^{(n+1)}=\psi^{(n+1)}(x)\)).
+
+% Source p. 39
+Now, in order to find \(G^A_{\rho\underline\mu}(x,u^{(n+1)})\) in
+a unique way (and hence to complete the proof) one needs to invert
+the matrix
+\[
+ \Xi^\rho_\nu=(\partial_{x^\nu}\mathcal F^\rho)(x,u)
+   +(\partial_{u^B}\mathcal F^\rho)(x,u)\,u^B_\nu .
+\]
+But this is always possible \fixtext{locally at each jet} for a
+sufficiently small flow parameter \(\varepsilon\) since
+\[
+ \left.\bigl(\mathcal F_{(\varepsilon)}(x,u),
+ G_{(\varepsilon)}(x,u)\bigr)\right|_{\varepsilon=0}=(x,u).
+\]
+\fixblock{Thus \(\Xi\) is the identity at \(\varepsilon=0\).
+The resulting coefficients are symmetric in their differentiation
+indices because they are the derivatives of the transformed field.
+The flow law follows by applying the transformation to the graph of
+a section twice and using uniqueness on each jet.\qedhere}
+\end{proof}
+
+Let us calculate the vector field
+\[
+\begin{aligned}
+ Z^{(n)}={}&X^\mu(x,u)\,\partial_{x^\mu}\\
+ &+\sum_{k=0}^n\sum_{|\underline\sigma|=k}
+ \tilde Y^A_{\underline\sigma}(x,u^{(k)})
+ \,\partial_{u^A_{\underline\sigma}}
+\end{aligned}
+\]
+(we use an explicit notation for the sum in \(\underline\sigma\)
+because of the restriction \(|\underline\sigma|\le n\))
+that generates the flow
+\[
+ \bigl(\mathcal F_{(\varepsilon)}(x,u),
+ \fixmath{G^{(n)}_{(\varepsilon)}}(x,u^{(n)})\bigr),
+\]
+where
+% Source p. 40
+\[
+ \tilde Y^A_{\underline\mu}(x,u^{(k)})
+ =\left.\frac{\partial}{\partial\varepsilon}
+ \bigl(G_{(\varepsilon)}\bigr)^A_{\underline\mu}
+ (x,u^{(n)})\right|_{\varepsilon=0}
+ \quad\fixmath{(k=|\underline\mu|\le n)}.
+\]
+Differentiating in \(\varepsilon\) the equation in the box at
+\(\varepsilon=0\) we obtain the following recursive identity,
+\[
+\begin{aligned}
+ &\tilde Y^A_{\underline\mu\nu}(x,u^{(n+1)})
+     +u^A_{\underline\mu\rho}\,\partial_{x^\nu}X^\rho(x,u)\\
+ &\qquad{}+u^A_{\underline\mu\rho}u^B_\nu\,\partial_{u^B}X^\rho(x,u)\\
+ &=\partial_{x^\nu}\tilde Y^A_{\underline\mu}(x,u^{(n)})
+    +u^B_{\nu\underline\sigma}\,\partial_{u^B_{\underline\sigma}}
+          \tilde Y^A_{\underline\mu}(x,u^{(n)}).
+\end{aligned}
+\]
+If one formally introduces
+\[
+ \mathcal D_{x^\nu}=\partial_{x^\nu}
+   +u^B_{\nu\underline\sigma}\,\partial_{u^B_{\underline\sigma}},
+\]
+then the above relation becomes
+\[
+\begin{aligned}
+ \tilde Y^A_{\underline\mu\nu}(x,u^{(n+1)})
+ &=\mathcal D_{x^\nu}\tilde Y^A_{\underline\mu}(x,u^{(n)})\\
+ &\quad{}-u^A_{\underline\mu\rho}\mathcal D_{x^\nu}X^\rho(x,u).
+\end{aligned}
+\]
+
+% Source p. 41
+\section{Total derivatives and generalized \mbox{vector} fields}
+\noindent\textbf{a)} A \emph{generalized vector field} is a formal
+series of the form
+\[
+ \tilde Z=\tilde X^\mu\partial_{x^\mu}+\tilde Y^A_{\underline\sigma}\partial_{u^A_{\underline\sigma}},
+\]
+where all \(\tilde X^\mu\) and \(\tilde Y^A_{\underline\sigma}\) belong to \(C^\infty(E^{(\infty)})\), i.e., each \(\tilde X^\mu\)
+and \(\tilde Y^A_{\underline\sigma}\) depends on \(x\) and finitely many \(u^B_{\underline \nu}\).
+
+The above introduced
+\[
+ \mathcal D_{x^\nu}=\partial_{x^\nu}+u^{\fixmath{B}}_{\nu\underline\sigma}\,\partial_{u^B_{\underline\sigma}}
+\]
+is our first example of a generalized vector field. It is called a
+\emph{total derivative} (with respect to \(x^\nu\)).
+
+Note that although \(\tilde Z\) contains an infinite sum in \(\underline\sigma\),
+it has a well-defined action
+\[
+ \tilde Z(f):=\tilde X^\mu\partial_{x^\mu}f+\tilde Y^A_{\underline\sigma}\partial_{u^A_{\underline\sigma}}f
+\]
+% Source p. 42
+for every \(f\in C^\infty(E^{(\infty)})\) since \(f\) depends on finitely many
+\(u^B_{\underline \nu}\). However, if \(f\in C^\infty(E^{(n)})\subseteq C^\infty(E^{(\infty)})\), then
+\(\tilde Z(f)\in C^\infty(E^{(m)})\) and it is possible that \(m>n\).
+An example is provided by
+
+\medskip
+\noindent\textbf{b)} The \emph{total derivatives} \(\mathcal D_{x^\nu}\)
+defined above satisfy
+\[
+ f\in C^\infty(E^{(n)})\ \Longrightarrow\ \mathcal D_{x^\nu}(f)\in C^\infty(E^{(n+1)}).
+\]
+In fact, \(\mathcal D_{x^\nu}(f)\) has the following meaning,
+\[
+\begin{aligned}
+ &\partial_{x^\nu}\bigl(f(x,\fixmath{\psi^{(n)}(x)})\bigr)\\
+ &\qquad=(\mathcal D_{x^\nu}f)\bigl(x,\fixmath{\psi^{(n+1)}(x)}\bigr),
+\end{aligned}
+\]
+which justifies the name total derivative.
+Other useful formulas are
+\[
+ \mathcal D_{x^\nu}u^A_{\underline\mu}=u^A_{\nu\underline\mu}\equiv u^A_{\underline\mu\nu},\qquad
+ u^A_{\underline\mu}=\mathcal D_{\underline\mu}u^A,
+\]
+if we set \(\mathcal D_{\underline\mu}:=\mathcal D_{x^{\mu_1}}\cdots \mathcal D_{x^{\mu_n}}\).
+
+% Source p. 43
+\fixtext{Note} that every generalized vector field \(\tilde Z\) acts
+as a derivation of \(C^\infty(E^{(\infty)})\), i.e.,
+\[
+ \tilde Z(f_1f_2)=\tilde Z(f_1)f_2+f_1\tilde Z(f_2).
+\]
+\par\penalty-150
+Furthermore, if
+\[
+ \tilde Z_j=\tilde X^\mu_j\partial_{x^\mu}+\tilde Y^A_{j,\underline\sigma}\partial_{u^A_{\underline\sigma}}\qquad(j=1,2)
+\]
+are two generalized vector fields, then their commutator on~functions
+\[
+ \tilde Z(f):=\tilde Z_1\tilde Z_2(f)-\tilde Z_2\tilde Z_1(f)
+\]
+is again a derivation provided by a unique generalized vector field
+\[
+ \tilde Z=\tilde X^\mu\partial_{x^\mu}+\tilde Y^A_{\underline\sigma}\partial_{u^A_{\underline\sigma}},
+\]
+where
+\[
+\begin{aligned}
+ \tilde X^\mu&=\tilde Z_1(\tilde X^\mu_2)-\tilde Z_2(\tilde X^\mu_1),\\
+ \tilde Y^A_{\underline\sigma}&=\tilde Z_1(\tilde Y^A_{2,\underline\sigma})-\tilde Z_2(\tilde Y^A_{1,\underline\sigma}).
+\end{aligned}
+\]
+This defines the commutator of two generalized vector fields,
+\[
+ \tilde Z=[\tilde Z_1,\tilde Z_2].
+\]
+
+% Source p. 44
+As an example, one can calculate
+\[
+ [\mathcal D_{x^\alpha},\mathcal D_{x^\beta}]=0 .
+\]
+Indeed, if
+\[
+ [\mathcal D_{x^\alpha},\mathcal D_{x^\beta}]=\tilde X^\mu\partial_{x^\mu}+\tilde Y^A_{\underline\sigma}\partial_{u^A_{\underline\sigma}},
+\]
+then
+\[
+\begin{aligned}
+ \tilde X^\mu&=\mathcal D_{x^\alpha}(\delta^\mu_\beta)-\mathcal D_{x^\beta}(\delta^\mu_\alpha)=0,\\
+ \tilde Y^A_{\underline\sigma}&=\underbrace{\mathcal D_{x^\alpha}(u^A_{\beta\underline\sigma})}_{u^A_{\alpha\beta\underline\sigma}}
+       -\underbrace{\mathcal D_{x^\beta}(u^A_{\alpha\underline\sigma})}_{u^A_{\beta\alpha\underline\sigma}}=0.
+\end{aligned}
+\]
+
+\noindent\textbf{Corollary.}
+The component \(\fixmath{\tilde Y^A_{\underline\sigma}}(x,u^{(k)})\)
+of the prolonged vector field \(Z^{(n)}\) (recursively determined
+at the end of the previous section) is given by
+\[
+\begin{aligned}
+ &\tilde Y^A_{\underline\sigma}(x,u^{(k)})\\
+ &=\mathcal D_{\underline\sigma}\bigl(Y^A(x,u)-u^A_\mu X^\mu(x,u)\bigr)\\
+ &\quad{}+u^A_{\underline\sigma\mu}X^\mu(x,u)\qquad (|\underline\sigma|=k).
+\end{aligned}
+\]
+
+% Source p. 45
+\begin{proof}
+We use the recursive identity obtained at the end of the previous
+section and follow an induction in \(k\). For \(k=1\) this formula
+gives directly the result
+\[
+\begin{aligned}
+ &\fixmath{\tilde Y^A_\nu}(x,u^{(1)})\\
+ &=\mathcal D_{x^\nu}Y^A(x,u)-u^A_\rho \mathcal D_{x^\nu}X^\rho(x,u)\\
+ &=\mathcal D_{x^\nu}\bigl(Y^A(x,u)-u^A_\mu X^\mu(x,u)\bigr)\\
+ &\quad{}+u^A_{\nu\mu}X^\mu(x,u).
+\end{aligned}
+\]
+Then, by induction,
+\[
+\begin{aligned}[b]
+ &\fixmath{\tilde Y^A_{\underline\sigma\nu}}(x,u^{(k+1)})\\
+ &=\mathcal D_{x^\nu}\fixmath{\tilde Y^A_{\underline\sigma}}(x,u^{(k)})-u^A_{\underline\sigma\rho}\mathcal D_{x^\nu}X^\rho(x,u)\\
+ &=\underbrace{\mathcal D_{x^\nu}\mathcal D_{\underline\sigma}}_{\mathcal D_{\nu\underline\sigma}}
+      \bigl(Y^A(x,u)-u^A_\mu X^\mu(x,u)\bigr)\\
+ &\quad{}+\underbrace{\mathcal D_{x^\nu}\bigl(u^A_{\underline\sigma\mu}X^\mu(x,u)\bigr)
+     -u^A_{\underline\sigma\rho}\mathcal D_{x^\nu}X^\rho(x,u)}_{u^A_{\underline\sigma\nu\mu}X^\mu(x,u)} .
+\end{aligned}
+\qedhere
+\]
+\end{proof}
+
+% Source p. 46
+\paragraph{c) \textquotedblleft\fixtext{Tempered}\textquotedblright\
+ generalized vector fields and flows}
+A generalized vector field
+\[
+ \tilde Z=\tilde X^\mu\partial_{x^\mu}+\tilde Y^A_{\underline\sigma}\partial_{u^A_{\underline\sigma}}
+\]
+is called \emph{tempered} iff there exists \(n_0\in \mathbb N\) such that
+\[
+ \tilde Z\bigl(C^\infty(E^{(n)})\bigr)\subseteq C^\infty(E^{(n)})\quad\text{for all } n\ge n_0,
+\]
+i.e., iff
+\[
+ \fixmath{\tilde X^\mu,\ \tilde Y^A_{\underline\sigma}\in C^\infty(E^{(n)})}
+ \quad\fixmath{(|\underline\sigma|\le n,\ n\ge n_0)}.
+\]
+Thus every tempered generalized vector field \(\tilde Z\) can be restricted
+to an ordinary vector field on each \(E^{(n)}\) when \(n\ge n_0\),
+and hence induces a local flow on \(E^{(n)}\).
+
+\noindent\textit{Note.} \(\mathcal D_{x^\mu}\) are not tempered.
+
+% Source p. 47
+\section{Vertical--horizontal decomposition}
+Let us call the generalized vector fields \(\mathcal D_{x^\nu}\)
+\emph{basic horizontal fields} and the vector fields
+\(\partial_{u^A_{\underline\sigma}}\) \emph{basic vertical vector fields}.
+Since
+\[
+ \partial_{x^\nu}=\mathcal D_{x^\nu}-u^B_{\nu\underline\sigma}\,\partial_{u^B_{\underline\sigma}},
+\]
+one can expand a generalized vector field in both ways,
+\[
+\begin{aligned}
+ \tilde Z&=\tilde X^\mu\partial_{x^\mu}+\tilde Y^A_{\underline\sigma}\partial_{u^A_{\underline\sigma}}\\
+ &=\tilde X^\mu\mathcal D_{x^\mu}+\tilde V^A_{\underline\sigma}\partial_{u^A_{\underline\sigma}},
+\end{aligned}
+\]
+where all \(\fixmath{\tilde X^\mu,\tilde Y^A_{\underline\sigma}},\tilde V^A_{\underline\sigma}\in C^\infty(E^{(\infty)})\) and
+\[
+ \tilde Y^A_{\underline\sigma}=\tilde V^A_{\underline\sigma}+u^A_{\underline\sigma\mu}\tilde X^\mu .
+\]
+The second equality above is also called a
+\emph{horizontal--vertical decomposition} of \(\tilde Z\),
+\[
+ \tilde Z=\tilde Z^{(\mathrm{hor})}+\tilde Z^{(\mathrm{ver})},
+\]
+where
+% Source p. 48
+\[
+ \tilde Z^{(\mathrm{hor})}=\fixmath{\tilde X^\mu}\mathcal D_{x^\mu}
+\]
+is called the \emph{horizontal part} of \(\tilde Z\) and
+\[
+ \tilde Z^{(\mathrm{ver})}=\tilde V^A_{\underline\sigma}\partial_{u^A_{\underline\sigma}}
+\]
+is called the \emph{vertical part} of \(\tilde Z\).
+
+As an important example of such a decomposition let us consider
+the decomposition of the so-called infinite jet prolongation of
+a vector field
+\[
+ Z=X^\mu(x,u)\partial_{x^\mu}+Y^A(x,u)\partial_{u^A},
+\]
+defined as
+\[
+ \overset{\infty}{Z}\equiv Z^{(\infty)}:=X^\mu(x,u)\partial_{x^\mu}+\tilde Y^A_{\underline\sigma}\partial_{u^A_{\underline\sigma}},
+\]
+with \(\tilde Y^A_{\underline\sigma}\) calculated in the last corollary
+of the previous section. Then we obtain
+\[
+ \overset{\infty}{Z}=\underbrace{X^\mu(x,u)\mathcal D_{x^\mu}}_{\overset{\infty}{Z}{}^{(\mathrm{hor})}}
+ +\underbrace{\bigl(\mathcal D_{\underline\sigma} \tilde V^A\bigr)\partial_{u^A_{\underline\sigma}}}_{\overset{\infty}{Z}{}^{(\mathrm{ver})}},
+\]
+% Source p. 49
+where
+\[
+ \tilde V^A:=Y^A(x,u)-u^A_\mu X^\mu(x,u)
+\]
+is called the \emph{characteristic} of \(Z\)
+(note that here \(\tilde V^A\in C^\infty(E^{(1)})\)).
+
+\noindent\textit{Note.} \(\overset{\infty}{Z}\equiv Z^{(\infty)}\)
+is a tempered generalized vector field.
+
+In fact, the infinite jet prolongation \(Z^{(\infty)}\) keeps invariant
+each subspace \(C^\infty(E^{(n)})\subseteq C^\infty(E^{(\infty)})\), i.e.,
+\[
+ Z^{(\infty)}\bigl(C^\infty(E^{(n)})\bigr)\subseteq C^\infty(E^{(n)}),
+\]
+and in fact,
+\[
+ \left.Z^{(\infty)}\right|_{C^\infty(E^{(n)})}=Z^{(n)} .
+\]
+However, \fixtext{in general}, neither
+\(\overset{\infty}{Z}{}^{(\mathrm{hor})}\)
+nor \(\overset{\infty}{Z}{}^{(\mathrm{ver})}\)
+keeps any of the \(C^\infty(E^{(n)})\) invariant. One has instead
+\[
+\begin{aligned}
+ \overset{\infty}{Z}{}^{(\mathrm{hor})}\bigl(C^\infty(E^{(n)})\bigr)&\subseteq C^\infty(E^{(n+1)}),\\
+ \overset{\infty}{Z}{}^{(\mathrm{ver})}\bigl(C^\infty(E^{(n)})\bigr)&\subseteq C^\infty(E^{(n+1)}).
+\end{aligned}
+\]
+
+% Source p. 50
+\noindent\textbf{Theorem.}
+Consider a vertical generalized vector field
+\[
+ \tilde V:=\tilde V^A_{\underline\sigma}\partial_{u^A_{\underline\sigma}}.
+\]
+Then the necessary and sufficient condition to have
+\[
+ [\mathcal D_{x^\mu},\tilde V]=0 \qquad (\forall \mu=1,\ldots,D)
+\]
+is that
+\[
+ \tilde V^A_{\underline\sigma}=\mathcal D_{\underline\sigma} \tilde V^A\qquad(\forall A,\underline\sigma)
+\]
+for some \(\tilde V^A\in C^\infty(E^{(\infty)})\).
+
+\begin{proof}
+This follows by the observation that the identities
+\([\mathcal D_{x^\mu},\tilde V]=0\) are equivalent to the recursive identities
+\[
+ \tilde V^A_{\underline\sigma\mu}=\mathcal D_{x^\mu}\bigl(\tilde V^A_{\underline\sigma}\bigr).
+ \qedhere
+\]
+\end{proof}
+
+Vertical generalized vector fields satisfying the conditions of this
+theorem will be called \emph{horizontally constant}.
+
+% Source p. 51
+In fact, the vertical generalized vector fields which are horizontally
+constant (as defined above) are also called \emph{evolutionary vector
+fields}.
+
+The reason for this terminology is the following. According to the
+previous theorem such an evolutionary vector field is determined by
+the coefficients
+\[
+ \tilde V^A=\tilde V^A(x,u^{(n)}),\qquad A=1,\ldots,N .
+\]
+The latter system determines a system of \textquotedblleft evolutionary\textquotedblright\ P.D.E.,
+\[
+ \frac{\partial}{\partial t}\psi^A(x;t)=\tilde V^A\bigl(x,\psi^{(n)}(x;t)\bigr).
+\]
+Furthermore, since
+\[
+ \psi^A_{\underline\mu}(x;t)=\partial_{\underline\mu}\psi^A(x;t)\quad\text{and}\quad
+ \tilde V^A_{\underline\mu}=\mathcal D_{\underline\mu}\tilde V^A,
+\]
+we have
+\[
+\begin{aligned}
+ \frac{\partial}{\partial t}\psi^A_{\underline\mu}(x;t)&=\tilde V^A_{\underline\mu}\bigl(x,\psi^{(n+m)}(x;t)\bigr)\\
+ &\hspace{4em}(m=|\underline\mu|).
+\end{aligned}
+\]
+
+% Source p. 52
+In this way, \(\psi^A(x;t)\) can be regarded as a \textquotedblleft flow\textquotedblright\ (of course,
+in a generalized sense) for the evolutionary vector field
+\[
+ \tilde V:=\tilde V^A_{\underline\sigma}\partial_{u^A_{\underline\sigma}}.
+\]
+
+Another consequence of the last theorem is the following.
+
+\noindent\textbf{Corollary.}
+The \fixtext{commutator} of two evolutionary vector fields is again an
+evolutionary vector field.
+
+\noindent\textit{Indeed}, if
+\[
+ [\mathcal D_{x^\mu},\tilde V]=0=[\mathcal D_{x^\mu},\tilde W],
+\]
+then by the Jacobi identity
+\[
+ [\mathcal D_{x^\mu},[\tilde V,\tilde W]]=0.
+\]
+\fixblock{Moreover, \([\tilde V,\tilde W]\) is vertical because
+both vector fields annihilate each \(x^\mu\).}
+
+% Source p. 53
+\section{The variational bicomplex}
+\paragraph{a) Differential forms on \(E^{(\infty)}\)}
+Let us introduce the graded commutative algebra
+\(\Omega^\bullet(E^{(\infty)})\), which, similarly to \(C^\infty(E^{(\infty)})\), is an
+inductive limit
+\[
+ \Omega^\bullet(E^{(\infty)})=\bigcup_{n=1}^{\infty}\Omega^\bullet(E^{(n)})
+\]
+induced by the diagram
+\begin{center}
+\begin{tikzpicture}[x=2.35cm,y=1.65cm,
+  every node/.style={inner sep=3pt},
+  projection/.style={-{Classical TikZ Rightarrow[scale=1.25]Classical TikZ Rightarrow[scale=1.25]},
+                      shorten <=1pt,shorten >=1pt}]
+ \node (e) at (0,1) {\(E\)};
+ \node (f) at (1,1) {\(E^{(1)}\)};
+ \node (g) at (2,1) {\(E^{(2)}\)};
+ \node (h) at (3,1) {\(\cdots\)};
+ \node (a) at (0,0) {\(M\)};
+ \node (b) at (1,0) {\(M\)};
+ \node (c) at (2,0) {\(M\)};
+ \node (d) at (3,0) {\(\cdots\)};
+ \draw[projection] (f) -- node[above=2pt] {\(p_1\)} (e);
+ \draw[projection] (g) -- node[above=2pt] {\(p_2\)} (f);
+ \draw[projection] (h) -- (g);
+ \draw[projection] (e) -- node[left=2pt] {\(p\)} (a);
+ \draw[projection] (f) -- (b);
+ \draw[projection] (g) -- (c);
+ \foreach \s/\t in {a/b,b/c,c/d}
+   \draw[double,double distance=2pt,shorten <=3pt,shorten >=3pt]
+     (\s) -- (\t);
+\end{tikzpicture}
+\end{center}
+(i.e., \(\Omega^\bullet(E^{(n)})\) is embedded through the pullback
+into \(\Omega^\bullet(E^{(n+1)})\)),
+\[
+ \Omega^\bullet(E^{(n)})\ \overset{\fixmath{p_{n+1}^*}\rule[-.8ex]{0pt}{0pt}}{\lhook\joinrel\longrightarrow}\
+ \Omega^\bullet(E^{(n+1)}).
+\]
+From a practical point of view \(\Omega^\bullet(E^{(\infty)})\) is generated,
+as an algebra, by the elements of \(C^\infty(E^{(\infty)})\) and the \(1\)-forms
+\[
+ dx^\mu,\quad du^A_{\underline\sigma}.
+\]
+% Source p. 54
+More precisely,
+\[
+\begin{aligned}
+ &\Omega^\bullet(E^{(\infty)})\\
+ &\quad\cong C^\infty(E^{(\infty)})\otimes\Lambda^\bullet
+ \bigl[dx^\mu,du^A_{\underline\sigma}:\forall \mu,\underline\sigma,A\bigr].
+\end{aligned}
+\]
+Under the above decomposition
+\[
+ d=\partial_{x^\mu}\otimes dx^\mu+\partial_{u^A_{\underline\sigma}}\otimes du^A_{\underline\sigma}
+\]
+is the de Rham differential
+\[
+ d\colon\Omega^\bullet(E^{(\infty)})\longrightarrow
+             \Omega^{\bullet+1}(E^{(\infty)}),
+\]
+which is, as before, a graded derivation of
+\(\Omega^\bullet(E^{(\infty)})\) of degree \(1\), with \(d^2=0\).
+
+\paragraph{b) The horizontal differential}
+We shall define in this section a new graded derivation of
+\(\Omega^\bullet(E^{(\infty)})\) of degree \(1\),
+\[
+ d^h\colon\Omega^\bullet(E^{(\infty)})\longrightarrow
+             \Omega^{\bullet+1}(E^{(\infty)}),
+\]
+with the following properties \fixtext{\((d^h\text{-}1)\),}
+\((d^h\text{-}2)\) and \((d^h\text{-}3)\).
+% Source p. 55
+\begin{align*}
+ d^h f&=\mathcal D_{x^\mu}f\,dx^\mu, \tag{\(d^h\)-1}\\
+ (d^h)^2&=0, \tag{\(d^h\)-2}\\
+ d^h d&=-d\,d^h. \tag{\(d^h\)-3}
+\end{align*}
+
+\noindent\textbf{Theorem.}
+The above conditions uniquely determine the derivation \(d^h\).
+
+\begin{proof}
+Let us show that \(d^h\) is uniquely determined on all the generators
+of the algebra \(\Omega^\bullet(E^{(\infty)})\).
+\[\fixmath{d^h(dx^\mu)=-d(d^h x^\mu)=-d(dx^\mu)=0.}\]
+It remains to calculate it on \(du^A_{\underline\sigma}\). We have
+\[
+\begin{aligned}
+ d^h(du^A_{\underline\sigma})&=-d\,d^hu^A_{\underline\sigma}\\
+ &=-d\bigl(\mathcal D_{x^\mu}u^A_{\underline\sigma}\,dx^\mu\bigr)\\
+ &=-d\bigl(u^A_{\underline\sigma\mu}\,dx^\mu\bigr)\\
+ &=-du^A_{\underline\sigma\mu}\,dx^\mu.
+\end{aligned}
+\]
+In this way, \(d^h\) is extended to a unique graded derivation of
+\(\Omega^\bullet(E^{(\infty)})\) of degree \(1\).
+
+Still, it remains to confirm the properties \((d^h\text{-}2)\) and
+\((d^h\text{-}3)\). However, they are of the form of vanishing
+graded commutators, i.e.,
+% Source p. 56
+\[
+\begin{aligned}
+ [d^h,d^h]&=2(d^h)^2=0,\\
+ [d^h,d]&=d^h d+d\,d^h=0.
+\end{aligned}
+\]
+But these graded commutators are again graded derivations. Hence,
+it is enough to check that they vanish on the generators of the
+algebra \(\Omega^\bullet(E^{(\infty)})\), i.e., on the elements \(f\in C^\infty(E^{(\infty)})\)
+and on all \(dx^\mu\) and \(du^A_{\underline\sigma}\).
+The latter is done by a straightforward computation.
+\fixblock{For functions,
+\((d^h)^2f=\mathcal D_{x^\nu}\mathcal D_{x^\mu}f\,dx^\nu dx^\mu=0\)
+by symmetry, and \([d^h,d]f=0\) by the chain rule.
+The latter commutator commutes with \(d\) since \(d^2=0\),
+so it vanishes on \(dx^\mu\) and \(du^A_{\underline\sigma}\) as well.
+Hence \((d^h)^2d=d(d^h)^2\), which proves the other identity
+on these generators.\qedhere}
+\end{proof}
+
+\paragraph{c) The vertical differential}
+It is defined as \(d^v:=d-d^h\). Since
+\[
+ [d^h,d^h]\equiv2(d^h)^2=0=[d^h,d]=[d,d]\equiv2d^2,
+\]
+it follows that \((d^v)^2=0\) and
+\[
+ d^v d^h=-d^h d^v,\qquad d^v d=-d\,d^v.
+\]
+
+% Source p. 57
+Let us calculate
+\[
+\begin{aligned}
+ d^vu^A_{\underline\sigma}&\equiv d^v(u^A_{\underline\sigma})=du^A_{\underline\sigma}-d^h(u^A_{\underline\sigma})\\
+ &=du^A_{\underline\sigma}-u^A_{\underline\sigma\mu}\,dx^\mu,\\[3pt]
+ d^v f&=df-d^h f\\
+ &=\partial_{x^\mu}f\,dx^\mu+\partial_{u^A_{\underline\sigma}}f\,du^A_{\underline\sigma}\\
+ &\quad{}-\bigl(\partial_{x^\mu}+u^A_{\underline\sigma\mu}\partial_{u^A_{\underline\sigma}}\bigr)f\,dx^\mu\\
+ &=\partial_{u^A_{\underline\sigma}}f\bigl(du^A_{\underline\sigma}-u^A_{\underline\sigma\mu}\,dx^\mu\bigr)\\
+ &=\partial_{u^A_{\underline\sigma}}f\,d^vu^A_{\underline\sigma} .
+\end{aligned}
+\]
+In particular, \(d^v x^\mu=0\).
+\[
+\begin{aligned}
+ d^v du^A_{\underline\sigma}&=-d\,d^vu^A_{\underline\sigma}\\
+ &=-d\bigl(du^A_{\underline\sigma}-u^A_{\underline\sigma\mu}\,dx^\mu\bigr)\\
+ &=du^A_{\underline\sigma\mu}\,dx^\mu,\\
+ d^v dx^\mu&=-d\,\fixmath{d^v} x^\mu=\fixmath{-d(0)}=0 .
+\end{aligned}
+\]
+
+% Source p. 58
+Note that \(\Omega^\bullet(E^{(\infty)})\) can be equally generated by
+\(C^\infty(E^{(\infty)})\) and all \(dx^\mu\) and \(d^vu^A_{\underline\sigma}\), i.e.,
+\[
+\begin{aligned}
+ &\Omega^\bullet(E^{(\infty)})\\
+ &\quad\cong C^\infty(E^{(\infty)})\otimes\Lambda^\bullet
+ \bigl[dx^\mu,du^A_{\underline\sigma}:\forall \mu,\underline\sigma,A\bigr]\\
+ &\quad\cong C^\infty(E^{(\infty)})\otimes\Lambda^\bullet
+ \bigl[dx^\mu,d^vu^A_{\underline\sigma}:\forall \mu,\underline\sigma,A\bigr].
+\end{aligned}
+\]
+Then, under the isomorphism on the second row one has
+\[
+ d^v=\partial_{u^A_{\underline\sigma}}\otimes d^vu^A_{\underline\sigma} .
+\]
+However, \(d^h\) does not act in a simple way in this representation as
+\[
+\begin{aligned}
+ d^h d^vu^A_{\underline\sigma}&=-d^v d^hu^A_{\underline\sigma}\\
+ &=-d^v\bigl(u^A_{\underline\sigma\mu}\,dx^\mu\bigr)\\
+ &=-\fixmath{d^v}u^A_{\underline\sigma\mu}\,dx^\mu\\
+ &=dx^\mu\,d^v u^A_{\underline\sigma\mu}\\
+ &=dx^\mu\,du^A_{\underline\sigma\mu}=d^h du^A_{\underline\sigma} .
+\end{aligned}
+\]
+\fixblock{In the penultimate equality the additional term drops out
+because \(u^A_{\underline\sigma\mu\nu}\,dx^\mu dx^\nu=0\).}
+Thus, \(d^h\) has a nonzero action on \(du^A_{\underline\sigma}\) as well as on \(d^vu^A_{\underline\sigma}\).
+
+% Source p. 59
+\paragraph{d) The horizontal--vertical bigrading}
+Let us set \(\Omega^{(p,q)}(E^{(n)})\) equal to the span of all
+forms on \(E^{(n)}\) of the form
+\[
+ f\,dx^{\mu_1}\cdots dx^{\mu_p}
+      \,d^v u^{A_1}_{\underline\sigma_1}\cdots d^v u^{A_q}_{\underline\sigma_q}
+\]
+with \(\fixmath{f\in C^\infty(E^{(n)})}\) and
+\(|\underline\sigma_1|,\ldots,|\underline\sigma_q|\fixmath{{}<n}\).
+\fixblock{The strict bound is needed on \(E^{(n)}\) because
+\(d^vu^A_{\underline\sigma}=du^A_{\underline\sigma}-u^A_{\underline\sigma\mu}\,dx^\mu\) involves jets of order \(|\underline\sigma|+1\).}
+Also,
+\[
+ \Omega^{(p,q)}(E^{(\infty)}):=
+ \bigcup_{n=1}^{\infty}\Omega^{(p,q)}(E^{(n)})
+\]
+is the span of all forms on \(E^{(\infty)}\) of the form
+\[
+ f\,dx^{\mu_1}\cdots dx^{\mu_p}
+      \,d^v u^{A_1}_{\underline\sigma_1}\cdots d^v u^{A_q}_{\underline\sigma_q}
+\]
+(with no further restrictions).
+
+\noindent\textit{Note.}
+\[
+\begin{aligned}
+ d^h\colon\Omega^{(p,q)}(E^{(n)})&\longrightarrow
+       \Omega^{(p+1,q)}(E^{(n+1)}),\\
+ d^v\colon\Omega^{(p,q)}(E^{(n)})&\longrightarrow
+       \Omega^{(p,q+1)}(E^{(n+1)}).
+\end{aligned}
+\]
+
+% Source p. 60
+\paragraph{e) Useful formulas}
+We define for every generalized vector field
+\[
+ \tilde Z=\tilde X^\mu\partial_{x^\mu}+\tilde Y^A_{\underline\sigma}\partial_{u^A_{\underline\sigma}}
+\]
+the graded derivation
+\[
+ \iota_{\tilde Z}\colon\Omega^\bullet(E^{(\infty)})\longrightarrow
+ \Omega^{\bullet-1}(E^{(\infty)})
+\]
+of degree \(-1\) by
+\[
+\begin{gathered}
+ \iota_{\tilde Z} f=0\qquad(\forall f\in C^\infty(E^{(\infty)})),\\
+ \iota_{\tilde Z} dx^\mu=\tilde X^\mu
+ \quad\text{and}\quad
+ \iota_{\tilde Z}du^A_{\underline\sigma}=\tilde Y^A_{\underline\sigma} .
+\end{gathered}
+\]
+We also set
+\[
+ L_{\tilde Z}:=d\,\iota_{\tilde Z}+\iota_{\tilde Z}d,
+\]
+which is a derivation of \(\Omega^\bullet(E^{(\infty)})\) of degree \(0\).
+
+\noindent\textbf{Theorem A.}
+\[
+ d^v \iota_{\mathcal D_{x^\mu}}=-\iota_{\mathcal D_{x^\mu}}d^v
+ \qquad(\forall \mu).
+\]
+
+\begin{proof}
+We have that
+\[
+\begin{aligned}
+ \iota_{\mathcal D_{x^\mu}} d^vu^A_{\underline\sigma}
+ &=\iota_{\mathcal D_{x^\mu}}\bigl(du^A_{\underline\sigma}-u^A_{\underline\sigma\fixmath{\nu}}dx^{\fixmath{\nu}}\bigr)\\
+ &=u^A_{\underline\sigma\mu}-u^A_{\underline\sigma\mu}=0 .
+\end{aligned}
+\]
+% Source p. 61
+It follows that
+\[
+\begin{aligned}
+ d^v \iota_{\mathcal D_{x^\mu}}f
+ &=0=-\iota_{\mathcal D_{x^\mu}}d^v f\\
+ &\qquad(\forall f\in C^\infty(E^{(\infty)})),\\
+ d^v \iota_{\mathcal D_{x^\mu}}(dx^\nu)
+ &=0=-\iota_{\mathcal D_{x^\mu}}d^v(dx^\nu),\\
+ d^v \iota_{\mathcal D_{x^\mu}}(d^vu^A_{\underline\sigma})
+ &=0=-\iota_{\mathcal D_{x^\mu}}d^v(d^vu^A_{\underline\sigma}).
+\end{aligned}
+\]
+Hence, the graded derivation \(d^v\iota_{\mathcal D_{x^\mu}}+\iota_{\mathcal D_{x^\mu}}d^v\)
+of \(\Omega^\bullet(E^{(\infty)})\) (of degree \(0\)) is equal to \(0\).
+\end{proof}
+
+\noindent\textbf{Corollary A.}
+\[
+ d^v L_{\mathcal D_{x^\mu}}\fixmath{= L_{\mathcal D_{x^\mu}}d^v}
+ \qquad(\forall \mu).
+\]
+\fixtext{The Lie derivative has degree \(0\).}
+This is since \(L_{\mathcal D_{x^\mu}}=[d,\iota_{\mathcal D_{x^\mu}}]\) and
+\([d^v,\iota_{\mathcal D_{x^\mu}}]=0=[d^v,d]\) (graded commutators),
+and then by the graded Jacobi identity one gets
+\[
+\begin{aligned}
+ [d^v,L_{\mathcal D_{x^\mu}}]
+ &=[d^v,[d,\iota_{\mathcal D_{x^\mu}}]]\\
+ &=[[d^v,d],\iota_{\mathcal D_{x^\mu}}]-[d,[d^v,\iota_{\mathcal D_{x^\mu}}]]\\
+ &=0.\qquad\square
+\end{aligned}
+\]
+
+% Source p. 62
+\noindent\textbf{Theorem B.}
+Let \(\tilde V:=\tilde V^A_{\underline\sigma}\partial_{u^A_{\underline\sigma}}\) be a vertical generalized vector field.
+The following conditions are equivalent.
+\begin{itemize}
+ \item[(a)] \(\tilde V\) is horizontally constant, i.e.,
+ \[
+   [\mathcal D_{x^\mu},\tilde V]=0\quad(\forall \mu=1,\ldots,D)
+ \]
+ (or, \(\tilde V\) is an evolutionary vector field).
+ \item[(b)] \(d^h \iota_{\tilde V}=-\iota_{\tilde V}d^h\).
+ \item[(c)] \(d^h L_{\tilde V}=L_{\tilde V}d^h\).
+\end{itemize}
+
+\noindent\textit{Proof.}
+Recall that \(\tilde V\) is horizontally constant iff
+\[
+ \mathcal D_{x^\mu}\bigl(\tilde V^A_{\underline\sigma}\bigr)-\tilde V^A_{\underline\sigma\mu}=0
+\]
+for all \(A,\mu,\underline\sigma\) (according to the theorem in Sect.~7).
+
+To prove that \((\mathrm a)\Rightarrow(\mathrm b)\) note that
+both terms \(d^h \iota_{\tilde V}\) and \(\iota_{\tilde V}d^h\) vanish on
+\(f\in C^\infty(E^{(\infty)})\) as well as on all \(dx^\mu\).
+Vanishing of \([d^h,\iota_{\tilde V}]\) on \(du^A_{\underline\sigma}\) follows from the first
+identity below.
+% Source p. 63
+\[
+\begin{aligned}
+ &(d^h\iota_{\tilde V}+\iota_{\tilde V}d^h)(du^A_{\underline{\sigma}})\\
+ &\quad=\bigl(\mathcal D_{x^\mu}(\tilde V^A_{\underline{\sigma}})
+           -\tilde V^A_{\underline{\sigma}\mu}\bigr)\,dx^\mu\\
+ &\quad=(d^hL_{\tilde V}-L_{\tilde V}d^h)(u^A_{\underline{\sigma}}).
+\end{aligned}
+\]
+It also implies (b) \(\Rightarrow\) (a), and the second identity above
+implies that (c) \(\Rightarrow\) (a).
+
+Finally, (b) \(\Rightarrow\) (c) follows from the graded Jacobi identity,
+as in the previous corollary.\hfill\(\square\)
+
+Let us introduce for a vertical generalized vector field
+\(\tilde V:=\tilde V^A_{\underline{\sigma}}
+  \partial_{u^A_{\underline{\sigma}}}\)
+its \emph{vertical Lie derivative}
+\[
+ L^v_{\tilde V}:=[d^v,\iota_{\tilde V}]
+ \equiv d^v\iota_{\tilde V}+\iota_{\tilde V}d^v.
+\]
+
+\noindent\textbf{Corollary B.}
+If \(\tilde V:=\tilde V^A_{\underline{\sigma}}
+\partial_{u^A_{\underline{\sigma}}}\) is horizontally constant, then
+\[
+ L^v_{\tilde V}\equiv L_{\tilde V}.
+\]
+
+% Source p. 64
+To \emph{prove} this recall that \(d=d^h+d^v\) and
+\(L_{\tilde V}:=[d,\iota_{\tilde V}]\). On the other hand,
+\([d^h,\iota_{\tilde V}]=0\) (by Theorem B).
+
+Note that
+\[
+\begin{aligned}
+ &L^v_{\partial_{u^A_{\underline{\sigma}}}}d^vu^B_{\underline{\rho}}\\
+ &=\bigl(d^v\iota_{\partial_{u^A_{\underline{\sigma}}}}
+       +\iota_{\partial_{u^A_{\underline{\sigma}}}}d^v\bigr)
+          d^vu^B_{\underline{\rho}}\\
+ &=d^v\iota_{\partial_{u^A_{\underline{\sigma}}}}
+      d^vu^B_{\underline{\rho}}
+   =d^v\bigl(\delta^B_A\delta^{\underline{\sigma}}_{\underline{\rho}}\bigr)
+   =0.
+\end{aligned}
+\]
+However, \(L_{\partial_{u^A_{\underline{\sigma}}}}d^vu^B_{\underline{\rho}}
+\ne 0\) in some cases. Also,
+\[
+\begin{aligned}
+ L^v_{\partial_{u^A_{\underline{\sigma}}}}dx^\mu
+ &=\bigl(d^v\iota_{\partial_{u^A_{\underline{\sigma}}}}
+      +\iota_{\partial_{u^A_{\underline{\sigma}}}}d^v\bigr)dx^\mu\\
+ &=\iota_{\partial_{u^A_{\underline{\sigma}}}}
+ \begin{tikzpicture}[baseline=(dv.base),inner sep=1pt]
+  \node (dv) {\(d^v\)};
+  \node (dx) [right=0pt of dv] {\(dx^\mu\)};
+  \draw[red!80!black,<->,>=Stealth,thin]
+    ([yshift=1pt]dv.north) to[bend left=56]
+    node[above=1pt,font=\scriptsize]{\(-\)}
+    ([yshift=1pt]dx.north);
+ \end{tikzpicture}=0,\\
+ L^v_{\partial_{u^A_{\underline{\sigma}}}}f
+ &=\partial_{u^A_{\underline{\sigma}}}f.
+\end{aligned}
+\]
+
+% Source p. 65
+It follows that
+\[
+ d^v=L^v_{\partial_{u^A_{\underline{\sigma}}}}\circ d^v u^A_{\underline{\sigma}}
+ =d^vu^A_{\underline{\sigma}}\circ L^v_{\partial_{u^A_{\underline{\sigma}}}},
+\]
+where \(d^vu^A_{\underline{\sigma}}\) are considered as operators of
+multiplication by \(d^vu^A_{\underline{\sigma}}\) on
+\(\Omega^\bullet(E^{(\infty)})\).
+
+Indeed, one first verifies that the right hand sides are graded
+derivations of \(\Omega^\bullet(E^{(\infty)})\) of degree 1 and then
+evaluates both sides on the generators
+\(f\in C^\infty(E^{(\infty)})\), \(dx^\mu\) and \(d^vu^A_{\underline{\sigma}}\).
+Note that on an element \(\gamma\in\Omega^\bullet(E^{(\infty)})\)
+the above identity reads as
+\[
+\begin{aligned}
+ d^v\gamma
+ &=L^v_{\partial_{u^A_{\underline{\sigma}}}}
+       \bigl((d^vu^A_{\underline{\sigma}})\gamma\bigr)\\
+ &=(d^vu^A_{\underline{\sigma}})
+       L^v_{\partial_{u^A_{\underline{\sigma}}}}\gamma.
+\end{aligned}
+\]
+
+% Source p. 66
+\paragraph{f) Coordinate independence}
+Note that the exterior differential on \(\Omega^\bullet(E)\),
+as well as on \(\Omega^\bullet(E^{(\infty)})\), is invariant under
+\fixtext{any diffeomorphism} on \(E\) (or a local flow, or a smooth map),
+\fixblock{with the pullback on jet spaces understood whenever the
+corresponding prolongation exists.}
+That is, if \(\mathcal H=(\mathcal F,G):E\to E\) is a diffeomorphism
+(or a local flow, or a smooth map), then
+\[
+ \mathcal H^*\circ d=d\circ\mathcal H^*
+\]
+(this means, in particular, an independence of \(d\) from any coordinate
+transformation).
+
+However, \(d^h\) and \(d^v\) are not invariant under arbitrary maps
+\(\mathcal H:E\to E\), as they keep track of the vertical structure
+of \(E\) (i.e., the structure of a fiber bundle).
+The maps \(\mathcal H:E\to E\) that respect \fixtext{the latter}
+structure are the vertically consistent maps.
+
+% Source p. 67
+One needs, however, some precaution. Since \(d^h\) and \(d^v\) are
+defined on the infinite jet spaces, i.e., on
+\(\Omega^\bullet(E^{(\infty)})\), one needs to extend \(\mathcal H^*\)
+on \(\Omega^\bullet(E^{(\infty)})\) according to its prolongations.
+\[
+ \mathcal H^*f=f\circ\mathcal H^{(n)}
+ \qquad\text{for }f\in C^\infty(E^{(n)}),
+\]
+i.e.,
+\[
+ \mathcal H^*f(x,u^{(n)})=
+ f\bigl(\mathcal F(x),G^{(n)}(x,u^{(n)})\bigr),
+\]
+where \(G^{(n)}\) is the \(n\)-th prolongation, as calculated in
+Sect.~5.b.
+\[
+\begin{aligned}
+ \mathcal H^*dx^\mu &= d\mathcal F^\mu(x),\\
+ \mathcal H^*du^A_{\underline{\sigma}}
+  &=dG^A_{\underline{\sigma}}(x,u^{(s)}),
+     \quad s=|\underline{\sigma}|.
+\end{aligned}
+\]
+
+\noindent\textbf{Theorem C.}
+Let \(\mathcal H=(\mathcal F,G):E\to E\) be a vertically consistent
+map (or a local flow) \fixtext{with locally invertible base map}.
+Then
+\[
+\begin{aligned}
+ \mathcal H^*\circ d^h&=d^h\circ\mathcal H^*,\\
+ \mathcal H^*\circ d^v&=d^v\circ\mathcal H^*.
+\end{aligned}
+\]
+
+% Source p. 68
+\noindent\textit{Proof.}
+It is enough to prove one of the above identities as
+\(\mathcal H^*\) always commutes with \(d\) and \(d=d^h+d^v\).
+
+Note next that
+\[
+ A:=\mathcal H^*\circ d^h,\qquad
+ B:=d^h\circ\mathcal H^*
+\]
+are graded \(\mathcal H^*\)-derivations in the sense
+\[
+\begin{aligned}
+ A(\alpha\beta)&=A(\alpha)\mathcal H^*(\beta)
+  +(-1)^{|\alpha|}\mathcal H^*(\alpha)A(\beta),\\
+ B(\alpha\beta)&=B(\alpha)\mathcal H^*(\beta)
+  +(-1)^{|\alpha|}\mathcal H^*(\alpha)B(\beta).
+\end{aligned}
+\]
+Hence, in order to prove that \(A=B\) one needs to check this only
+on the generators of the algebra \(\Omega^\bullet(E^{(\infty)})\),
+i.e., on \(f\) and \(df\) for \(f\in C^\infty(E^{(\infty)})\).
+Furthermore, it is even enough to check for
+\(f\in C^\infty(E^{(\infty)})\) as then
+\[
+\begin{aligned}
+ \begin{tikzpicture}[baseline=(h.base),inner sep=2pt]
+  \node (h) {\(\mathcal H^*\)};
+  \node (a) [right=0pt of h] {\(d^h\)};
+  \node (b) [right=0pt of a] {\(d\)};
+  \node [right=0pt of b] {\(f\)};
+  \draw[->,red!75!black,>=Stealth] ([yshift=3pt]a.north west)
+    to[bend right=45] ([yshift=3pt]h.north);
+  \draw[->,red!75!black,>=Stealth] ([yshift=3pt]b.north)
+    to[bend right=48] node[above=4pt,font=\scriptsize]{\((-)\)}
+     ([yshift=3pt]a.north);
+ \end{tikzpicture}
+ &=-d\mathcal H^*d^hf\\
+ &=-\begin{tikzpicture}[baseline=(h.base),inner sep=2pt]
+  \node (b) {\(d\)};
+  \node (a) [right=0pt of b] {\(d^h\)};
+  \node (h) [right=0pt of a] {\(\mathcal H^*\)};
+  \node [right=0pt of h] (f) {\(f\)};
+  \draw[->,red!75!black,>=Stealth] ([yshift=3pt]b.north)
+    to[bend left=48] node[above=4pt,font=\scriptsize]{\((-)\)}
+     ([yshift=3pt]a.north);
+  \draw[->,red!75!black,>=Stealth] ([yshift=3pt]h.north west)
+    to[bend left=45] ([yshift=3pt]f.north);
+ \end{tikzpicture}
+ =d^h\mathcal H^*df .
+\end{aligned}
+\]
+
+% Source p. 69
+Now,
+\[
+\begin{aligned}
+ \mathcal H^*d^hf
+ &=\mathcal H^*(\mathcal D_{x^\mu}f\,dx^\mu)\\
+ &=\mathcal H^*(\mathcal D_{x^\mu}f)\mathcal H^*(dx^\mu)\\
+ &=(\mathcal D_{x^\mu}f)
+       \bigl(\mathcal F(x),G^{\fixmath{(n+1)}}(x,u^{\fixmath{(n+1)}})\bigr)\\
+ &\quad{}\times\frac{\partial\mathcal F^\mu(x)}{\partial x^\nu}\,dx^\nu,
+\end{aligned}
+\]
+and on the other hand
+\[
+\begin{aligned}
+ d^h\mathcal H^*f
+ &=\mathcal D_{x^\nu}(\mathcal H^*f)\,dx^\nu\\
+ &=\mathcal D_{x^\nu}
+ \bigl(f(\mathcal F(x),G^{(n)}(x,u^{(n)}))\bigr)\,dx^\nu.
+\end{aligned}
+\]
+Hence, the proof is completed by noticing the \fixtext{chain rule}
+for the total derivatives
+\[
+\begin{aligned}
+ &\mathcal D_{x^\nu}
+  \bigl(f(\mathcal F(x),G^{(n)}(x,u^{(n)}))\bigr)\\
+ &=\frac{\partial\mathcal F^\mu(x)}{\partial x^\nu}
+  (\mathcal D_{x^\mu}f)
+  \bigl(\mathcal F(x),G^{\fixmath{(n+1)}}(x,u^{\fixmath{(n+1)}})\bigr).
+\end{aligned}
+\]
+\fixblock{Here \(f\) has order at most \(n\), so its total derivative may
+require jets of order \(n+1\).\nobreak\enspace\(\square\)}
+
+% Source p. 70
+Similarly to the previous theorem one proves
+
+\noindent\textbf{Corollary.}
+For every section
+\[
+ \begin{array}{rclcl}
+ \hat\psi:\quad M&\longrightarrow&E&=&M\times F\\[-2pt]
+ \rotatebox[origin=c]{-90}{\(\ni\)}&&\rotatebox[origin=c]{-90}{\(\ni\)}\\
+ x&\longmapsto&\multicolumn{3}{l}{(x,\psi(x))}
+ \end{array}
+\]
+of \(\xi=(E,p:E\to M,M)\) (\(E=M\times F\)) one has
+\[
+ (\hat\psi^{(\infty)})^*\circ d^h
+   =d\circ(\hat\psi^{(\infty)})^* .
+\]
+
+The latter identity has a simple geometric meaning. As
+\(\hat\psi^{(n)}\) embeds \(M\) into \(E^{(n)}\) as the graph
+of the prolongated fields \(\psi^{(n)}\), then any horizontal
+differential \(d^h\gamma\) is restricted to the graph as the ordinary
+differential on \(M\). Hence, the vertical differential has always
+a zero restriction to each graph.
+
+% Source p. 71
+\section{The main identity of variational calculus}
+
+\paragraph{a) The main identity}
+Let us denote by \(\Omega^{(p,q)}_0(E^{(n)})\) the span of all forms
+on \(E^{(n)}\) of the form
+\[
+ f\,dx^{\mu_1}\cdots dx^{\mu_p}
+  \underbrace{d^vu^{A_1}\cdots d^vu^{A_q}}_{\text{no jet multiindices!}}.
+\]
+In particular,
+\(\Omega^{(p,0)}_0(E^{(n)})\equiv\Omega^{(p,0)}(E^{(n)})\).
+
+\noindent\textbf{Theorem.}
+There exists a linear map,
+\fixtext{unique modulo} \fixtext{\(d^h\)-exact terms,}
+\[
+ \delta:\Omega^{(D,q)}_0(E^{(\infty)})\longrightarrow
+        \fixmath{\Omega^{(D,q+1)}(E^{(\infty)})}
+\]
+defined for every \(q=0,1,\ldots\), with the property that for
+all \(\gamma\in\Omega^{(D,q)}_0(E^{(\infty)})\)
+\[
+ \boxed{\quad d\gamma\equiv d^v\gamma
+       =\delta\gamma+d^h\mathcal N\gamma\quad}
+\]
+where \(\mathcal N\) is a linear map
+\[
+ \mathcal N:\Omega^{(D,q)}_0(E^{(\infty)})
+   \longrightarrow\Omega^{(D-1,q+1)}(E^{(\infty)}).
+\]
+Note that \(D\) is the top horizontal degree. In fact, \fixtext{for \(n\ge1\),}
+\[
+ \delta:\Omega^{(D,q)}_0(E^{(n)})
+ \longrightarrow\fixmath{\Omega^{(D,q+1)}(E^{(2n)})}.
+\]
+\fixblock{For \(q=0\) the representative with values in
+\(\Omega^{(D,1)}_0\) exists and is unique. For \(q>0\) the
+restriction to \(\Omega^{(D,q+1)}_0\) in the original statement
+cannot in general be imposed.}
+
+\fixblock{For example, take one field in one dimension and set
+\(\theta=d^vu\), \(\theta_x=d^vu_x\),
+\(\gamma=u_x\,dx\wedge\theta\).
+Then \(d^v\gamma=\theta_x\wedge dx\wedge\theta\), whereas
+\(\Omega^{(1,2)}_0=0\). Evaluated on two prolonged,
+compactly supported variations \(a,b\), the integral of
+\(d^v\gamma\) is \(\int (ab'-a'b)\,dx\), which is nonzero
+for \(b=a'\) and nonzero \(a\). A horizontal differential
+would integrate to zero.}
+
+% Source p. 72
+\noindent\textit{Proof.}
+The uniqueness \fixtext{of a representative in \(\Omega_0\), if it exists,}
+follows from the following
+
+\noindent\textbf{Lemma.}
+Let \(\gamma_0,\gamma'_0\in\Omega^{(p,q+1)}_0(E^{(\infty)})\)
+be such that
+\[
+ \gamma_0+d^h\gamma_1=\gamma'_0+d^h\gamma'_1.
+\]
+Then \(\gamma_0=\gamma'_0\).
+
+To \emph{prove} the lemma we need to show that if
+\(\gamma_0-\gamma'_0\in\Omega_0^{(p,q+1)}(E^{(\infty)})\) and
+\[
+ \gamma_0-\gamma'_0=d^h(\gamma'_1-\gamma_1)
+\]
+then \(\gamma_0-\gamma'_0=0\). Indeed, we observe that if
+\(d^h(\gamma'_1-\gamma_1)\ne0\) then it will necessarily contain
+a term with \(d^vu^A_{\underline{\sigma}}\) for
+\(|\underline{\sigma}|\geq 1\) and there is no way to create only
+\(d^vu^A\), since
+\[
+ d^hd^vu^A_{\underline{\rho}}
+   =dx^\mu\,d^vu^A_{\underline{\rho}\mu}.
+\]
+\fixblock{To rule out cancellations, wedge with any constant horizontal
+\((D-p)\)-form, contract with \(q+1\) prolonged vertical variations
+of compact support, and pull back to a graph. By Theorem B of
+Sect.~8 and the preceding corollary, the right side integrates to
+zero. On the left there are no derivatives of the variations. Fix
+all but one to be constant on the support of the last test function.
+The fundamental lemma of the calculus of variations gives zero for
+each coefficient along every graph. Every finite jet is attained
+locally, so the coefficients vanish identically.}
+
+We continue with the existence in the theorem and we start with the
+identity for \(\gamma\in\Omega^{(D,q)}_0(E^{(\infty)})\)
+% Source p. 73
+\[
+\begin{aligned}
+ d^v\gamma
+   &=(d^vu^A_{\underline{\sigma}})
+      L^v_{\partial_{u^A_{\underline{\sigma}}}}\gamma\\
+   &=(L_{\mathcal D})_{\underline{\sigma}}(d^vu^A)\,
+       L^v_{\partial_{u^A_{\underline{\sigma}}}}\gamma,
+\end{aligned}
+\]
+where
+\[
+ (L_{\mathcal D})_{\underline{\sigma}}
+  :=L_{\mathcal D_{x^{\sigma_1}}}\cdots L_{\mathcal D_{x^{\sigma_k}}}.
+\]
+We shall show that
+\[
+ \delta\gamma
+ = (d^vu^A)
+   \bigl((-L_{\mathcal D})_{\underline{\sigma}}
+   L^v_{\partial_{u^A_{\underline{\sigma}}}}\gamma\bigr),
+\]
+\fixtext{for the representative chosen below,} where
+\[
+ (-L_{\mathcal D})_{\underline{\sigma}}
+ :=(-L_{\mathcal D_{x^{\sigma_1}}})\cdots
+   (-L_{\mathcal D_{x^{\sigma_k}}}).
+\]
+To this end we pass to nonsymmetric multiindices
+\(\underline r\equiv\underline{\sigma}\) and use the formula for
+\emph{integration by parts} of Sect.~\fixtext{3e},
+\[
+ d^v\gamma=\sum_{\underline r}
+   (L_{\mathcal D})_{\underline r}(d^vu^A)
+   L^v_{\partial_{u^A_{\underline r}}}\gamma,
+\]
+where
+\[
+ (L_{\mathcal D})_{\underline r}:=
+ (L_{\mathcal D_{x^1}})^{r_1}\cdots (L_{\mathcal D_{x^D}})^{r_D},
+\]
+and we passed to an explicit notation for the summation in
+\(\underline r\) and continue to keep the convention for summation
+for the repeating index \(A\). Then
+% Source p. 74
+\[
+\begin{aligned}
+ d^v\gamma
+ &=\sum_{\underline r}
+    (L_{\mathcal D})_{\underline r}(d^vu^A)
+       L^v_{\partial_{u^A_{\underline r}}}\gamma\\
+ &=\sum_{\underline r\geq 0}\ \sum_{0\leq\underline s\leq\underline r}
+       \binom{\underline r}{\underline s}\\[-2pt]
+ &\quad{}\times (L_{\mathcal D})_{\underline s}
+     \Bigl((d^vu^A)(-L_{\mathcal D})_{\underline r-\underline s}
+       L^v_{\partial_{u^A_{\underline r}}}\gamma\Bigr)\\
+ &=\sum_{\underline s\geq 0}\ \sum_{\underline t\geq 0}
+       \binom{\underline s+\underline t}{\underline s}\\[-2pt]
+ &\quad{}\times (L_{\mathcal D})_{\underline s}
+     \Bigl((d^vu^A)(-L_{\mathcal D})_{\underline t}
+       L^v_{\partial_{u^A_{\underline s+\underline t}}}\gamma\Bigr).
+\end{aligned}
+\]
+The leading term in the above sum, at \(\underline s=0\), gives
+the expression for the \(\delta\)-operator.
+\[
+ \boxed{\delta\gamma
+  =(d^vu^A)(-L_{\mathcal D})_{\underline t}
+       L^v_{\partial_{u^A_{\underline t}}}\gamma}
+\]
+(where \(\sum_{\underline t\geq 0}\) is assumed).
+
+% Source p. 75
+It remains to prove that
+\[
+\begin{aligned}
+ &d^v\gamma-\delta\gamma\\
+ &=\sum_{\substack{\underline s\geq 0\\\underline s\ne 0}}
+     \ \sum_{\underline t\geq 0}
+      \binom{\underline s+\underline t}{\underline s}\\
+ &\quad{}\times (L_{\mathcal D})_{\underline s}
+   \Bigl((d^vu^A)(-L_{\mathcal D})_{\underline t}
+      L^v_{\partial_{u^A_{\underline s+\underline t}}}\gamma\Bigr)
+\end{aligned}
+\]
+has the form \(d^h\gamma'\) for some \(\gamma'=\mathcal N\gamma\)
+linearly depending on \(\gamma\).
+
+This is because
+
+\noindent 1) The expression after the sums in the above equations,
+as well as the expression after \((L_{\mathcal D})_{\underline s}\),
+belong to \(\Omega^{(D,q+1)}(E^{(\infty)})\). This follows by the
+fact that \(L_{\mathcal D_{x^\mu}}\) as well as
+\(L^v_{\partial_{u^A_{\underline r}}}\) do not decrease
+the horizontal degree (cf.\ the calculations in Sect.~8).
+
+\noindent 2) Since on each term in the above sum one has applied
+a product \((L_{\mathcal D})_{\underline s}\) that includes at least
+one \(L_{\mathcal D_{x^\mu}}\)
+(as \(\underline s\geq 0,\ \underline s\ne 0\))
+% Source p. 76
+on the one hand, and on the other hand,
+\[
+\begin{aligned}
+ L_{\mathcal D_{x^\mu}}
+ &=d\,\iota_{\mathcal D_{x^\mu}}+\iota_{\mathcal D_{x^\mu}}d\\
+ &=d^h\iota_{\mathcal D_{x^\mu}}+\iota_{\mathcal D_{x^\mu}}d^h
+\end{aligned}
+\]
+(because of Theorem A of Sect.~8 and \(d=d^h+d^v\)), then by 1)
+it follows that only the term \(d^h\iota_{\mathcal D_{x^\mu}}\) will
+survive (as \(\iota_{\mathcal D_{x^\mu}}d^h\) will act on a form with
+a maximal horizontal degree).
+
+Thus, the expression for \(d^v\gamma-\delta\gamma\) is indeed of
+the form \(d^h\gamma'\).
+
+Using the above observations one can also find an expression for
+\(\gamma'\), which linearly depends on \(\gamma\).
+\fixblock{Explicitly, in each summand choose the least \(\mu\) with
+\(s_\mu>0\) and replace
+\((L_{\mathcal D})_{\underline s}\) by
+\(\iota_{\mathcal D_{x^\mu}}(L_{\mathcal D})_{\underline s-\underline e_\mu}\),
+where \(\underline e_\mu\) is the unit multiindex. This gives
+\(\mathcal N\gamma\). For input of order \(n\), only
+\(|\underline s+\underline t|\le n\) occurs. The order is therefore
+at most \(2n-1\) for the current when \(n\ge1\) and at most \(2n\)
+for \(\delta\gamma\). At \(q=0\) only the factor \(d^v u^A\) carries
+vertical degree, which proves the asserted normalization.\nobreak\enspace\(\square\)}
+
+% Source p. 77
+\paragraph{b) The variational differential and the pre-Noether current}
+We call the operators
+\[
+ \delta:\Omega^{(D,\bullet)}_0(E^{(\infty)})
+   \longrightarrow\fixmath{\Omega^{(D,\bullet+1)}(E^{(\infty)})}
+\]
+and
+\[
+ \mathcal N:\Omega^{(D,q)}_0(E^{(\infty)})
+   \longrightarrow\Omega^{(D-1,q+1)}(E^{(\infty)})
+\]
+constructed by the above theorem, \emph{variational differential}
+and \emph{pre-Noether current}.
+Since \(\delta\) is uniquely fixed \fixtext{modulo \(d^h\)-exact forms}
+by the \emph{main identity of the variational calculus},
+\[
+ d\gamma=d^v\gamma=\delta\gamma+d^h\mathcal N\gamma,
+\]
+it follows that
+
+\fixblock{For higher contact degree we use the quotient
+\(\mathcal V^q=\Omega^{(D,q)}/d^h\Omega^{(D-1,q)}\)
+on \(E^{(\infty)}\). The integration-by-parts formula above also
+applies to arbitrary forms of bidegree \((D,q)\), with jet indices
+allowed in the contact factors. It induces
+\(\bar\delta[\gamma]=[\delta\gamma]=[d^v\gamma]\).
+This is well defined since \(d^vd^h=-d^hd^v\).}
+
+\noindent\textbf{Corollary.}
+a) \(\fixmath{\bar\delta^{\,2}=0}\).
+
+\noindent b) If \(\mathcal H=(\mathcal F,G):E\to E\) is a vertically
+consistent map (flow) \fixtext{as in Theorem C}, then
+\[
+ \mathcal H^*\circ\fixmath{\bar\delta}
+   =\fixmath{\bar\delta}\circ\mathcal H^*.
+\]
+\fixblock{For contact degree zero as input, the normalized representatives
+satisfy \(\mathcal H^*\delta\gamma=\delta\mathcal H^*\gamma\)
+as forms.}
+
+% Source p. 78
+\noindent\textit{Proof.}
+a) Let \(\gamma_1=d\gamma\). We have
+\[
+ \begin{aligned}
+ 0&=d\gamma_1=\delta\gamma_1+d^h\mathcal N\gamma_1,\\
+ \gamma_1&=\delta\gamma+d^h\mathcal N\gamma .
+ \end{aligned}
+\]
+Hence
+\[
+\begin{aligned}
+ 0&=
+ \underbrace{d\delta\gamma}_{\delta^2\gamma+d^h\mathcal N\delta\gamma}
+  +\underbrace{dd^h\mathcal N\gamma}_{-d^hd\mathcal N\gamma}\\
+ &=\delta^2\gamma+d^h\mathcal N\delta\gamma-d^hd\mathcal N\gamma\\
+ &=\delta^2\gamma+d^h\gamma_2 .
+\end{aligned}
+\]
+By the uniqueness \fixtext{of the class},
+\(\fixmath{\bar\delta^{\,2}[\gamma]=0}\).
+
+\noindent b)
+\[
+ \begin{aligned}
+ d\mathcal H^*\gamma
+   &=\delta\mathcal H^*\gamma+d^h\gamma',\\
+ \mathcal H^*d\gamma
+   &=\mathcal H^*\delta\gamma+
+         \underbrace{\mathcal H^*d^h}_{d^h\mathcal H^*}\gamma''.
+ \end{aligned}
+\]
+Thus
+\[
+ \mathcal H^*\delta\gamma-\delta\mathcal H^*\gamma
+   =d^h\gamma'''.
+\]
+\fixblock{This proves equality on the quotient. For
+\(\gamma\in\Omega_0^{(D,0)}\), the second term on the left is in
+\(\Omega_0^{(D,1)}\) by construction. The first is there as well,
+as the following calculation shows. Thus \(d^h\gamma'''=0\)
+in this case by the lemma.}
+
+% Source p. 79
+Why does \(\mathcal H^*\) map
+\(\Omega^{(D,0)}_0(E^{(\infty)})\) to itself?
+Because
+\[
+ \mathcal H^*dx^\mu
+ =\frac{\partial\mathcal F^\mu}{\partial x^\nu}\,dx^\nu
+  +\underbrace{\frac{\partial\mathcal F^\mu}{\partial u^A}}_{
+      \substack{0\text{ by vertical}\\\text{consistency}}}\,du^A.
+\]
+Hence \(\mathcal H^*\) does not decrease the horizontal degree,
+but in \(\Omega^{(D,0)}_0(E^{(\infty)})\) it is maximal.
+\fixblock{Furthermore,
+\(\mathcal H^*d^vu^A=d^vG^A(x,u)
+=(\partial_{u^B}G^A)d^vu^B\), so no jet multiindices occur in
+the transformed vertical factor either.\nobreak\enspace\(\square\)}
+
+\noindent\textbf{Applications.}
+1) \fixtext{The variational principle of Sect.~10.}
+
+% Source p. 80
+\section{The variational principle}
+
+\paragraph{a) Local actions}
+Let \(\Lambda\in\Omega^{(D,0)}_0(E^{(n)})\), i.e.,
+\[
+ \Lambda=\mathcal L(x,u^{(n)})\,
+     \underbrace{d^Dx}_{dx^1\cdots dx^D},
+\]
+and for \(\psi:M\to F\) a field, and \(U\subseteq M\)
+a \fixtext{relatively compact} (precompact) open set, let
+\[
+ S_U\{\psi\}=\int_U(\hat\psi^{(n)})^*\Lambda,
+\]
+where we remind that
+\[
+ \begin{aligned}
+ \hat\psi^{(n)}:M&\longrightarrow E^{(n)}\\
+ x&\longmapsto (x,\psi^{(n)}(x)),\\
+ \psi^{(n)}(x)&=\bigl(\psi(x),\partial_{x^\mu}\psi(x),\ldots,\\
+ &\hspace{35mm}\partial_{x^{\mu_1}}\cdots
+       \partial_{x^{\mu_n}}\psi(x)\bigr),
+ \end{aligned}
+\]
+and hence
+\[
+ (\hat\psi^{(n)})^*\Lambda
+   =\mathcal L(x,\psi^{(n)}(x))\,d^Dx.
+\]
+Here \(S\) is called \emph{local action}.
+\(\Lambda\) is called \fixtext{Lagrangian form}.
+
+% Source p. 81
+\noindent\textit{Note.}
+The \fixtext{relatively compact} set \(U\) is needed to ensure that the
+action is finite. \fixblock{More precisely, \(\overline U\) compact in
+\(M\) suffices for finiteness. Boundedness alone need not suffice
+near the boundary of \(M\).}
+
+\paragraph{b) The variational problem}
+Having a local action
+\[
+ S_U\{\psi\}=\int_U(\hat\psi^{(n)})^*\Lambda
+\]
+we look for fields \(\psi:M\to F\) which make the \emph{action stationary}
+in the following sense.
+
+For every
+\begin{itemize}
+ \item \fixtext{relatively compact} open set \(U\subseteq M\),
+ \item and for every field variation \(\psi_{(\varepsilon)}\)
+ of \(\psi\) (i.e., \(\psi_{(\varepsilon=0)}(x)=\psi(x)\),
+ cf.\ Sect.~2c), \fixtext{whose difference from \(\psi\) vanishes}
+ in a neighbourhood of the boundary \(\partial U\), i.e., such that
+ there exists \(O\), a neighbourhood of \(\partial U\), for which
+ \[
+    \psi_{(\varepsilon)}(x)=\psi(x)\quad\text{for all }x\in O,
+ \]
+\end{itemize}
+% Source p. 82
+we require that
+\[
+ \left.\frac{d}{d\varepsilon}
+     S_U\{\psi_{(\varepsilon)}\}\right|_{\varepsilon=0}=0.
+\]
+
+\paragraph{c) The Euler--Lagrange equations}\mbox{}\par\nopagebreak
+\noindent\textbf{Theorem.}
+Let
+\[
+ S_U\{\psi\}=\int_U(\hat\psi^{(n)})^*\Lambda
+\]
+be a local action determined by \(\Lambda\).
+Then the fields \(\psi:M\to F\) make the action stationary
+\fixtext{if and only if} they satisfy
+\[
+ \delta\Lambda(x,\psi^{(2n)}(x))=0 .
+\]
+These are the Euler--Lagrange equations.
+\fixblock{This equality is evaluation of the coefficients at a jet.
+Pulling the entire \((D+1)\)-form back to \(M\) would give zero
+for every field.}
+
+\noindent\textit{Proof.}
+As we explained in Sect.~2c, there exists a vertical flow on \(E\),
+\[
+ \mathcal H_{(\varepsilon)}:(x,u)
+   \longmapsto\bigl(x,G_{(\varepsilon)}(x,u)\bigr),
+\]
+such that \(\hat\psi_{(\varepsilon)}
+=\mathcal H_{(\varepsilon)}\circ\hat\psi\) \fixtext{to first order in \(\varepsilon\)}.
+\fixblock{For a general variation it suffices to realize its first
+derivative at zero. Locally one can use the flow of
+\(V^A(x,u)=\partial_\varepsilon\psi^A_{(\varepsilon)}(x)|_0\),
+with a cutoff if needed. The induced first variation of every
+finite jet is the same.}
+Then, \fixtext{assuming stationarity},
+% Source p. 83
+\[
+\begin{aligned}
+ 0&=\left.\frac{d}{d\varepsilon}\right|_{\varepsilon=0}
+     S_U\{\psi_{(\varepsilon)}\}\\
+ &=\left.\frac{d}{d\varepsilon}\right|_{\varepsilon=0}
+    \int_U(\hat\psi^{(n)})^*\mathcal H_{(\varepsilon)}^*\Lambda\\
+ &=\int_U (\hat\psi^{(n)})^*
+      \left.\frac{d}{d\varepsilon}\right|_{\varepsilon=0}
+      \mathcal H_{(\varepsilon)}^*\Lambda\\
+ &=\int_U(\hat\psi^{(n)})^* L_{\tilde V}\Lambda,
+\end{aligned}
+\]
+where \(\tilde V=\tilde V^A_{\underline{\sigma}}(x,u^{(n)})
+\partial_{u^A_{\underline{\sigma}}}\) is the prolongation of the vertical
+field
+\[
+ V=V^A(x,u)\,\partial_{u^A}
+\]
+that generates the flow \(\mathcal H_{(\varepsilon)}\).
+Then, \fixtext{with \(\Lambda_1=\mathcal N\Lambda\),}
+\[
+\begin{aligned}
+ L_{\tilde V}\Lambda
+   &=\iota_{\tilde V}d\Lambda
+       +d\underbrace{\iota_{\tilde V}\Lambda}_{0}\\
+   &=\iota_{\tilde V}(\delta\Lambda+d^h\Lambda_1)\\
+   &=\iota_V\delta\Lambda
+      \fixmath{-}\,d^h\iota_{\tilde V}\Lambda_1.
+\end{aligned}
+\]
+\fixblock{The sign follows from
+\(\iota_{\tilde V}d^h=-d^h\iota_{\tilde V}\) (Theorem B of
+Sect.~8). In the first term only the undifferentiated components
+of \(\tilde V\) enter.}
+% Source p. 84
+\[
+\begin{aligned}
+ 0&=\int_U(\hat\psi^{\fixmath{(2n)}})^*\iota_V\delta\Lambda\\
+ &\quad\fixmath{-}\int_U(\hat\psi^{\fixmath{(2n)}})^*
+              d^h\iota_{\tilde V}\Lambda_1\\
+ &=\int_U V^A(x,\psi(x))\,(\delta\Lambda)_A(x,\psi^{(2n)}(x))\\
+ &\quad\fixmath{-}\int_U d\,(\hat\psi^{\fixmath{(2n-1)}})^*
+                \iota_{\tilde V}\Lambda_1 ,
+\end{aligned}
+\]
+where
+\[
+ \delta\Lambda=\fixmath{du^A\,(\delta\Lambda)_A},\qquad
+ (\delta\Lambda)_A\in\Omega_0^{(D,0)}(E^{\fixmath{(2n)}}).
+\]
+\fixblock{The vertical factor is placed first so that contraction
+with \(V\) gives \(V^A(\delta\Lambda)_A\) in every dimension.
+Take \(n\ge1\), regarding a zeroth-order Lagrangian as a first-order
+one independent of the derivatives.}
+
+The second integral vanishes by Stokes' theorem as
+\(\tilde V\) vanishes \fixtext{along the graph} in a neighbourhood
+of \(\fixmath{\partial U}\). Thus,
+\[
+ (\delta\Lambda)_A(x,\psi^{(2n)}(x))=0
+\]
+as all their integrals against compactly supported functions on
+\fixtext{\(U\)} vanish.
+\fixblock{Conversely, if these coefficients vanish, both terms in
+the first variation are zero for every admissible variation.
+Thus the action is stationary.\nobreak\enspace\(\square\)}
+
+% Source p. 85
+\section{The first Noether's theorem}
+
+\paragraph{a) The \fixtext{strongest} notion of invariance of a local action and its infinitesimal expression}
+The most popular version of the first Noether's theorem is formulated
+under the most restricted conditions. Let
+\[
+ \mathcal H_{(\varepsilon)}:(x,u)\longmapsto
+      (\mathcal F_{(\varepsilon)}(x),G_{(\varepsilon)}(x,u))
+\]
+be a vertically consistent flow generated by a vector field
+(cf.\ Sect.~2)
+\[
+ Z=X^\mu(x)\,\partial_{x^\mu}+Y^A(x,u)\,\partial_{u^A}.
+\]
+Let \(\psi:M\to F\) be a field (system) and let
+\(\psi_{(\varepsilon)}\) be the transformed fields.
+
+We say that a local action
+\[
+ S_U\{\psi\}=\int_U(\hat\psi^{(n)})^*\Lambda
+\]
+is invariant under the flow \(\mathcal H_{(\varepsilon)}\) iff
+\[
+ S_{U_\varepsilon}\{\psi_{(\varepsilon)}\}
+      =\fixmath{S_U\{\psi\}\quad\text{for all }\varepsilon}
+\]
+for every
+\begin{itemize}
+ \item \(U\subseteq M\), a \fixtext{relatively compact} open subset,
+ \item \(\psi:M\to F\), fields on \(M\),
+\end{itemize}
+where
+% Source p. 86
+\[
+ U_\varepsilon:=\mathcal F_{(\varepsilon)}(U).
+\]
+
+\noindent\textit{Example.}
+Let \(M=\mathbb R=F\),
+\[
+ \Lambda=(u_1^2-u^2)\,dx,
+\]
+i.e.,
+\[
+ \fixmath{(\hat\psi^{(1)})^*}\Lambda
+ =\bigl((\partial_x\psi(x))^2-\psi(x)^2\bigr)\,dx .
+\]
+Then for \(U=(a,b)\)
+\[
+ S_U\{\psi\}
+   =\int_a^b\bigl((\partial_x\psi(x))^2-\psi(x)^2\bigr)\,dx.
+\]
+Now if \(Z=\partial_x\), then
+\[
+\begin{aligned}
+ \mathcal F_{(\varepsilon)}(x)&=x+\varepsilon,
+  &G_{(\varepsilon)}(x,u)&=u,\\
+ \psi_{(\varepsilon)}(x)&=\psi(x-\varepsilon),\\
+ U_\varepsilon&=(a+\varepsilon,b+\varepsilon),
+\end{aligned}
+\]
+and the invariance condition reads
+\[
+ \int_a^b\mathcal L(x)\,dx
+   =\int_{a+\varepsilon}^{b+\varepsilon}\mathcal L(x-\varepsilon)\,dx
+\]
+where \(\mathcal L(x):=(\partial_x\psi(x))^2-\psi(x)^2\).
+
+% Source p. 87
+Note that since
+\[
+ \hat\psi_{(\varepsilon)}
+  =\mathcal H_{(\varepsilon)}\circ\hat\psi\circ
+      \mathcal F^{-1}_{(\varepsilon)}
+\]
+it follows then that
+\[
+\begin{aligned}
+ &S_{U_\varepsilon}\{\psi_{(\varepsilon)}\}\\
+ &=\begin{tikzpicture}[baseline=(int.base),inner sep=2pt,outer sep=1pt,
+                     >=Stealth]
+   \node (int) {\(\displaystyle\int_{U_\varepsilon}\)};
+   \node (inv) [right=0pt of int] {\(\bigl(\mathcal F^{-1}_{(\varepsilon)}\bigr)^*\)};
+   \node (pull) [right=0pt of inv] {\((\hat\psi^{(n)})^*
+       \bigl(\mathcal H^{(n)}_{(\varepsilon)}\bigr)^*\Lambda\)};
+   \node (txt) [anchor=west,text=red!75!black,font=\footnotesize,
+          align=left] at ([xshift=4pt,yshift=-18pt]inv.south east)
+          {these compensate\\each other};
+   \draw[->,red!75!black] ([yshift=2pt]txt.west)
+      to[out=175,in=-95] (inv.south);
+   \draw[->,red!75!black] ([yshift=-2pt]txt.west)
+      to[out=183,in=-75] (int.south);
+   \end{tikzpicture}\\
+ &=\int_U (\hat\psi^{(n)})^*
+             \bigl(\mathcal H^{(n)}_{(\varepsilon)}\bigr)^*\Lambda.
+\end{aligned}
+\]
+Hence, the above invariance condition reads
+\[
+\begin{aligned}
+ 0&=\frac{d}{d\varepsilon} S_{\fixmath{U_\varepsilon}}\{\psi_{(\varepsilon)}\}\\
+  &=\int_{\fixmath{U_\varepsilon}}
+       (\hat\psi^{(n)}_{(\varepsilon)})^*L_{\tilde Z}\Lambda ,
+\end{aligned}
+\]
+where \(\tilde Z\) is the jet prolongation of \(Z\).
+Since the latter equality is true for all \(U\) and \(\psi\)
+we finally get the following equivalent infinitesimal condition
+\[
+ L_{\tilde Z}\Lambda=0.
+\]
+\fixblock{At \(\varepsilon=0\) the integration domain is \(U\).
+The Lie derivative is horizontal because \(X^\mu\) depends only on
+\(x\). Localizing the integral and realizing arbitrary jets by
+sections therefore gives the stated identity.}
+
+% Source p. 88
+\paragraph{b) The Noether theorem in the weakest form}\mbox{}\par\nopagebreak
+\noindent\textbf{Theorem.}
+Assume that the local action
+\[
+ S_U\{\psi\}=\int_U(\hat\psi^{(n)})^*\Lambda
+\]
+is invariant under a flow generated by a vertically consistent vector
+field on \(E\)
+\[
+ Z=X^\mu(x)\,\partial_{x^\mu}+Y^A(x,u)\,\partial_{u^A}.
+\]
+Then, for every solution \(\psi:M\to F\) of the Euler--Lagrange
+equations we have a closed \((D-1)\)-form on \(M\)
+\[
+ j=(\hat\psi^{(2n-1)})^*\mathcal J
+\]
+where \(\mathcal J\in\Omega^{(D-1,0)}(E^{(2n-1)})\) is defined by
+\[
+ \mathcal J:=\iota_{\tilde Z^v}\mathcal N\fixmath{\Lambda}
+               -\iota_{\tilde Z^h}\Lambda
+\]
+and \(\tilde Z\) is the jet prolongation of \(Z\) with its
+horizontal--vertical decomposition
+\[
+ \tilde Z=\tilde Z^h+\tilde Z^v .
+\]
+
+% Source p. 89
+\noindent\textbf{Lemma.}
+The infinitesimal invariance law \(L_{\tilde Z}\Lambda=0\)
+is equivalent to
+\[
+ L_{\tilde Z^v}\Lambda=-d^h\iota_{\tilde Z^h}\Lambda.
+\]
+
+\noindent\textit{Proof.}
+\(L_{\tilde Z}=L_{\tilde Z^h}+L_{\tilde Z^v}\).
+Next, since \(\tilde Z^h=X^\mu(x)\,\mathcal D_{x^\mu}\), then
+\[
+\begin{aligned}
+ L_{\tilde Z^h}
+ &=X^\mu(x)\,L_{\mathcal D_{x^\mu}}
+     +(dX^\mu(x))\,\iota_{\mathcal D_{x^\mu}}\\
+ &=X^\mu(x)\bigl(d\iota_{\mathcal D_{x^\mu}}
+        +\iota_{\mathcal D_{x^\mu}}d\bigr)\\
+ &\quad{}+(d^hX^\mu(x))\,\iota_{\mathcal D_{x^\mu}}\\
+ &=X^\mu(x)\bigl(d^h\iota_{\mathcal D_{x^\mu}}
+        +\iota_{\mathcal D_{x^\mu}}d^h\bigr)\\
+ &\quad{}+(d^hX^\mu(x))\,\iota_{\mathcal D_{x^\mu}}\\
+ &=d^h\iota_{\tilde Z^h}+\iota_{\tilde Z^h}d^h.
+\end{aligned}
+\]
+Then, since \(d^h\Lambda=0\) we obtain
+\[
+ L_{\tilde Z}\Lambda=L_{\tilde Z^v}\Lambda+d^h\iota_{\tilde Z^h}\Lambda.
+\]
+
+We continue with the \emph{proof} of the theorem.
+% Source p. 90
+\[
+\begin{aligned}
+ 0&=L_{\tilde Z^v}\Lambda+d^h\iota_{\tilde Z^h}\Lambda\\
+  &=\underbrace{d\iota_{\tilde Z^v}\Lambda}_{0}
+    +\iota_{\tilde Z^v}d\Lambda+d^h\iota_{\tilde Z^h}\Lambda\\
+  &=\iota_{\tilde Z^v}\delta\Lambda
+       +\begin{tikzpicture}[baseline=(i.base),inner sep=3pt,>=Stealth]
+         \node (i) {\(\iota_{\tilde Z^v}\)};
+         \node (d) [right=0pt of i] {\(d^h\)};
+         \draw[->,red!75!black] (i.south) to[out=-90,in=-90,looseness=1.7]
+             node[below=3.5pt,font=\scriptsize]{\((-)\)} (d.south);
+         \end{tikzpicture}\mathcal N\Lambda
+       +d^h\iota_{\tilde Z^h}\Lambda.
+\end{aligned}
+\]
+Here \(\Lambda\) has vertical degree zero and
+\(\tilde Z^v\) is \fixtext{horizontally constant}
+(cf.\ Sect.~8e). Thus,
+\(d^h\mathcal J=\iota_{\tilde Z^v}\delta\Lambda\) and hence, for every
+field \(\psi:M\to F\),
+\[
+\begin{aligned}
+ &d(\hat\psi^{(2n-1)})^*\mathcal J\\
+ &\quad=(\hat\psi^{(2n)})^* d^h\mathcal J\\
+ &\quad=(\hat\psi^{(2n)})^*\iota_{\tilde Z^v}\delta\Lambda\\
+ &\quad=\tilde V^A(x,\psi^{(1)}(x))
+  \underbrace{(\delta\Lambda)_A(x,\psi^{(2n)}(x))}_{\text{Euler--Lagrange equations}},
+\end{aligned}
+\]
+where
+\[
+ \tilde V^A:=Y^A(x,u)-u^A_\mu X^\mu(x)
+\]
+is the characteristic of \(Z\) (cf.\ Sect.~7).\hfill\(\square\)
+
+% Source p. 91
+\paragraph{c) Generalizations}
+The presented proof of Noether's theorem suggests an immediate
+generalization. Suppose we have an evolutionary vector field
+\[
+ \tilde V:=\tilde V^A_{\underline{\sigma}}
+  \partial_{u^A_{\underline{\sigma}}},
+\]
+i.e., such that
+\(\tilde V^A_{\underline{\sigma}}=\mathcal D_{\underline{\sigma}}(\tilde V^A)\)
+(cf.\ Sect.~7).
+We call \(\tilde V\) a \emph{generalized symmetry field}
+of the local action
+\[
+ S_U\{\psi\}=\int_U(\hat\psi^{(n)})^*\Lambda
+\]
+determined by \(\Lambda\) iff
+\[
+ L_{\tilde V}\Lambda=d^h\gamma
+\]
+for some \(\gamma\in\Omega^{(D-1,0)}(E^{(\infty)})\).
+We shall also call the pair
+\[
+ (\tilde V,\gamma)
+\]
+a \emph{symmetry pair} for \(\Lambda\).
+
+% Source p. 92
+\noindent\textbf{Theorem.}
+Let \((\tilde V,\gamma)\) be a symmetry pair for \(\Lambda\).
+Then for every solution of the Euler--Lagrange equations,
+\(\psi:M\to F\), we have a closed \((D-1)\)-form on \(M\)
+\[
+ j=(\hat\psi^{(\infty)})^*\mathcal J
+\]
+where \(\mathcal J\in\Omega^{(D-1,0)}(E^{(\infty)})\)
+is defined by
+\[
+ \mathcal J:=\iota_{\tilde V}\mathcal N\fixmath{\Lambda}+\gamma.
+\]
+
+\noindent\textit{Proof.}
+We start again by the symmetry condition
+\[
+\begin{aligned}
+ 0&=L_{\tilde V}\Lambda-d^h\gamma\\
+  &=\underbrace{d\iota_{\tilde V}\Lambda}_{0}
+        +\iota_{\tilde V}d\Lambda-d^h\gamma\\
+  &=\iota_{\tilde V}\delta\Lambda
+       +\begin{tikzpicture}[baseline=(i.base),inner sep=3pt,>=Stealth]
+         \node (i) {\(\iota_{\tilde V}\)};
+         \node (d) [right=0pt of i] {\(d^h\)};
+         \draw[->,red!75!black] (i.south) to[out=-90,in=-90,looseness=1.7]
+             node[below=3.5pt,font=\scriptsize]{\((-)\)} (d.south);
+         \end{tikzpicture}\mathcal N\Lambda-d^h\gamma
+\end{aligned}
+\]
+and proceed as before, since \(\Lambda\) has vertical degree zero
+and \fixtext{\(\tilde V\) is horizontally constant} (cf.\ Sect.~8e).
+\[
+ \fixmath{d^h\mathcal J=\iota_{\tilde V}\delta\Lambda,\qquad
+   dj=(\hat\psi^{(\infty)})^*\iota_{\tilde V}\delta\Lambda=0.}\qquad\square
+\]
+
+% Source p. 93
+\paragraph{d) The symmetry Lie algebra}\mbox{}\par\nopagebreak
+\noindent\textbf{Theorem.}
+Let \((\tilde V,\gamma)\) and \((\tilde V',\gamma')\) be two
+symmetry pairs for \(\Lambda\). Then
+\[
+ \bigl([\tilde V,\tilde V'],\,L_{\tilde V}\gamma'-L_{\tilde V'}\gamma\bigr)
+\]
+is again a symmetry pair of \(\Lambda\).
+
+The \emph{proof} is straightforward.
+\[
+\begin{aligned}
+ L_{[\tilde V,\tilde V']}\Lambda
+ &=\begin{tikzpicture}[baseline=(v.base),inner sep=2pt,>=Stealth]
+   \node (v) {\(L_{\tilde V}\)};
+   \node (w) [right=0pt of v] {\(L_{\tilde V'}\Lambda\)};
+   \node (m) [right=1pt of w] {\(-\)};
+   \node (vp) [right=1pt of m] {\(L_{\tilde V'}\)};
+   \node (wp) [right=0pt of vp] {\(L_{\tilde V}\Lambda\)};
+   \foreach \x in {v,w,vp,wp}{
+    \draw[decorate,decoration={brace,mirror,amplitude=2.2pt},
+       red!75!black] (\x.south west) -- (\x.south east);
+   }
+   \node (gg) [below=7pt of w,text=red!75!black] {\(d^h\gamma'\)};
+   \node (ggp) [below=7pt of wp,text=red!75!black] {\(d^h\gamma\)};
+   \draw[->,red!75!black] ([yshift=-5pt]v.south)
+       to[out=-90,in=-110,looseness=1.6] (gg.south);
+   \draw[->,red!75!black] ([yshift=-5pt]vp.south)
+       to[out=-90,in=-110,looseness=1.6] (ggp.south);
+   \end{tikzpicture}\\
+ &=d^h\bigl(L_{\tilde V}\gamma'-L_{\tilde V'}\gamma\bigr).
+\end{aligned}
+\]
+\fixblock{The commutator is evolutionary by the Jacobi identity,
+and both Lie derivatives commute with \(d^h\) by Theorem B of
+Sect.~8.\nobreak\enspace\(\square\)}
+
+\noindent\textbf{Corollary.}
+The commutator of two generalized symmetry fields is also a symmetry field.
+
+% Source p. 94
+\paragraph{e) The coordinate expression of the symmetry condition}
+Let
+\[
+\begin{aligned}
+ \Lambda&=\mathcal L(x,u^{(n)})
+           \underbrace{d^Dx}_{dx^1\cdots dx^D},\\
+ \gamma&=\Gamma^\mu(x,u^{(m)})
+  \underbrace{d^{D-1}_\mu x}_{(-1)^{\mu+1}dx^1\cdots
+       \widehat{dx^\mu}\cdots dx^D},\\
+ \delta\Lambda&=\mathcal E_A(\mathcal L)\,du^A\,d^Dx,
+\end{aligned}
+\]
+where
+\[
+ \mathcal E_A(\mathcal L)(x,u^{(2n)})
+   =(-\mathcal D)_{\underline{\sigma}}
+       \partial_{u^A_{\underline{\sigma}}}\mathcal L .
+\]
+Then
+\[
+\begin{aligned}
+ &L_{\tilde V}\Lambda=d^h\gamma\\
+ &\quad\Longleftrightarrow\quad
+ \tilde V^A(x,u^{(k)})\,\mathcal E_A(\mathcal L)(x,u^{(2n)})\\
+ &\qquad\qquad=
+    \mathcal D_{x^\mu}\bigl(\Gamma^\mu(x,u^{(m)})
+         \fixmath{{}+B^\mu}\bigr),
+\end{aligned}
+\]
+\[
+ \fixmath{\iota_{\tilde V}\mathcal N\Lambda
+             =B^\mu\,d^{D-1}_\mu x.}
+\]
+\fixblock{The divergence here is that of the full current
+\(\mathcal J=\iota_{\tilde V}\mathcal N\Lambda+\gamma\).
+Indeed, \(L_{\tilde V}\Lambda=\iota_{\tilde V}\delta\Lambda
+-d^h\iota_{\tilde V}\mathcal N\Lambda\).
+Writing just \(\mathcal D_{x^\mu}\Gamma^\mu\) would omit the
+pre-Noether contribution.}
+\end{document}

@@ -1,0 +1,1320 @@
+\documentclass[12pt]{article}
+
+% STYLE
+\usepackage[T2A,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,bulgarian]{babel}
+%\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{indentfirst}
+
+%%% ДА СЕ БЛОКИРА ЗА A4-формат:
+\geometry{paperwidth=120mm,paperheight=251.75mm,left=8pt,right=8pt,top=8pt,bottom=8pt,heightrounded}\setstretch{1.2}
+
+%%% Включи за препратки:
+\usepackage[unicode=true,pdfencoding=auto,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\usepackage{amsmath, amssymb, amsfonts, amsthm, mathtools}
+\numberwithin{equation}{section}
+
+\usepackage{textcomp}
+
+\usepackage{mathrsfs}
+
+\usepackage{tikz}
+\usetikzlibrary{
+arrows.meta,
+calc,
+decorations.pathreplacing,
+matrix,
+positioning
+}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Забележка}[section]
+
+%%% ------------------------------------------------------------------
+%%% ДОБАВКИ КЪМ ШАПКАТА (за този документ)
+%%% ------------------------------------------------------------------
+\usepackage{xcolor}
+\usepackage{enumitem}
+\newcommand{\bg}[1]{\foreignlanguage{bulgarian}{#1}}
+
+% Означения
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\vz}{\vec{\mathrm{z}}}
+\newcommand{\vx}{\vec{\mathrm{x}}}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Hom}{Hom}
+\usepackage{stmaryrd}
+\newcommand{\ps}[1]{[\![#1]\!]}
+\newcommand{\pd}{\partial}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\JA}{\mathcal{A}}
+\newcommand{\xx}{\mathrm{x}}
+\newcommand{\uu}{\mathrm{u}}
+\newcommand{\yy}{\mathrm{y}}
+\newcommand{\um}{\underline{\mu}}
+\newcommand{\us}{\underline{\sigma}}
+\newcommand{\ur}{\underline{r}}
+\newcommand{\uss}{\underline{s}}
+\newcommand{\urh}{\underline{\rho}}
+\newcommand{\ut}{\underline{t}}
+\newcommand{\ue}{\underline{e}}
+\newcommand{\px}[1]{\partial_{x^{#1}}}
+\newcommand{\pu}[1]{\partial_{u^{#1}}}
+\newcommand{\pus}[2]{\partial_{u^{#1}_{#2}}}
+\newcommand{\Dx}[1]{\mathcal{D}_{x^{#1}}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\Hs}{\mathcal{H}^*}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\hp}{\hat{\psi}}
+\newcommand{\tZ}{\tilde{Z}}
+\newcommand{\tV}{\tilde{V}}
+\newcommand{\Xt}{\tilde{X}}
+\newcommand{\Yt}{\tilde{Y}}
+\newcommand{\Vt}{\tilde{V}}
+\newcommand{\Ytt}{\tilde{Y}}
+
+% Редове „Source / Lean / Status“
+\definecolor{leangreen}{RGB}{0,110,50}
+\definecolor{srcblue}{RGB}{0,60,140}
+\newcommand{\src}[1]{\par\noindent{\raggedright\small\color{srcblue}\textbf{Source:} #1\par}}
+\newcommand{\lean}[1]{\par\noindent{\raggedright\small\color{leangreen}\textbf{Lean:} \texttt{#1}\par}}
+\newcommand{\status}[1]{\par\noindent{\raggedright\small\textbf{Status:} #1\par}}
+
+% тесен формат: позволява по-разредени редове вместо препълване
+\setlength{\emergencystretch}{3em}
+
+% Теоремни среди на английски (средата remark от шапката е „Забележка“)
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{convention}[definition]{Convention}
+\newtheorem{bpremark}[definition]{Remark}
+\theoremstyle{plain}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{exercise}[definition]{Exercise}
+
+\usepackage{longtable,booktabs,array}
+%%% ------------------------------------------------------------------
+%%% Concept identifiers: \cid in item headings (the first occurrence of an identifier is the target of its
+%%% links), \cidref / \cidx in Uses lines (\cidx: identifier of another blueprint), \uses, and the rows of the
+%%% register of concepts.
+\makeatletter
+\newcommand{\cid}[1]{\@ifundefined{cid@#1}{\global\@namedef{cid@#1}{}\hypertarget{cid:#1}{#1}}{#1}}
+\makeatother
+\newcommand{\cidref}[1]{\hyperlink{cid:#1}{#1}}
+\newcommand{\cidx}[1]{#1}
+\newcommand{\citem}[1]{#1}
+\newcommand{\headbreak}{\leavevmode\par}
+\newcommand{\uses}[1]{\par\noindent{\raggedright\small\textbf{Uses:} #1\par}}
+\newcommand{\conceptgroup}[2]{\multicolumn{6}{@{}p{\linewidth}@{}}{\rule{0pt}{2.6ex}\textbf{\S#1\ #2}}\\[1pt]}
+\newcommand{\conceptrow}[6]{\cidref{#1} & #2 & #3 & #4 & #5 & #6\\}
+
+\title{Blueprint JET of the formalization:\\[2pt]
+\emph{jet calculus over polynomials and formal power series: the variational bicomplex, the variational principle and Noether's theorem}\\[2pt]
+\large --- definitions and statements only}
+\author{PersonalBasicMath /\\ Jet Calculus}
+\date{22 December 2026}
+
+\begin{document}
+\selectlanguage{english}
+\maketitle
+
+\noindent This document lists every definition and statement of the author's notes \cite{NJ} as formalized in Lean~4 \cite{Lean4} with Mathlib \cite{Mathlib},
+in mathematical English and without proofs. The notes are formalized in a purely algebraic setting: the functions of the independent variables $\xx$ are the
+polynomials $\K[\xx]$ or the formal power series $\K\ps\xx$, and the functions of the field variables and of their derivatives form the differential algebra which is freely generated over them by
+the field variables. Each item has four lines: \textbf{Source} (the place in \cite{NJ}, cited as \cite[\emph{place}]{NJ}), \textbf{Uses} (the concepts on
+which the item depends), \textbf{Lean} (the names of the Lean declarations, namespace \texttt{PersonalBasicMath.JetCalculus}) and \textbf{Status}. An identifier in parentheses after the number of an
+item, such as (JET.01), names the concept of the notes that the item defines or states; Appendix~D is the register of these concepts (identifiers ALG.$n$, DIF.$n$, POL.$n$, PSR.$n$ and
+PLOC.$n$ refer to the blueprints of the author's notes on algebras, on graded derivations, on polynomials, on power series and on polynomial localizations).
+
+\tableofcontents
+
+\section*{Conventions}
+\addcontentsline{toc}{section}{Conventions}
+
+\begin{itemize}[leftmargin=1.2em]
+\item $\K$ is an arbitrary field; where a statement needs characteristic zero (or $2\ne0$), its Status line says so. $D$ and $N$ are arbitrary natural numbers; $\xx=(x^1,\dots,x^D)$ are the independent
+variables, $\uu=(u^1,\dots,u^N)$ the field variables. In Lean the indices run over $\{0,\dots,D-1\}$ and $\{0,\dots,N-1\}$.
+\item \textbf{Summation convention.} Over every index which is repeated in a term, once as an upper and once as a lower index, a summation is understood: over $\mu,\nu,\rho,\dots=1,\dots,D$ and over
+$A,B,C,\dots=1,\dots,N$. In $\px\mu$ the index $\mu$ is a lower one, in $\pus A\us$ the index $A$ is a lower one. The convention holds also for multi-indices: over a multi-index which is repeated once as an upper and once as a lower one, a summation over all multi-indices
+is understood, and each symmetric multi-index is counted once; in $\pus A\us$ the multi-index $\us$ is an upper one. The sums over all multi-indices are finite on every element of the jet algebra and on every form. When a multi-index
+occurs also in a factorial or in a binomial coefficient, the summation sign is written. In Lean all these sums are written explicitly.
+\item \textbf{Multi-indices.} $\um,\us,\urh$ are symmetric and $\ur,\uss,\ut$ non-symmetric multi-indices (\S3); they are identified by the correspondence $\um\equiv\ur$, and $u^A_{\um}\equiv u^A_{\ur}$. In Lean the variables $u^A_{\us}$ are indexed by the non-symmetric multi-indices, which are the multi-indices of the blueprints on
+polynomials, power series and polynomial localizations.
+\item The statements are proved for every algebra $\OO$ with coordinates $x^1,\dots,x^D$ in the sense of Definition~\ref{jet:def:coord}, in particular for $\K[\xx]$ and $\K\ps\xx$; the statements which use that the fields separate the elements of the jet algebra
+(Theorem~\ref{jet:prop:sepa}) are proved for these two algebras in characteristic zero.
+\item A ``diffeomorphism'' is an automorphism of the algebra $\OO$ (Theorem~\ref{jet:prop:diffeo}); a ``flow'' is a formal one-parameter group $e^{\varepsilon Z}$ (Proposition~\ref{jet:prop:flow}).
+\item ``Proved'' means that Lean has checked the proof completely: no \texttt{sorry}, and only the three standard axioms of Lean (propositional extensionality, choice, quotient soundness).
+\item The author's definitions are the definitions in Lean. They are \emph{not} identified with Mathlib notions, except for the notions listed in Appendix~A.
+\item Every Lean declaration of the formalization appears in some \textbf{Lean} line; the auxiliary declarations are listed at the end of each section.
+\item Appendix~B is the register of notions that exist both in the notes and in Mathlib; Appendix~C reports the independent back-translation of the Lean code; Appendix~D is the register of the
+concepts JET.$n$.
+\end{itemize}
+
+%======================================================================
+\section{Vector fields and differential forms over polynomials and power series}
+
+\noindent\emph{Summation convention.} Over an index which is repeated in a term, once as an upper and once as a lower index, a summation is understood: over $\mu,\nu,\rho,\dots=1,\dots,D$.
+
+\begin{definition}[\cid{JET.01}; the algebra of functions of the independent variables]\label{jet:def:coord}
+Let $\xx=(x^1,\dots,x^D)$. An \emph{algebra with coordinates} $\xx$ is a commutative $\K$-algebra $\OO$ with elements
+$x^1,\dots,x^D$ and with derivations $\px1,\dots,\px D$ such that $\px\nu x^\mu=\delta^\mu_\nu$ and such that a derivation of $\OO$
+which vanishes on all $x^\mu$ is zero. Then $\px\mu\px\nu=\px\nu\px\mu$. The two algebras of this blueprint are
+\[ \OO=\K[\xx]\qquad\text{and}\qquad\OO=\K\ps{\xx} \]
+with the partial derivatives $\px\mu$; the inclusion $\K[\xx]\subset\K\ps\xx$ is compatible with them, and they are the derivatives
+of the main section Polynomials and Power Series. The elements of $\OO$ are called functions of $\xx$. The same
+definition is used for infinitely many coordinates (Definition~\ref{jet:def:jet}); then for every $f$ only finitely many partial
+derivatives $\px\mu f$ are different from zero.
+\src{\cite[\S1]{NJ}}
+\uses{\cidx{POL.01}, \cidx{PSR.03}, \cidx{PSR.10}, \cidx{PSR.11}}
+\lean{Coord, Coord.\allowbreak{}pd\_\allowbreak{}comm, Coord.\allowbreak{}pd\_\allowbreak{}y, poly\allowbreak{}Coord, pow\allowbreak{}Coord, poly\allowbreak{}Alg\allowbreak{}Coord, coe\_\allowbreak{}is\allowbreak{}Chain, pow\allowbreak{}Der\_\allowbreak{}eq\_\allowbreak{}pd}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{proposition}[\cid{JET.02}; vector fields are the derivations; the commutator]\label{jet:prop:der}
+A vector field $X=X^\mu(\xx)\,\px\mu$, $X^\mu\in\OO$, is the operator $X(f)=X^\mu\,\px\mu f$ on $\OO$. The vector fields are exactly the
+$\K$-linear derivations of $\OO$: every derivation $X$ is uniquely $X=X(x^\mu)\,\px\mu$, and $\px1,\dots,\px D$ is a basis of the
+$\OO$-module of the derivations. The commutator of two vector fields is the vector field
+\[ [X_1,X_2]=X^\mu\,\px\mu,\qquad X^\mu=X_1^\nu\,\px\nu X_2^\mu-X_2^\nu\,\px\nu X_1^\mu. \]
+\src{\cite[\S1]{NJ}}
+\uses{\cidref{JET.01}}
+\lean{Coord.\allowbreak{}act, Coord.\allowbreak{}act\_\allowbreak{}y, Coord.\allowbreak{}act\_\allowbreak{}comp, Coord.\allowbreak{}vf\allowbreak{}Equiv, Coord.\allowbreak{}vf\allowbreak{}Lin\allowbreak{}Equiv, Coord.\allowbreak{}der\allowbreak{}Basis, Coord.\allowbreak{}der\allowbreak{}Basis\_\allowbreak{}apply, Coord.\allowbreak{}der\_\allowbreak{}eq\_\allowbreak{}sum, phi\allowbreak{}Der\_\allowbreak{}eq\_\allowbreak{}zero, Coord.\allowbreak{}br, Coord.\allowbreak{}act\_\allowbreak{}br, Coord.\allowbreak{}br\_\allowbreak{}eq\_\allowbreak{}sum}
+\status{definitions; proved.}
+\end{proposition}
+
+\begin{proposition}[\cid{JET.03}; formal flows]\label{jet:prop:flow}
+Let $T$ be a derivation of an associative $\K$-algebra $R$. The \emph{flow} of $T$ is
+\[ e^{\varepsilon T}\colon R\to R\ps\varepsilon,\qquad a\mapsto\sum_{n\geqslant0}\frac{\varepsilon^n}{n!}\,T^n(a). \]
+It is a homomorphism of algebras, $T=\frac\partial{\partial\varepsilon}e^{\varepsilon T}|_{\varepsilon=0}$, it is the unique linear solution of
+$\frac\partial{\partial\varepsilon}\Phi=\Phi\circ T$ with $\Phi|_{\varepsilon=0}=\mathrm{id}$, it satisfies
+$e^{\varepsilon T}e^{\varepsilon'T}=e^{(\varepsilon+\varepsilon')T}$, and $e^{\varepsilon T}a=a$ if and only if $T(a)=0$. For a vector field $X$ on
+$\OO$ this is the flow $\cF_{(\varepsilon)}^*=e^{\varepsilon X}$. In any characteristic: $a\mapsto a+\varepsilon T(a)$ with $\varepsilon^2=0$
+is multiplicative if and only if the linear operator $T$ is a derivation.
+\src{\cite[\S1]{NJ}}
+\uses{\cidref{JET.02}, \cidx{PSR.01}}
+\lean{Is\allowbreak{}Der, Is\allowbreak{}Der.\allowbreak{}iterate, act\_\allowbreak{}is\allowbreak{}Der, flowL, flow, coeff\_\allowbreak{}zero\_\allowbreak{}flowL, coeff\_\allowbreak{}one\_\allowbreak{}flowL, flowL\_\allowbreak{}mul, flowL\_\allowbreak{}ode, flowL\_\allowbreak{}unique, flowL\_\allowbreak{}group, flowL\_\allowbreak{}eq\_\allowbreak{}C\_\allowbreak{}iff, is\allowbreak{}Der\_\allowbreak{}iff\_\allowbreak{}eps}
+\status{definitions; proved ($\K$ of characteristic zero for the flow).}
+\end{proposition}
+
+\begin{definition}[\cid{JET.04}; differential forms]\label{jet:def:forms}
+$\Omega^\bullet(\OO):=\OO\otimes\Lambda^\bullet[dx^1,\dots,dx^D]$ and $\Omega^r(\OO):=\OO\otimes\Lambda^r[dx^1,\dots,dx^D]$, where
+$\Lambda^\bullet$ is the exterior algebra of the vector space with the basis $dx^\mu$. $\Omega^r(\OO)$ is the span of the forms
+$f\,dx^{\mu_1}\cdots dx^{\mu_r}$, $f\in\OO$; $dx^\mu dx^\nu=-dx^\nu dx^\mu$. One has $\Omega^0(\OO)=\OO$,
+$\Omega^\bullet(\OO)=\bigoplus_r\Omega^r(\OO)$, $\Omega^r(\OO)=0$ for $r>D$, and $\Omega^\bullet(\OO)$ is a graded commutative algebra:
+$\gamma_1\gamma_2=(-1)^{r_1r_2}\gamma_2\gamma_1\in\Omega^{r_1+r_2}(\OO)$ for $\gamma_j\in\Omega^{r_j}(\OO)$.
+\src{\cite[\S1]{NJ}}
+\uses{\cidref{JET.01}, \cidx{ALG.11}, \cidx{ALG.13}}
+\lean{Form, ofB, dy, dy\_\allowbreak{}mul\_\allowbreak{}dy, ofB\_\allowbreak{}comm, gr, gr\_\allowbreak{}is\allowbreak{}Internal, gr\_\allowbreak{}eq\_\allowbreak{}span, mul\_\allowbreak{}mem\_\allowbreak{}gr, gr\_\allowbreak{}comm, gr\_\allowbreak{}eq\_\allowbreak{}bot, form\_\allowbreak{}is\allowbreak{}Graded\allowbreak{}Comm\allowbreak{}Alg}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{definition}[\cid{JET.05}; the exterior differential]\label{jet:def:d}
+$d:=\px\mu\otimes dx^\mu\colon\Omega^r(\OO)\to\Omega^{r+1}(\OO)$, i.e.
+$d(f\,dx^{\mu_1}\cdots dx^{\mu_r})=\px\mu f\,dx^\mu dx^{\mu_1}\cdots dx^{\mu_r}$. It satisfies
+$d(\gamma_1\gamma_2)=d(\gamma_1)\gamma_2+(-1)^{r_1}\gamma_1d(\gamma_2)$ and $d^2=0$; also $d=L_{\px\mu}\circ dx^\mu$, where $dx^\mu$ stands
+for the left multiplication by $dx^\mu$ and $L$ is the Lie derivative (Theorem~\ref{jet:thm:cartan}).
+\src{\cite[\S1]{NJ}}
+\uses{\cidref{JET.04}}
+\lean{Coord.\allowbreak{}d, Coord.\allowbreak{}d\_\allowbreak{}ofB, Coord.\allowbreak{}d\_\allowbreak{}dy, Coord.\allowbreak{}d\_\allowbreak{}y, Coord.\allowbreak{}d\_\allowbreak{}ofB\_\allowbreak{}mul\_\allowbreak{}dys, Coord.\allowbreak{}d\_\allowbreak{}mem\_\allowbreak{}gr, Coord.\allowbreak{}d\_\allowbreak{}mul, Coord.\allowbreak{}d\_\allowbreak{}d, d\_\allowbreak{}is\allowbreak{}DiffZ, Coord.\allowbreak{}d\_\allowbreak{}eq\_\allowbreak{}sum\_\allowbreak{}lie}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{proposition}[\cid{JET.06}; derivations of the algebra of forms]\label{jet:prop:gen}
+A derivation of degree $p$ of $\Omega^\bullet(\OO)$ is a linear operator $A$ with $A(\Omega^r)\subseteq\Omega^{r+p}$ and
+$A(\gamma_1\gamma_2)=A(\gamma_1)\gamma_2+(-1)^{pr_1}\gamma_1A(\gamma_2)$ for $\gamma_1\in\Omega^{r_1}$. (1) The graded commutator
+$[A_1,A_2]=A_1A_2-(-1)^{p_1p_2}A_2A_1$ of two derivations is a derivation of degree $p_1+p_2$. (2) Two derivations of the same degree which coincide on
+$\OO$ and on all $dx^\mu$ are equal.
+\src{\cite[\S1]{NJ}}
+\uses{\cidref{JET.04}, \cidx{DIF.07}, \cidx{DIF.09}}
+\lean{Is\allowbreak{}Odd\allowbreak{}Der, Is\allowbreak{}Even\allowbreak{}Der, Is\allowbreak{}Odd\allowbreak{}Der.\allowbreak{}ext, Is\allowbreak{}Even\allowbreak{}Der.\allowbreak{}ext, Is\allowbreak{}Odd\allowbreak{}Der.\allowbreak{}mul\_\allowbreak{}self, Is\allowbreak{}Odd\allowbreak{}Der.\allowbreak{}anticomm, Is\allowbreak{}Even\allowbreak{}Der.\allowbreak{}comm\_\allowbreak{}odd, Is\allowbreak{}Even\allowbreak{}Der.\allowbreak{}comm}
+\status{definitions; proved.}
+\end{proposition}
+
+\begin{definition}[\cid{JET.07}; the iota operation]\label{jet:def:iota}
+For a vector field $X=X^\mu\px\mu$ let $\iota_X$ be the derivation of $\Omega^\bullet(\OO)$ of degree $-1$ with $\iota_Xf=0$ for
+$f\in\OO$ and $\iota_Xdx^\mu=X^\mu$. Explicitly,
+\[ \iota_X(dx^{\mu_1}\cdots dx^{\mu_r})=\sum_{j=1}^r(-1)^{j-1}X^{\mu_j}\,dx^{\mu_1}\cdots\widehat{dx^{\mu_j}}\cdots dx^{\mu_r}, \]
+and $\iota_X(f\gamma)=f\iota_X\gamma$, $\iota_{fX}=f\,\iota_X$, $\iota_X\iota_Y=-\iota_Y\iota_X$.
+\src{\cite[\S1]{NJ}}
+\uses{\cidref{JET.02}, \cidref{JET.06}}
+\lean{iot, iot\_\allowbreak{}ofB, iot\_\allowbreak{}dy, iot\_\allowbreak{}is\allowbreak{}Odd\allowbreak{}Der, iot\_\allowbreak{}mem\_\allowbreak{}gr, iot\_\allowbreak{}dys, iot\_\allowbreak{}smul, iot\_\allowbreak{}add, iot\_\allowbreak{}anticomm, iot\_\allowbreak{}is\allowbreak{}DiffZ}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{theorem}[\cid{JET.08}; the Lie derivative; Cartan's formulas]\label{jet:thm:cartan}
+$L_X:=d\,\iota_X+\iota_Xd$. It is the graded commutator $[d,\iota_X]$ and a derivation of $\Omega^\bullet(\OO)$ of degree $0$; $L_Xf=X(f)$,
+$L_Xdx^\mu=dX^\mu$, and
+\begin{align*}
+L_X(f\,dx^{\mu_1}\cdots dx^{\mu_r})&=X(f)\,dx^{\mu_1}\cdots dx^{\mu_r}\\
+&\quad+\sum_{j=1}^rf\,dx^{\mu_1}\cdots dX^{\mu_j}\cdots dx^{\mu_r}.
+\end{align*}
+Moreover $L_Xd=dL_X$, $L_{fX}=f\,L_X+(df)\,\iota_X$, $[L_X,\iota_Y]=\iota_{[X,Y]}$ and $[L_X,L_Y]=L_{[X,Y]}$.
+\src{\cite[\S1]{NJ}}
+\uses{\cidref{JET.02}, \cidref{JET.05}, \cidref{JET.06}, \cidref{JET.07}}
+\lean{Coord.\allowbreak{}lie, Coord.\allowbreak{}lie\_\allowbreak{}is\allowbreak{}Even\allowbreak{}Der, lie\_\allowbreak{}is\allowbreak{}DiffZ, cartan\_\allowbreak{}gr\allowbreak{}Comm, Coord.\allowbreak{}lie\_\allowbreak{}ofB, Coord.\allowbreak{}lie\_\allowbreak{}dy, Coord.\allowbreak{}lie\_\allowbreak{}mem\_\allowbreak{}gr, Coord.\allowbreak{}lie\_\allowbreak{}dys, Coord.\allowbreak{}lie\_\allowbreak{}ofB\_\allowbreak{}mul\_\allowbreak{}dys, Coord.\allowbreak{}lie\_\allowbreak{}d, Coord.\allowbreak{}lie\_\allowbreak{}smul, Coord.\allowbreak{}lie\_\allowbreak{}iot, Coord.\allowbreak{}lie\_\allowbreak{}lie}
+\status{definitions; proved.}
+\end{theorem}
+
+\begin{proposition}[\cid{JET.08}; the Lie derivative and the flow]\label{jet:prop:lieflow}
+The flow $e^{\varepsilon X}$ of a vector field $X$ has a unique extension to a homomorphism of algebras
+$\cF^*_{(\varepsilon)}\colon\Omega^\bullet(\OO)\to\Omega^\bullet(\OO)\ps\varepsilon$ which commutes with $d$. It is
+$\cF_{(\varepsilon)}^*=e^{\varepsilon L_X}$; in particular
+$L_X\gamma=\frac\partial{\partial\varepsilon}\cF^*_{(\varepsilon)}\gamma|_{\varepsilon=0}$.
+\src{\cite[\S1]{NJ}}
+\uses{\cidref{JET.03}, \cidref{JET.05}, \cidref{JET.08}}
+\lean{lie\_\allowbreak{}is\allowbreak{}Der, flow\_\allowbreak{}lie\_\allowbreak{}ofB, flow\_\allowbreak{}lie\_\allowbreak{}d, flow\_\allowbreak{}lie\_\allowbreak{}unique}
+\status{proved ($\K$ of characteristic zero).}
+\end{proposition}
+
+\begin{definition}[\cid{JET.09}; pullbacks]\label{jet:def:pull}
+Let $\OO$ and $\OO'$ be algebras with coordinates $x^\mu$ and $y^a$, and let $\cF^*\colon\OO\to\OO'$ be a homomorphism of $\K$-algebras,
+$\cF^\mu:=\cF^*x^\mu$. The pullback $\cF^*\colon\Omega^\bullet(\OO)\to\Omega^\bullet(\OO')$ is the homomorphism of algebras
+\[ \cF^*(f\,dx^{\mu_1}\cdots dx^{\mu_r})=\cF^*(f)\,d\cF^{\mu_1}\cdots d\cF^{\mu_r}. \]
+If $\cF^*$ satisfies the chain rule
+$\partial_{y^a}(\cF^*f)=\cF^*(\px\mu f)\,\partial_{y^a}\cF^\mu$, then $d\circ\cF^*=\cF^*\circ d$. The chain rule holds for every homomorphism
+from $\K[\xx]$ and for every homomorphism $\K\ps\xx\to\K\ps{\yy}$. For homomorphisms $\cF_1^*\colon\OO\to\OO'$ and $\cF_2^*\colon\OO'\to\OO''$, the second of which satisfies the chain
+rule, $(\cF_1\circ\cF_2)^*=\cF_2^*\circ\cF_1^*$ on the forms.
+\src{\cite[\S1]{NJ}}
+\uses{\cidref{JET.04}, \cidref{JET.05}}
+\lean{pull, pull\_\allowbreak{}ofB, pull\_\allowbreak{}dy, pull\_\allowbreak{}ofB\_\allowbreak{}mul\_\allowbreak{}dys, Is\allowbreak{}Chain, pull\_\allowbreak{}d, is\allowbreak{}Chain\_\allowbreak{}of\_\allowbreak{}comp, pull\_\allowbreak{}comp, pull\_\allowbreak{}id, poly\allowbreak{}Coord\_\allowbreak{}is\allowbreak{}Chain, pow\allowbreak{}Coord\_\allowbreak{}is\allowbreak{}Chain}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{theorem}[\cid{JET.10}; polynomial and formal diffeomorphisms]\label{jet:prop:diffeo}
+A \emph{diffeomorphism} is an automorphism of the $\K$-algebra $\OO$: a polynomial diffeomorphism if $\OO=\K[\xx]$, a formal
+diffeomorphism if $\OO=\K\ps\xx$. (1) A homomorphism of $\K$-algebras $\K\ps\xx\to\K\ps{\yy}$ maps every $x^\mu$ to a series without
+constant term, and for series $\cF^\mu(\yy)$ without constant terms there is a unique homomorphism with $x^\mu\mapsto\cF^\mu$. (2)
+(Formal inverse function theorem.) A homomorphism $x^\mu\mapsto\cF^\mu(\xx)$ of $\K\ps\xx$ to itself is an automorphism if and only if
+$\det(\px\nu\cF^\mu(0))\ne0$. The Jacobian matrix at zero of a composition is the product of the Jacobian matrices.
+\src{\cite[\S1, \S8 f)]{NJ}}
+\uses{\cidref{JET.01}, \cidref{JET.09}, \cidx{PSR.03}}
+\lean{constant\allowbreak{}Coeff\_\allowbreak{}hom\_\allowbreak{}X, pow\allowbreak{}Hom\_\allowbreak{}ext, exists\allowbreak{}Unique\_\allowbreak{}pow\allowbreak{}Hom, lin\allowbreak{}Part, lin\allowbreak{}Part\_\allowbreak{}comp, lin\allowbreak{}Part\_\allowbreak{}id, formal\allowbreak{}Diffeo\_\allowbreak{}iff, exists\allowbreak{}Unique\_\allowbreak{}formal\allowbreak{}Diffeo}
+\status{definitions; proved.}
+\end{theorem}
+
+\begin{bpremark}[auxiliary declarations of \S1]\label{jet:aux:1}
+Auxiliary definitions and lemmas: the gradient of an element, the exterior algebra of the space with the basis $dx^\mu$, the involution $\gamma\mapsto(-1)^r\gamma$ on the $r$-forms, the uniqueness of derivations of forms, $1$-forms, the order of a power series.
+\lean{Coord.\allowbreak{}der\_\allowbreak{}ext, Coord.\allowbreak{}grad, Coord.\allowbreak{}grad\_\allowbreak{}apply, Coord.\allowbreak{}grad\_\allowbreak{}mul, Coord.\allowbreak{}grad\_\allowbreak{}one, Coord.\allowbreak{}grad\_\allowbreak{}y, Coord.\allowbreak{}pair, Coord.\allowbreak{}pair\_\allowbreak{}apply, Coord.\allowbreak{}pair\_\allowbreak{}single, Coord.\allowbreak{}act\_\allowbreak{}apply, Coord.\allowbreak{}act\_\allowbreak{}add, Coord.\allowbreak{}act\_\allowbreak{}smul, Ext, e, $\iota$\_\allowbreak{}mul\_\allowbreak{}eq, inv, inv\_\allowbreak{}tmul, inv\_\allowbreak{}inv, ofB\_\allowbreak{}apply, ofB\_\allowbreak{}one, ofB\_\allowbreak{}mul, ofB\_\allowbreak{}add, ofB\_\allowbreak{}mul\_\allowbreak{}tmul, tmul\_\allowbreak{}eq\_\allowbreak{}ofB\_\allowbreak{}mul, inv\_\allowbreak{}ofB, inv\_\allowbreak{}dy, dy\_\allowbreak{}mul, dy\_\allowbreak{}mul\_\allowbreak{}dy\_\allowbreak{}self, Rel\allowbreak{}Der, Rel\allowbreak{}Der.\allowbreak{}map\_\allowbreak{}one, one\_\allowbreak{}tmul\_\allowbreak{}$\iota$\_\allowbreak{}mem, Rel\allowbreak{}Der.\allowbreak{}eq\_\allowbreak{}zero, Rel\allowbreak{}Der.\allowbreak{}ext, is\allowbreak{}Odd\allowbreak{}Der\_\allowbreak{}zero, is\allowbreak{}Even\allowbreak{}Der\_\allowbreak{}zero, Coord.\allowbreak{}d\allowbreak{}Bil, Coord.\allowbreak{}d\_\allowbreak{}tmul, Coord.\allowbreak{}d\_\allowbreak{}tmul\_\allowbreak{}eq\_\allowbreak{}sum, Coord.\allowbreak{}d\_\allowbreak{}ofB\_\allowbreak{}eq\_\allowbreak{}sum, Coord.\allowbreak{}d\_\allowbreak{}is\allowbreak{}Odd\allowbreak{}Der, Coord.\allowbreak{}d\_\allowbreak{}d\_\allowbreak{}ofB, Coord.\allowbreak{}d\_\allowbreak{}d\_\allowbreak{}apply, cL, cL\_\allowbreak{}single, cL\_\allowbreak{}smul, cL\_\allowbreak{}add, k\allowbreak{}Aux, k\allowbreak{}Aux\_\allowbreak{}apply, k\allowbreak{}Aux\_\allowbreak{}sq, kap, kap\_\allowbreak{}$\iota$\_\allowbreak{}mul, kap\_\allowbreak{}algebra\allowbreak{}Map, kap\_\allowbreak{}one, one\_\allowbreak{}tmul\_\allowbreak{}mul, kap\_\allowbreak{}mul, kap\_\allowbreak{}inv, kap\_\allowbreak{}smul, kap\_\allowbreak{}add, iot\_\allowbreak{}tmul, Coord.\allowbreak{}iot\_\allowbreak{}d\_\allowbreak{}ofB, form\_\allowbreak{}induction, alg\allowbreak{}Hom\_\allowbreak{}ext\_\allowbreak{}form, aug, aug\_\allowbreak{}ofB, ofB\_\allowbreak{}injective, aug\_\allowbreak{}dy, Is\allowbreak{}One, is\allowbreak{}One\_\allowbreak{}dy, is\allowbreak{}One\_\allowbreak{}zero, Is\allowbreak{}One.\allowbreak{}anticomm, Is\allowbreak{}One.\allowbreak{}add, Is\allowbreak{}One.\allowbreak{}neg, Is\allowbreak{}One.\allowbreak{}sub, Is\allowbreak{}One.\allowbreak{}ofB\_\allowbreak{}mul, Is\allowbreak{}One.\allowbreak{}mul\_\allowbreak{}ofB, is\allowbreak{}One\_\allowbreak{}sum, Coord.\allowbreak{}is\allowbreak{}One\_\allowbreak{}d\_\allowbreak{}ofB, Is\allowbreak{}Even\allowbreak{}Der.\allowbreak{}mul\allowbreak{}Left\_\allowbreak{}is\allowbreak{}One, Is\allowbreak{}Odd\allowbreak{}Der.\allowbreak{}add, Is\allowbreak{}Odd\allowbreak{}Der.\allowbreak{}neg, Is\allowbreak{}Odd\allowbreak{}Der.\allowbreak{}sub, is\allowbreak{}Odd\allowbreak{}Der\_\allowbreak{}sum, Is\allowbreak{}Even\allowbreak{}Der.\allowbreak{}add, Is\allowbreak{}Even\allowbreak{}Der.\allowbreak{}neg, Is\allowbreak{}Even\allowbreak{}Der.\allowbreak{}sub, Is\allowbreak{}Odd\allowbreak{}Der.\allowbreak{}map\_\allowbreak{}one, Is\allowbreak{}Even\allowbreak{}Der.\allowbreak{}map\_\allowbreak{}one, pullV, pullV\_\allowbreak{}apply, pullV\_\allowbreak{}sq, pullE, pull\_\allowbreak{}comm, pull\_\allowbreak{}inv, Coord.\allowbreak{}vf\allowbreak{}Lin\allowbreak{}Equiv\_\allowbreak{}apply, Coord.\allowbreak{}act\_\allowbreak{}single, conjD, conjD\_\allowbreak{}apply, Coord.\allowbreak{}transport, first\allowbreak{}Part, eq\_\allowbreak{}const\_\allowbreak{}add\_\allowbreak{}sum\_\allowbreak{}first\allowbreak{}Part, exists\_\allowbreak{}eq\_\allowbreak{}const\_\allowbreak{}add\_\allowbreak{}sum, coeff\_\allowbreak{}mul\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of, gr\_\allowbreak{}graded\allowbreak{}Algebra, ofB\_\allowbreak{}mem\_\allowbreak{}gr, dy\_\allowbreak{}mem\_\allowbreak{}gr, ofB\_\allowbreak{}mul\_\allowbreak{}mem\_\allowbreak{}gr, smul\_\allowbreak{}eq\_\allowbreak{}ofB\_\allowbreak{}mul, dys, dys\_\allowbreak{}nil, dys\_\allowbreak{}cons, dys\_\allowbreak{}mem\_\allowbreak{}gr, gr\_\allowbreak{}induction, inv\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}gr, odd\_\allowbreak{}leibniz, Coord.\allowbreak{}d\_\allowbreak{}dys, Coord.\allowbreak{}d\_\allowbreak{}ofB\_\allowbreak{}mem\_\allowbreak{}gr, iot\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}gr\_\allowbreak{}zero, Is\allowbreak{}Der.\allowbreak{}map\_\allowbreak{}one, coeff\_\allowbreak{}flowL, flow\_\allowbreak{}apply, lie\_\allowbreak{}pow\_\allowbreak{}ofB, lie\_\allowbreak{}pow\_\allowbreak{}d, grZ, mem\_\allowbreak{}grZ\_\allowbreak{}nat, mem\_\allowbreak{}grZ, grZ\_\allowbreak{}is\allowbreak{}Graded, neg\_\allowbreak{}one\_\allowbreak{}pow\_\allowbreak{}mul\_\allowbreak{}zpow, is\allowbreak{}DiffZ\_\allowbreak{}of\_\allowbreak{}odd, is\allowbreak{}DiffZ\_\allowbreak{}of\_\allowbreak{}even, Ord\allowbreak{}Ge, ord\allowbreak{}Ge\_\allowbreak{}zero, ord\allowbreak{}Ge\_\allowbreak{}one\_\allowbreak{}iff, Ord\allowbreak{}Ge.\allowbreak{}add, Ord\allowbreak{}Ge.\allowbreak{}neg, Ord\allowbreak{}Ge.\allowbreak{}sub, ord\allowbreak{}Ge\_\allowbreak{}sum, Ord\allowbreak{}Ge.\allowbreak{}mono, Ord\allowbreak{}Ge.\allowbreak{}mul, eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}ord\allowbreak{}Ge, Ord\allowbreak{}Ge.\allowbreak{}first\allowbreak{}Part, constant\allowbreak{}Coeff\_\allowbreak{}first\allowbreak{}Part, hom\_\allowbreak{}eq\_\allowbreak{}sum, constant\allowbreak{}Coeff\_\allowbreak{}hom, coeff\_\allowbreak{}single\_\allowbreak{}mul, coeff\_\allowbreak{}single\_\allowbreak{}hom, ord\allowbreak{}Ge\_\allowbreak{}hom\_\allowbreak{}sub, bijective\_\allowbreak{}of\_\allowbreak{}lin\allowbreak{}Part\_\allowbreak{}one}
+\status{auxiliary; proved.}
+\end{bpremark}
+
+%======================================================================
+\section{Field variables and transformations of fields}
+
+\noindent\emph{Summation convention.} Over an index which is repeated in a term, once as an upper and once as a lower index, a summation is understood: over $\mu,\nu,\rho,\dots=1,\dots,D$ and over $A,B,C,\dots=1,\dots,N$.
+
+\begin{definition}[\cid{JET.11}; field variables]\label{jet:def:fld}
+$\OO[\uu]=\OO[u^1,\dots,u^N]$ is the algebra of polynomials in the field variables $\uu=(u^A)$ with coefficients in $\OO$; it is an
+algebra with the coordinates $x^\mu$, $u^A$ and the derivations $\px\mu$, $\pu A$. A vector field on $\OO[\uu]$ is
+$Z=X^\mu(\xx,\uu)\,\px\mu+Y^A(\xx,\uu)\,\pu A$ with $X^\mu,Y^A\in\OO[\uu]$; its flow is
+$e^{\varepsilon Z}\colon\OO[\uu]\to\OO[\uu]\ps\varepsilon$, with the components $\cF^\mu_{(\varepsilon)}=e^{\varepsilon Z}x^\mu$ and
+$G^A_{(\varepsilon)}=e^{\varepsilon Z}u^A$.
+\src{\cite[\S2]{NJ}}
+\uses{\cidref{JET.01}, \cidref{JET.02}, \cidref{JET.03}}
+\lean{Fld, FIdx, poly\allowbreak{}Ext, fld\allowbreak{}Coord, fld\_\allowbreak{}act\_\allowbreak{}X, fld\_\allowbreak{}act\_\allowbreak{}C, fld\allowbreak{}Hom\_\allowbreak{}ext}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{definition}[\cid{JET.12}; vertical and vertically consistent vector fields and flows]\label{jet:def:vert}
+$Z$ is \emph{vertical} if $X^\mu=0$, equivalently $Z(f)=0$ for all $f\in\OO$, equivalently $e^{\varepsilon Z}f=f$ for $f\in\OO$. $Z$ is
+\emph{vertically consistent} if $X^\mu\in\OO$, equivalently $Z(\OO)\subseteq\OO$, equivalently $e^{\varepsilon Z}(\OO)\subseteq\OO\ps\varepsilon$.
+A vertical vector field is vertically consistent, and both classes are closed under commutators; on $\OO$ the commutator of two vertically
+consistent vector fields is the commutator of the vector fields $X_1^\mu\px\mu$, $X_2^\mu\px\mu$.
+\src{\cite[\S2]{NJ}}
+\uses{\cidref{JET.03}, \cidref{JET.11}}
+\lean{Is\allowbreak{}Vert, Is\allowbreak{}Vert\allowbreak{}Cons, Is\allowbreak{}Vert.\allowbreak{}is\allowbreak{}Vert\allowbreak{}Cons, is\allowbreak{}Vert\_\allowbreak{}iff, is\allowbreak{}Vert\allowbreak{}Cons\_\allowbreak{}iff, flow\_\allowbreak{}is\allowbreak{}Vert\_\allowbreak{}iff, flow\_\allowbreak{}is\allowbreak{}Vert\allowbreak{}Cons\_\allowbreak{}iff, br\_\allowbreak{}base, Is\allowbreak{}Vert.\allowbreak{}br, Is\allowbreak{}Vert\allowbreak{}Cons.\allowbreak{}br}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{proposition}[\cid{JET.13}; vertically consistent maps; lifts]\label{jet:prop:vmap}
+A homomorphism of $\K$-algebras $\Hs\colon\OO[\uu]\to\OO[\uu]$ is vertically consistent if $\Hs(\OO)\subseteq\OO$, and vertical if it is identical on $\OO$.
+$\Hs$ is vertically consistent if and only if it is the map $(\xx,\uu)\mapsto(\cF(\xx),G(\xx,\uu))$, i.e. $\Hs f=\cF^*f$ for $f\in\OO$ and
+$\Hs u^A=G^A$, for a homomorphism $\cF^*\colon\OO\to\OO$; then $\cF^*$ is unique, and $\cH=(\cF,G)$ is a lift of $\cF$. The compositions
+preserve both classes. If $\OO=\K\ps\xx$, then every homomorphism of $\K$-algebras $\OO[\uu]\to\OO[\uu]$ is vertically
+consistent.
+\src{\cite[\S2]{NJ}}
+\uses{\cidref{JET.09}, \cidref{JET.11}}
+\lean{fld\allowbreak{}Map, fld\allowbreak{}Map\_\allowbreak{}C, fld\allowbreak{}Map\_\allowbreak{}X, Is\allowbreak{}Vert\allowbreak{}Cons\allowbreak{}Map, Is\allowbreak{}Vert\allowbreak{}Map, is\allowbreak{}Vert\allowbreak{}Cons\allowbreak{}Map\_\allowbreak{}iff, Is\allowbreak{}Vert\allowbreak{}Cons\allowbreak{}Map.\allowbreak{}comp, Is\allowbreak{}Vert\allowbreak{}Map.\allowbreak{}comp, fld\allowbreak{}Map\_\allowbreak{}comp, fld\allowbreak{}Hom\_\allowbreak{}is\allowbreak{}Vert\allowbreak{}Cons\_\allowbreak{}pow}
+\status{definitions; proved.}
+\end{proposition}
+
+\begin{proposition}[\cid{JET.09}; the differential is invariant under all maps]\label{jet:prop:chain}
+For $\OO=\K[\xx]$ and for $\OO=\K\ps\xx$ every homomorphism of $\K$-algebras $\Hs\colon\OO[\uu]\to\OO[\uu]$, extended to the forms as a pullback, satisfies
+$\Hs\circ d=d\circ\Hs$.
+\src{\cite[\S8 f)]{NJ}}
+\uses{\cidref{JET.05}, \cidref{JET.09}, \cidref{JET.11}}
+\lean{is\allowbreak{}Chain\_\allowbreak{}fld, fld\allowbreak{}Hom\_\allowbreak{}is\allowbreak{}Chain\_\allowbreak{}poly, fld\allowbreak{}Hom\_\allowbreak{}is\allowbreak{}Chain\_\allowbreak{}pow}
+\status{proved.}
+\end{proposition}
+
+\begin{proposition}[\cid{JET.14}; the tangential lift]\label{jet:prop:tan}
+Let $N=D$ and $\uu=(u^\nu)$. For a diffeomorphism $\cF$ let $\cF^\tau\colon x^\mu\mapsto\cF^\mu(\xx)$, $u^\nu\mapsto\px\rho\cF^\nu(\xx)\,u^\rho$, and for a
+vector field $X=X^\mu\px\mu$ let $X^{(\tau)}:=X^\mu\,\px\mu+\px\rho X^\nu\,u^\rho\,\pu\nu$. Then
+$(\cF_1\circ\cF_2)^\tau=\cF_1^\tau\circ\cF_2^\tau$, the flow of $X^{(\tau)}$ is the tangential lift of the flow of $X$, and
+$[X_1^{(\tau)},X_2^{(\tau)}]=[X_1,X_2]^{(\tau)}$. For $f\in\OO$ and $\dot f:=u^\rho\,\px\rho f$ one has $X^{(\tau)}(\dot f)=\dot g$ with $g=X(f)$.
+\src{\cite[\S2]{NJ}}
+\uses{\cidref{JET.02}, \cidref{JET.03}, \cidref{JET.10}, \cidref{JET.12}, \cidref{JET.13}}
+\lean{tan\allowbreak{}Lift, tan\allowbreak{}Lift\_\allowbreak{}is\allowbreak{}Vert\allowbreak{}Cons, tan\allowbreak{}Map, tan\allowbreak{}Map\_\allowbreak{}dt, tan\allowbreak{}Map\_\allowbreak{}comp, act\_\allowbreak{}tan\allowbreak{}Lift\_\allowbreak{}dt, br\_\allowbreak{}tan\allowbreak{}Lift, flow\_\allowbreak{}tan\allowbreak{}Lift}
+\status{definitions; proved.}
+\end{proposition}
+
+\begin{proposition}[\cid{JET.15}; the lift by a linear connection; curvature]\label{jet:prop:nab}
+For coefficients $\Gamma^A_{\rho B}\in\OO$ let $X^{(\nabla)}:=X^\mu\,\px\mu+\Gamma^A_{\rho B}\,X^\rho\,u^B\,\pu A$. Then
+$[X_1^{(\nabla)},X_2^{(\nabla)}]=[X_1,X_2]^{(\nabla)}+R^A_{\rho\sigma B}\,X_1^\rho X_2^\sigma u^B\,\pu A$ with
+\[ R^A_{\rho\sigma B}=\px\rho\Gamma^A_{\sigma B}-\px\sigma\Gamma^A_{\rho B}+\Gamma^A_{\sigma C}\Gamma^C_{\rho B}-\Gamma^A_{\rho C}\Gamma^C_{\sigma B}. \]
+\src{\cite[\S2]{NJ}}
+\uses{\cidref{JET.02}, \cidref{JET.12}}
+\lean{conM, nab\allowbreak{}Lift, nab\allowbreak{}Lift\_\allowbreak{}is\allowbreak{}Vert\allowbreak{}Cons, curv, curvF, br\_\allowbreak{}nab\allowbreak{}Lift}
+\status{definitions; proved.}
+\end{proposition}
+
+\begin{proposition}[\cid{JET.16}; fields]\label{jet:prop:sec}
+A field is $\psi=(\psi^A)\in\OO^{\times N}$. It defines the homomorphism $\hp^*\colon\OO[\uu]\to\OO$, $f(\xx,\uu)\mapsto f(\xx,\psi(\xx))$. The map
+$\psi\mapsto\hp^*$ is a bijection of $\OO^{\times N}$ onto the set of the homomorphisms of algebras $\OO[\uu]\to\OO$ which are identical on
+$\OO$.
+\src{\cite[\S2]{NJ}}
+\uses{\cidref{JET.11}}
+\lean{sec0, sec0\_\allowbreak{}C, sec0\_\allowbreak{}X, sec\allowbreak{}Equiv}
+\status{definitions; proved.}
+\end{proposition}
+
+\begin{proposition}[\cid{JET.17}; transformation of fields under vertically consistent maps]\label{jet:prop:transf}
+Let $\cH=(\cF,G)$ be a vertically consistent map such that $\cF$ is a diffeomorphism. For every field $\psi$ there is a unique field $\psi'$ with
+$\psi'(\cF(\xx))=G(\xx,\psi(\xx))$, namely $\psi'^A=(\cF^*)^{-1}\hp^*G^A$; it satisfies $\cF^*\circ\hp'^*=\hp^*\circ\Hs$. Successive transformations
+correspond to the composition of the maps.
+\src{\cite[\S2 a)]{NJ}}
+\uses{\cidref{JET.10}, \cidref{JET.13}, \cidref{JET.16}}
+\lean{transf, eq\_\allowbreak{}transf\_\allowbreak{}iff, transf\_\allowbreak{}spec, transf\_\allowbreak{}transf}
+\status{definitions; proved.}
+\end{proposition}
+
+\begin{proposition}[\cid{JET.18}; generalized transformations of fields]\label{jet:prop:delta}
+Let $Z=X^\mu(\xx,\uu)\,\px\mu+Y^A(\xx,\uu)\,\pu A$ and $(\cF_{(\varepsilon)},G_{(\varepsilon)})=e^{\varepsilon Z}$. For every field $\psi$ there is a unique
+$\psi'_{(\varepsilon)}\in\OO\ps\varepsilon^{\times N}$ with
+\[ \psi'_{(\varepsilon)}\bigl(\cF_{(\varepsilon)}(\xx,\psi(\xx))\bigr)=G_{(\varepsilon)}\bigl(\xx,\psi(\xx)\bigr), \]
+and $\psi'_{(\varepsilon)}|_{\varepsilon=0}=\psi$, $\frac\partial{\partial\varepsilon}\psi'^A_{(\varepsilon)}|_{\varepsilon=0}=\delta_Z\psi^A$, where
+\[ \delta_Z\psi^A:=Y^A(\xx,\psi(\xx))-X^\mu(\xx,\psi(\xx))\,\px\mu\psi^A(\xx). \]
+In the first order this holds without the flow and in any characteristic: $\psi+\varepsilon\,\delta\psi$, $\varepsilon^2=0$, satisfies
+$(\psi+\varepsilon\,\delta\psi)(\xx+\varepsilon X)=\psi+\varepsilon Y$ if and only if $\delta\psi=\delta_Z\psi$. Moreover
+$\hp^*\circ Z=X^{(\psi)}\circ\hp^*+(\delta_Z\psi^A)\,\hp^*\circ\pu A$ with $X^{(\psi)}=X^\mu(\xx,\psi(\xx))\,\px\mu$.
+\src{\cite[\S2 b)]{NJ}}
+\uses{\cidref{JET.03}, \cidref{JET.11}, \cidref{JET.16}, \cidref{JET.17}}
+\lean{base\allowbreak{}At, delta, delta\_\allowbreak{}eq\_\allowbreak{}sum, delta\_\allowbreak{}iff, sec0\_\allowbreak{}act, eps\allowbreak{}Ext, eps\allowbreak{}Equiv, base\allowbreak{}Flow, flow\allowbreak{}Field, base\allowbreak{}Flow\_\allowbreak{}fld, flow\allowbreak{}Field\_\allowbreak{}fld\_\allowbreak{}iff, coeff\_\allowbreak{}zero\_\allowbreak{}flow\allowbreak{}Field, coeff\_\allowbreak{}one\_\allowbreak{}flow\allowbreak{}Field\_\allowbreak{}fld}
+\status{definitions; proved ($\K$ of characteristic zero for the flow).}
+\end{proposition}
+
+\begin{proposition}[\cid{JET.19}; horizontal and vertical part at a field; tangency]\label{jet:prop:tangent}
+For a field $\psi$ and $u^A_\mu:=\px\mu\psi^A(\xx)$ let $Z^{v,\psi}:=(Y^A-X^\mu u^A_\mu)\,\pu A$ and $Z^{h,\psi}:=Z-Z^{v,\psi}=X^\mu(\px\mu+u^A_\mu\,\pu A)$.
+$Z$ is \emph{tangential} to $\psi$ if it preserves the kernel of $\hp^*$, i.e. the ideal of the equations $u^A=\psi^A(\xx)$. The following are
+equivalent: $Z$ is tangential to $\psi$; $\delta_Z\psi=0$; $Z^{v,\psi}$ vanishes for $\uu=\psi(\xx)$. With $d^vu^A:=du^A-u^A_\mu\,dx^\mu$ one has
+$\iota_Zd^vu^A=Y^A-X^\mu u^A_\mu$; in particular $\iota_{Z^{h,\psi}}d^vu^A=0$, and $Z^{h,\psi}$ is always tangential to $\psi$.
+\src{\cite[\S2 b)]{NJ}}
+\uses{\cidref{JET.07}, \cidref{JET.16}, \cidref{JET.18}}
+\lean{hor\allowbreak{}At, ver\allowbreak{}At, hor\allowbreak{}At\_\allowbreak{}add\_\allowbreak{}ver\allowbreak{}At, ver\allowbreak{}At\_\allowbreak{}is\allowbreak{}Vert, Is\allowbreak{}Tangent, is\allowbreak{}Tangent\_\allowbreak{}iff, sec0\_\allowbreak{}ver\allowbreak{}At, hor\allowbreak{}At\_\allowbreak{}is\allowbreak{}Tangent, dvu\allowbreak{}At, iot\_\allowbreak{}dvu\allowbreak{}At, iot\_\allowbreak{}hor\allowbreak{}At\_\allowbreak{}dvu\allowbreak{}At}
+\status{definitions; proved.}
+\end{proposition}
+
+\begin{definition}[\cid{JET.20}; variations of a field]\label{jet:def:var}
+A variation of a field $\psi$ is a one-parameter family $\psi_{(\varepsilon)}\in\OO\ps\varepsilon^{\times N}$ with $\psi_{(\varepsilon)}|_{\varepsilon=0}=\psi$. The flow of a
+vertical vector field $Y^A(\xx,\uu)\,\pu A$ gives the variation $G_{(\varepsilon)}(\xx,\psi(\xx))$ with the derivative $Y^A(\xx,\psi(\xx))$ at
+$\varepsilon=0$. Every variation is generated by a one-parameter family of vertical maps, for instance by
+$G_{(\varepsilon)}(\xx,\uu)=\uu+\psi_{(\varepsilon)}(\xx)-\psi(\xx)$.
+\src{\cite[\S2 c)]{NJ}}
+\uses{\cidref{JET.12}, \cidref{JET.16}}
+\lean{Is\allowbreak{}Variation, variation\_\allowbreak{}of\_\allowbreak{}vert, variation\_\allowbreak{}exists\_\allowbreak{}vert}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{bpremark}[auxiliary declarations of \S2]\label{jet:aux:2}
+Auxiliary definitions and lemmas: the coordinates of an algebra of polynomials over an algebra with coordinates, the derivative $\dot f$, the first order extension of a transformation.
+\lean{jet\allowbreak{}Coord\_\allowbreak{}eq\_\allowbreak{}poly\allowbreak{}Ext, fld\allowbreak{}Coord\_\allowbreak{}y\_\allowbreak{}inl, fld\allowbreak{}Coord\_\allowbreak{}y\_\allowbreak{}inr, fld\_\allowbreak{}vf\_\allowbreak{}ext, fld\_\allowbreak{}act\_\allowbreak{}C\_\allowbreak{}of\_\allowbreak{}base, dt, dt\_\allowbreak{}y, dt\_\allowbreak{}sub, dt\_\allowbreak{}smul, act\_\allowbreak{}nab\allowbreak{}Lift, fld\allowbreak{}To\allowbreak{}Jet\_\allowbreak{}X, fld\allowbreak{}To\allowbreak{}Jet\_\allowbreak{}C, eps\allowbreak{}Map, eps\allowbreak{}Map\_\allowbreak{}mul, fld\_\allowbreak{}d\_\allowbreak{}ofB\_\allowbreak{}C, C\_\allowbreak{}is\allowbreak{}Chain}
+\status{auxiliary; proved.}
+\end{bpremark}
+
+%======================================================================
+\section{Multi-indices}
+
+\noindent\emph{Summation convention.} In this section all sums over multi-indices are written with the summation sign. In the other sections a summation over all multi-indices is understood over a multi-index which is repeated in a term, once as an upper and once as a lower index; each symmetric multi-index is counted once.
+
+\begin{definition}[\cid{JET.21}; symmetric and non-symmetric multi-indices]\label{jet:def:mi}
+A symmetric multi-index $\um=(\mu_1,\dots,\mu_n)$ is a multiset of elements of $\{1,\dots,D\}$, $|\um|:=n$. A non-symmetric multi-index is
+$\ur=(r_1,\dots,r_D)\in\{0,1,2,\dots\}^{\times D}$, with $|\ur|=r_1+\dots+r_D$, $\ur!=r_1!\cdots r_D!$, the unit multi-indices $\ue_\mu$, the componentwise order and
+the binomial coefficients $\binom{\ur}{\uss}$ of the main section Polynomial Localizations. $x^{\ur}:=(x^1)^{r_1}\cdots(x^D)^{r_D}$,
+$x^{\ur}x^{\uss}=x^{\ur+\uss}$; $\partial_{\ur}:=(\px1)^{r_1}\cdots(\px D)^{r_D}$, $\px\mu\partial_{\ur}=\partial_{\ur+\ue_\mu}$, and the same for every system of
+commuting operators.
+\src{\cite[\S3 a), b)]{NJ}}
+\uses{\cidref{JET.01}, \cidx{POL.02}, \cidx{PLOC.08}, \cidx{PLOC.09}}
+\lean{Sym\allowbreak{}Idx, mpow, mpow\_\allowbreak{}zero, mpow\_\allowbreak{}add, mpow\_\allowbreak{}single, d\allowbreak{}Pow, d\allowbreak{}Pow\_\allowbreak{}zero, d\allowbreak{}Pow\_\allowbreak{}add\_\allowbreak{}single, d\allowbreak{}Pow\_\allowbreak{}add}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{proposition}[\cid{JET.22}; the correspondence; the multiplicity; the number of multi-indices]\label{jet:prop:mult}
+$\um\equiv\ur$ if $r_j=\#\{i\mid\mu_i=j\}$ for all $j$; this is a bijection between the symmetric and the non-symmetric multi-indices, $|\um|=|\ur|$,
+$\um\nu\equiv\ur+\ue_\nu$, $\um\setminus\nu\equiv\ur-\ue_\nu$ if $\nu$ occurs in $\um$, $x^{\um}=x^{\ur}$ and $\partial_{\um}=\partial_{\ur}$. The number of
+the distinct orderings of $\um$ is $m(\um)=|\um|!/\ur!$. The number of the symmetric multi-indices of length $n$ is $D_n=\binom{D+n-1}n$, and
+$\sum_nD_nt^n=(1-t)^{-D}$.
+\src{\cite[\S3 c), d), f)]{NJ}}
+\uses{\cidref{JET.21}}
+\lean{sym\allowbreak{}Equiv, sym\allowbreak{}Equiv\_\allowbreak{}apply, sym\allowbreak{}Equiv\_\allowbreak{}cons, sym\allowbreak{}Equiv\_\allowbreak{}erase, mem\_\allowbreak{}sym\allowbreak{}Idx\_\allowbreak{}iff, card\_\allowbreak{}sym\allowbreak{}Idx, sym\allowbreak{}Mult, sym\allowbreak{}Mult\_\allowbreak{}mul\_\allowbreak{}mfact, orderings, mem\_\allowbreak{}orderings, card\_\allowbreak{}orderings, card\_\allowbreak{}sym\allowbreak{}Idx\_\allowbreak{}eq\_\allowbreak{}choose, gen\allowbreak{}Fun\_\allowbreak{}sym\allowbreak{}Idx, d\allowbreak{}Pow\_\allowbreak{}sym\allowbreak{}Equiv, mpow\_\allowbreak{}sym\allowbreak{}Equiv}
+\status{definitions; proved.}
+\end{proposition}
+
+\begin{proposition}[\cid{JET.23}; derivatives of monomials; Taylor's formula]\label{jet:prop:dx}
+$\partial_{\ur}x^{\uss}=\frac{\uss!}{(\uss-\ur)!}\,x^{\uss-\ur}$ if $\ur\leqslant\uss$, and $\partial_{\ur}x^{\uss}=0$ otherwise. Taylor's formula: the
+coefficient of $x^{\ur}$ in $\psi\in\K\ps\xx$, multiplied by $\ur!$, is $(\partial_{\ur}\psi)(0)$, and the coefficient of $(\xx-\xx_0)^{\ur}$ in
+$\psi\in\K[\xx]$, multiplied by $\ur!$, is $(\partial_{\ur}\psi)(\xx_0)$; hence, in characteristic zero,
+\[ \psi(\xx)=\sum_{\ur}\frac1{\ur!}\,\partial_{\ur}\psi(\xx_0)\,(\xx-\xx_0)^{\ur}=\sum_{\um}\frac{m(\um)}{|\um|!}\,\partial_{\um}\psi(\xx_0)\,(\xx-\xx_0)^{\um}, \]
+where $\xx_0$ is arbitrary for polynomials and $\xx_0=0$ for power series.
+\src{\cite[\S3 a), b), d)]{NJ}}
+\uses{\cidref{JET.21}, \cidref{JET.22}, \cidx{PSR.11}, \cidx{PLOC.09}, \cidx{PLOC.14}}
+\lean{d\allowbreak{}Pow\_\allowbreak{}mpow, mfact\_\allowbreak{}mul\_\allowbreak{}mchoose, d\allowbreak{}Pow\_\allowbreak{}mpow\_\allowbreak{}eq\_\allowbreak{}zero, taylor\_\allowbreak{}pow, taylor\_\allowbreak{}pow\_\allowbreak{}coeff, coeff\_\allowbreak{}d\allowbreak{}Pow\_\allowbreak{}poly\_\allowbreak{}zero, shift\allowbreak{}Hom, taylor\_\allowbreak{}poly, sym\allowbreak{}Mult\_\allowbreak{}div, as\allowbreak{}Mv\_\allowbreak{}der\allowbreak{}Pow}
+\status{definitions; proved.}
+\end{proposition}
+
+\begin{theorem}[\cid{JET.24}; Newton's binomial formula, the binomial Leibniz rule and integration by parts]\label{jet:thm:leib}
+$(x+y)^{\ur}=\sum_{\uss\leqslant\ur}\binom{\ur}{\uss}x^{\uss}y^{\ur-\uss}$. Let $A_1,\dots,A_D$ be commuting derivations of an algebra (more generally:
+commuting operators on three spaces which satisfy the Leibniz rule for a bilinear map $a,b\mapsto ab$) and $\underline A^{\ur}=A_1^{r_1}\cdots A_D^{r_D}$. Then
+\begin{align*}
+\underline A^{\ur}(ab)&=\sum_{\uss\leqslant\ur}\binom{\ur}{\uss}\,\underline A^{\uss}(a)\,\underline A^{\ur-\uss}(b),\\
+a\,\underline A^{\ur}(b)&=\sum_{\uss\leqslant\ur}\binom{\ur}{\uss}(-1)^{|\ur|-|\uss|}\,\underline A^{\uss}\bigl(\underline A^{\ur-\uss}(a)\,b\bigr).
+\end{align*}
+\src{\cite[\S3 e)]{NJ}}
+\uses{\cidref{JET.21}, \cidx{PLOC.09}}
+\lean{mpow\_\allowbreak{}add\_\allowbreak{}pow, sum\_\allowbreak{}mchoose\_\allowbreak{}add\_\allowbreak{}single, der\allowbreak{}Pow\_\allowbreak{}leibniz, der\allowbreak{}Pow\_\allowbreak{}by\_\allowbreak{}parts}
+\status{proved in any characteristic.}
+\end{theorem}
+
+\begin{proposition}[\cid{JET.22}; multi-indices in the other main sections]\label{jet:prop:milinks}
+The calculus of multi-indices is common to all main sections. (1) $x^{\ur}$ is the monomial with the exponent $\ur$ of $\K[\xx]$ and of $\K\ps\xx$. (2) For the Hasse
+derivatives $\partial^{(\ur)}x^{\uss}=\binom{\uss}{\ur}x^{\uss-\ur}$ on $\K\ps\xx$: $\ur!\,\partial^{(\ur)}=\partial_{\ur}$. (3) For the multi-indices $(\ur,\uss)$ of two groups of
+variables: $|(\ur,\uss)|=|\ur|+|\uss|$, $(\ur,\uss)!=\ur!\,\uss!$, $\binom{(\ur,\uss)}{(\ur',\uss')}=\binom{\ur}{\ur'}\binom{\uss}{\uss'}$, $(x,y)^{(\ur,\uss)}=x^{\ur}y^{\uss}$ and
+$\partial_{(\ur,\uss)}=(\partial_{\xx})^{\ur}(\partial_{\yy})^{\uss}$. (4) $m(\um)$ is the number of the ordered systems $(\mu_1,\dots,\mu_n)$ which represent $\um$; hence for every family $F_{\um}$
+\[ \sum_{\mu_1,\dots,\mu_n=1}^DF_{(\mu_1,\dots,\mu_n)}=\sum_{|\um|=n}m(\um)\,F_{\um}. \]
+In particular, a differential operator over $\K[\xx]$ with symmetric coefficients $U_{\um}$, written with sums over the ordered systems, is
+\[ \sum_{n\leqslant k}\ \sum_{\mu_1,\dots,\mu_n}\px{\mu_1}\cdots\px{\mu_n}f\;U_{(\mu_1,\dots,\mu_n)}=\sum_{|\um|\leqslant k}m(\um)\,\partial_{\um}f\;U_{\um}. \]
+\src{\cite[\S3]{NJ}}
+\uses{\cidref{JET.21}, \cidref{JET.22}, \cidref{JET.23}, \cidx{POL.02}, \cidx{PSR.01}, \cidx{PLOC.09}, \cidx{PLOC.14}, \cidx{EXPN.05}, \cidx{NP37.03}}
+\lean{mpow\_\allowbreak{}poly, mpow\_\allowbreak{}pow, mpow\_\allowbreak{}poly\allowbreak{}Alg, der\allowbreak{}Pow\_\allowbreak{}pow\allowbreak{}Der\_\allowbreak{}eq, mdeg\_\allowbreak{}join, mfact\_\allowbreak{}join, mchoose\_\allowbreak{}join\_\allowbreak{}join, mpow\_\allowbreak{}join, d\allowbreak{}Pow\_\allowbreak{}join, dd\_\allowbreak{}eq\_\allowbreak{}d\allowbreak{}Pow, N37\_\allowbreak{}mfact\_\allowbreak{}eq, N37\_\allowbreak{}mff\_\allowbreak{}eq, N14\_\allowbreak{}mfact\_\allowbreak{}eq, card\_\allowbreak{}fibn, sum\_\allowbreak{}tuples, Osum\_\allowbreak{}symm\_\allowbreak{}eq}
+\status{proved in any characteristic.}
+\end{proposition}
+
+\begin{bpremark}[auxiliary declarations of \S3]\label{jet:aux:3}
+Auxiliary lemmas on multi-indices and on commuting operators.
+\lean{mdeg\_\allowbreak{}le\_\allowbreak{}mdeg, mdeg\_\allowbreak{}antidiagonal, orderings\_\allowbreak{}eq\_\allowbreak{}bi\allowbreak{}Union, mfact\_\allowbreak{}mul\_\allowbreak{}card\_\allowbreak{}orderings, mchoose\_\allowbreak{}add\_\allowbreak{}single, mchoose\_\allowbreak{}add\_\allowbreak{}single\_\allowbreak{}of\_\allowbreak{}eq\_\allowbreak{}zero, der\allowbreak{}Pow\_\allowbreak{}neg, commute\_\allowbreak{}neg\_\allowbreak{}of, der\allowbreak{}Pow\_\allowbreak{}comm\_\allowbreak{}apply, d\allowbreak{}Pow\_\allowbreak{}intertwine, mfact\_\allowbreak{}mchoose\_\allowbreak{}succ, pd\_\allowbreak{}mpow, coeff\_\allowbreak{}d\allowbreak{}Pow\_\allowbreak{}pow, shift\allowbreak{}Hom\_\allowbreak{}pd, constant\allowbreak{}Coeff\_\allowbreak{}shift\allowbreak{}Hom}
+\status{auxiliary; proved.}
+\end{bpremark}
+
+%======================================================================
+\section{The jet algebra}
+
+\noindent\emph{Summation convention.} Over an index which is repeated in a term, once as an upper and once as a lower index, a summation is understood: over $\mu,\nu,\rho,\dots=1,\dots,D$, over $A,B,C,\dots=1,\dots,N$ and over the multi-indices $\us$, $\ut$, \dots\ (each symmetric multi-index is counted once; the sums are finite on every element). In $\pus A\us$ the index $A$ is a lower one and the multi-index $\us$ an upper one.
+
+\begin{definition}[\cid{JET.25}, \cid{JET.26}; the jet algebra and the total derivatives]\label{jet:def:jet}
+$\JA:=\OO[u^A_{\us}\mid A=1,\dots,N,\ \us\text{ a multi-index}]$, with $u^A_{\underline0}=u^A$ and $u^A_{\um}\equiv u^A_{\ur}$ for $\um\equiv\ur$. It is an algebra with the
+coordinates $x^\mu$, $u^A_{\us}$ and with the derivations $\px\mu$, $\pus A\us$. The \emph{total derivatives} are the derivations
+\[ \Dx\nu=\px\nu+u^A_{\nu\us}\,\pus A\us, \]
+i.e. $\Dx\nu f=\px\nu f$ for $f\in\OO$ and $\Dx\nu u^A_{\us}=u^A_{\us\nu}$. They commute.
+\src{\cite[\S4, \S5 b)]{NJ}}
+\uses{\cidref{JET.01}, \cidref{JET.11}, \cidref{JET.21}}
+\lean{JVar, JIdx, Jet, u, jet\allowbreak{}Coord, jet\allowbreak{}Coord\_\allowbreak{}y\_\allowbreak{}inl, jet\allowbreak{}Coord\_\allowbreak{}y\_\allowbreak{}inr, jet\allowbreak{}Coord\_\allowbreak{}pd\_\allowbreak{}inl, jet\allowbreak{}Coord\_\allowbreak{}pd\_\allowbreak{}inr, Dtot, Dtot\_\allowbreak{}C, Dtot\_\allowbreak{}X, DtotC, act\_\allowbreak{}DtotC, Dtot\_\allowbreak{}comm}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{theorem}[\cid{JET.27}; the jet algebra is the free differential algebra]\label{jet:thm:univ}
+A differential algebra over $\OO$ is a commutative algebra $\mathcal B$ with a homomorphism $\OO\to\mathcal B$ and with commuting derivations
+$\Delta_1,\dots,\Delta_D$ which extend $\px1,\dots,\px D$. For every differential algebra $\mathcal B$ over $\OO$ and all $b^1,\dots,b^N\in\mathcal B$ there is a unique
+homomorphism of $\OO$-algebras $\Phi\colon\JA\to\mathcal B$ with $\Phi\circ\Dx\mu=\Delta_\mu\circ\Phi$ and $\Phi(u^A)=b^A$. In particular
+$u^A_{\us}=\cD_{\us}u^A$, where $\cD_{\us}=\Dx{\sigma_1}\cdots\Dx{\sigma_k}$.
+\src{\cite[\S4]{NJ}}
+\uses{\cidref{JET.25}, \cidref{JET.26}}
+\lean{jet\allowbreak{}Lift, jet\allowbreak{}Lift\_\allowbreak{}C, jet\allowbreak{}Lift\_\allowbreak{}X, jet\allowbreak{}Lift\_\allowbreak{}Dtot, jet\allowbreak{}Lift\_\allowbreak{}unique, jet\_\allowbreak{}universal, DPow, DPow\_\allowbreak{}X}
+\status{definitions; proved.}
+\end{theorem}
+
+\begin{proposition}[\cid{JET.28}; the order]\label{jet:prop:ord}
+$\JA^{(n)}:=\OO[u^A_{\us}\mid|\us|\leqslant n]$ is the subalgebra of the elements $f(\xx,u^{(n)})$ of order at most $n$. $\JA^{(0)}=\OO[\uu]$,
+$\JA^{(n)}\subseteq\JA^{(n+1)}$, $\JA=\bigcup_n\JA^{(n)}$ and $\Dx\nu(\JA^{(n)})\subseteq\JA^{(n+1)}$.
+\src{\cite[\S4]{NJ}}
+\uses{\cidref{JET.25}, \cidref{JET.26}}
+\lean{jet\allowbreak{}Ord, jet\allowbreak{}Ord\_\allowbreak{}mono, X\_\allowbreak{}mem\_\allowbreak{}jet\allowbreak{}Ord, exists\_\allowbreak{}mem\_\allowbreak{}jet\allowbreak{}Ord, Dtot\_\allowbreak{}mem\_\allowbreak{}jet\allowbreak{}Ord, fld\allowbreak{}To\allowbreak{}Jet, range\_\allowbreak{}fld\allowbreak{}To\allowbreak{}Jet, fld\allowbreak{}To\allowbreak{}Jet\_\allowbreak{}injective}
+\status{definitions; proved.}
+\end{proposition}
+
+\begin{bpremark}[auxiliary declarations of \S4]\label{jet:aux:4}
+Auxiliary definitions and lemmas: the action of a derivation on the coefficients of a polynomial and the homomorphism of the universal property.
+\lean{coeff\allowbreak{}Der\allowbreak{}Fun, coeff\_\allowbreak{}coeff\allowbreak{}Der\allowbreak{}Fun, C\_\allowbreak{}smul\_\allowbreak{}tower, coeff\allowbreak{}Der, coeff\_\allowbreak{}coeff\allowbreak{}Der, coeff\allowbreak{}Der\_\allowbreak{}C, coeff\allowbreak{}Der\_\allowbreak{}X, derL\_\allowbreak{}commute, d\allowbreak{}Pow\_\allowbreak{}comm, DPow\_\allowbreak{}zero, DPow\_\allowbreak{}add\_\allowbreak{}single, DPow\_\allowbreak{}comm}
+\status{auxiliary; proved.}
+\end{bpremark}
+
+%======================================================================
+\section{Jet prolongations}
+
+\noindent\emph{Summation convention.} Over an index which is repeated in a term, once as an upper and once as a lower index, a summation is understood: over $\mu,\nu,\rho,\dots=1,\dots,D$, over $A,B,C,\dots=1,\dots,N$ and over the multi-indices $\us$, $\ut$, \dots\ (each symmetric multi-index is counted once; the sums are finite on every element). In $\pus A\us$ the index $A$ is a lower one and the multi-index $\us$ an upper one.
+
+\begin{proposition}[\cid{JET.29}; jet prolongation of a field]\label{jet:prop:psec}
+For a field $\psi$ let $(\hp^{(\infty)})^*\colon\JA\to\OO$ be the homomorphism of $\OO$-algebras with $u^A_{\us}\mapsto\partial_{\us}\psi^A$, i.e.
+$f(\xx,u^{(n)})\mapsto f(\xx,\psi^{(n)}(\xx))$ for $f\in\JA^{(n)}$. It extends $\hp^*$ and it is a homomorphism of differential algebras:
+$\px\nu\circ(\hp^{(\infty)})^*=(\hp^{(\infty)})^*\circ\Dx\nu$.
+\src{\cite[\S5 a), \S6 b)]{NJ}}
+\uses{\cidref{JET.16}, \cidref{JET.25}, \cidref{JET.26}, \cidref{JET.27}, \cidref{JET.28}}
+\lean{sec, sec\_\allowbreak{}C, sec\_\allowbreak{}X, sec\_\allowbreak{}Dtot, sec\_\allowbreak{}fld\allowbreak{}To\allowbreak{}Jet}
+\status{definitions; proved.}
+\end{proposition}
+
+\begin{theorem}[\cid{JET.29}; the fields separate the elements of the jet algebra]\label{jet:prop:sepa}
+Let $\OO=\K[\xx]$ or $\OO=\K\ps\xx$. Every finite system of values $c_{\us}\in\K$ is the system of the values at zero
+$(\partial_{\us}\psi)(0)$ of some $\psi\in\OO$, and an element of $\OO$ is determined by these values; in particular, $f\in\OO$ is a constant if $\px\mu f=0$ for all $\mu$. If $f\in\JA$ and $f(\xx,\psi^{(n)}(\xx))=0$ for every field $\psi$, then $f=0$.
+\src{\cite[\S5 b)]{NJ}}
+\uses{\cidref{JET.23}, \cidref{JET.29}}
+\lean{Has\allowbreak{}Jets, has\allowbreak{}Jets\_\allowbreak{}poly, has\allowbreak{}Jets\_\allowbreak{}pow, const\_\allowbreak{}of\_\allowbreak{}pd\_\allowbreak{}eq\_\allowbreak{}zero, sec\_\allowbreak{}separates, sec\_\allowbreak{}ext}
+\status{proved ($\K$ of characteristic zero).}
+\end{theorem}
+
+\begin{theorem}[\cid{JET.30}; jet prolongation of a vertically consistent map]\label{jet:thm:pmap}
+Let $\cH=(\cF,G)$ be a vertically consistent map such that $\cF$ is a diffeomorphism; more generally, let $G^A\in\JA$. There is a unique homomorphism of
+$\K$-algebras $\Hs\colon\JA\to\JA$ with $\Hs|_{\OO}=\cF^*$, $\Hs u^A=G^A$ and
+\[ \Dx\nu(\Hs f)=\px\nu\cF^\rho(\xx)\;\Hs(\Dx\rho f)\qquad(f\in\JA). \]
+$(\mathrm{pr}_1)$ If $G^A\in\JA^{(0)}$, then $\Hs(\JA^{(n)})\subseteq\JA^{(n)}$ for all $n$. $(\mathrm{pr}_2)$ If $\psi'$ is the transformed field, then
+$\cF^*\bigl(f(\xx,\psi'^{(n)}(\xx))\bigr)=(\Hs f)(\xx,\psi^{(n)}(\xx))$ for $f\in\JA$, and (in characteristic zero) $\Hs$ is the only homomorphism of $\K$-algebras with this
+property for all fields $\psi$. The prolongation respects the identity and the compositions.
+\src{\cite[\S5 b), \S8 f)]{NJ}}
+\uses{\cidref{JET.10}, \cidref{JET.13}, \cidref{JET.17}, \cidref{JET.26}, \cidref{JET.28}, \cidref{JET.29}}
+\lean{chain\_\allowbreak{}aut, inv\allowbreak{}Jac, jac\_\allowbreak{}mul\_\allowbreak{}inv\allowbreak{}Jac, prol\allowbreak{}Map, prol\allowbreak{}Map\_\allowbreak{}C, prol\allowbreak{}Map\_\allowbreak{}X\_\allowbreak{}zero, Dtot\_\allowbreak{}prol\allowbreak{}Map, prol\allowbreak{}Map\_\allowbreak{}exists\allowbreak{}Unique, prol\allowbreak{}Map\_\allowbreak{}mem\_\allowbreak{}jet\allowbreak{}Ord, sec\_\allowbreak{}prol\allowbreak{}Map, prol\allowbreak{}Map\_\allowbreak{}id, prol\allowbreak{}Map\_\allowbreak{}comp, prol\allowbreak{}Map\_\allowbreak{}unique\_\allowbreak{}of\_\allowbreak{}fields}
+\status{definitions; proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{JET.31}; jet prolongation of a vector field]\label{jet:thm:pvf}
+For $Z=X^\mu\,\px\mu+Y^A\,\pu A$ on $\OO[\uu]$ (more generally, for $X^\mu,Y^A\in\JA$) let
+\[ Z^{(\infty)}=X^\mu\,\px\mu+\Ytt^A_{\us}\,\pus A\us,\qquad \Ytt^A_{\us}=\cD_{\us}(Y^A-u^A_\mu X^\mu)+u^A_{\us\mu}X^\mu. \]
+Then $\Ytt^A_{\underline0}=Y^A$, $\Ytt^A_{\us\nu}=\Dx\nu\Ytt^A_{\us}-u^A_{\us\rho}\,\Dx\nu X^\rho$, and $Z^{(\infty)}$ is the unique derivation of $\JA$ which has the components $X^\mu$, $Y^A$ on $x^\mu$,
+$u^A$ and satisfies $[Z^{(\infty)},\Dx\nu]=-(\Dx\nu X^\rho)\,\Dx\rho$. If $X^\mu,Y^A\in\OO[\uu]$, then $Z^{(\infty)}$ extends $Z$ and $Z^{(\infty)}(\JA^{(n)})\subseteq\JA^{(n)}$ for all $n$; its flow extends the
+flow of $Z$ and preserves every $\JA^{(n)}$ $(\mathrm{pr}_1)$.
+\src{\cite[\S5 b), \S6 b)]{NJ}}
+\uses{\cidref{JET.11}, \cidref{JET.25}, \cidref{JET.26}, \cidref{JET.28}, \cidref{JET.35}}
+\lean{prol, prol\_\allowbreak{}inl, prol\_\allowbreak{}inr, prol\_\allowbreak{}zero, prol\_\allowbreak{}rec, prol\_\allowbreak{}br, prol\_\allowbreak{}unique, prolF0, prolF0\_\allowbreak{}preserves, prolF0\_\allowbreak{}fld\allowbreak{}To\allowbreak{}Jet, flow\_\allowbreak{}prolF0, flow\_\allowbreak{}prolF0\_\allowbreak{}mem}
+\status{definitions; proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{JET.32}; jet prolongation of a flow]\label{jet:thm:flows}
+Let $Z=X^\mu(\xx,\uu)\,\px\mu+Y^A(\xx,\uu)\,\pu A$ with the flow $(\cF_{(\varepsilon)},G_{(\varepsilon)})$. The flow of $Z^{(\infty)}$ satisfies the chain rule
+\[ \Dx\nu\bigl(e^{\varepsilon Z^{(\infty)}}f\bigr)=\bigl(\Dx\nu\,e^{\varepsilon Z^{(\infty)}}x^\rho\bigr)\,e^{\varepsilon Z^{(\infty)}}(\Dx\rho f)\qquad(f\in\JA). \]
+$(\mathrm{pr}_2)$ If $\psi'=\psi'_{(\varepsilon)}$ is the transformed field, $\psi'(\cF_{(\varepsilon)}(\xx,\psi(\xx)))=G_{(\varepsilon)}(\xx,\psi(\xx))$, then for every $f\in\JA$ the substitution
+$\xx\mapsto\cF_{(\varepsilon)}(\xx,\psi(\xx))$ transforms $f(\xx,\psi'^{(n)}(\xx))$ into $(e^{\varepsilon Z^{(\infty)}}f)(\xx,\psi^{(n)}(\xx))$. The flow $e^{\varepsilon Z^{(\infty)}}$ is the only map $\JA\to\JA\ps\varepsilon$ with
+this property for all fields $\psi$. The same holds for $X^\mu,Y^A\in\JA$.
+\src{\cite[\S5 b)]{NJ}}
+\uses{\cidref{JET.03}, \cidref{JET.18}, \cidref{JET.29}, \cidref{JET.31}}
+\lean{jet\allowbreak{}Flow, jet\allowbreak{}Flow\_\allowbreak{}apply, derivative\_\allowbreak{}jet\allowbreak{}Flow, jet\allowbreak{}Flow\_\allowbreak{}chain, flow\allowbreak{}At, secE, eps\allowbreak{}Ext\_\allowbreak{}flow\allowbreak{}Field, eq\_\allowbreak{}flow\allowbreak{}Field\_\allowbreak{}iff, eps\allowbreak{}Ext\_\allowbreak{}secE\_\allowbreak{}flow\allowbreak{}Field, jet\allowbreak{}Flow\_\allowbreak{}unique}
+\status{proved ($\K$ of characteristic zero).}
+\end{theorem}
+
+\begin{proposition}[\cid{JET.31}; the first order]\label{jet:prop:pfield}
+For $f\in\JA$ and $\varepsilon^2=0$: $f(\xx,(\psi+\varepsilon\,\delta_Z\psi)^{(n)})=f(\xx,\psi^{(n)})+\varepsilon\bigl[(Z^{(\infty)}f)(\xx,\psi^{(n)})-X^{(\psi)}(f(\xx,\psi^{(n)}))\bigr]$, and $Z^{(\infty)}$ is the only
+generalized vector field with this property for all fields $\psi$.
+\src{\cite[\S5 b), \S7]{NJ}}
+\uses{\cidref{JET.18}, \cidref{JET.29}, \cidref{JET.31}, \cidref{JET.50}}
+\lean{sec\_\allowbreak{}act\_\allowbreak{}evo, sec\_\allowbreak{}act\_\allowbreak{}prol, sec\allowbreak{}Eps\_\allowbreak{}prolF0, prolF0\_\allowbreak{}unique\_\allowbreak{}of\_\allowbreak{}fields}
+\status{proved in any characteristic; the uniqueness in characteristic zero.}
+\end{proposition}
+
+\begin{bpremark}[auxiliary declarations of \S5]\label{jet:aux:5}
+Auxiliary definitions and lemmas: the inverse of the Jacobian matrix, the values at zero of the coefficients, the extension of a homomorphism $\mathcal O\to\mathcal O[\![\varepsilon]\!]$ to $\mathcal O[\![\varepsilon]\!]$.
+\lean{Coord.\allowbreak{}act\_\allowbreak{}eq\_\allowbreak{}sum, hor\allowbreak{}Lift, hor\allowbreak{}Lift\_\allowbreak{}apply, hor\allowbreak{}Lift\_\allowbreak{}C, hor\allowbreak{}Lift\_\allowbreak{}X, hor\allowbreak{}Lift\_\allowbreak{}br, conj\allowbreak{}Der, conj\allowbreak{}Der\_\allowbreak{}apply, act\_\allowbreak{}inv\allowbreak{}Jac, br\_\allowbreak{}inv\allowbreak{}Jac, hor\allowbreak{}Lift\_\allowbreak{}inv\allowbreak{}Jac\_\allowbreak{}comm, CK, CK\_\allowbreak{}apply, prol\allowbreak{}Map\_\allowbreak{}Dtot, powCC, powCC\_\allowbreak{}apply, cc\allowbreak{}Map, cc\allowbreak{}Map\_\allowbreak{}eq\_\allowbreak{}zero, shiftE, Dtot\_\allowbreak{}eq\_\allowbreak{}add, cc\allowbreak{}Map\_\allowbreak{}shiftE, coeff\allowbreak{}Der\_\allowbreak{}shiftE, c\allowbreak{}Pow, coeff\_\allowbreak{}c\allowbreak{}Pow, c\allowbreak{}Pow\_\allowbreak{}shiftE, cc\allowbreak{}Map\_\allowbreak{}c\allowbreak{}Pow, polyCC, polyCC\_\allowbreak{}apply, eps\allowbreak{}Fun, eps\allowbreak{}Fun\_\allowbreak{}C, eps\allowbreak{}Fun\_\allowbreak{}mul, coeff\_\allowbreak{}eps\allowbreak{}Ext, eps\allowbreak{}Ext\_\allowbreak{}C, coeff\_\allowbreak{}mul\_\allowbreak{}eps\allowbreak{}Ext, coeff\_\allowbreak{}eps\allowbreak{}Ext\_\allowbreak{}eq, eps\allowbreak{}Ext\_\allowbreak{}injective, eps\allowbreak{}Inv, eps\allowbreak{}Ext\_\allowbreak{}eps\allowbreak{}Inv, eps\allowbreak{}Equiv\_\allowbreak{}apply, eps\allowbreak{}Ext\_\allowbreak{}symm, coeff\_\allowbreak{}zero\_\allowbreak{}mul', cD, coeff\_\allowbreak{}cD, cD\_\allowbreak{}mul, cD\_\allowbreak{}derivative, derivative\_\allowbreak{}flowL, eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}derivative, coeff\_\allowbreak{}zero\_\allowbreak{}jet\allowbreak{}Flow, prol\_\allowbreak{}act\_\allowbreak{}Dtot, coeff\_\allowbreak{}flow\allowbreak{}At, coeff\_\allowbreak{}zero\_\allowbreak{}base\allowbreak{}Flow, secE\_\allowbreak{}C, secE\_\allowbreak{}X, secE\_\allowbreak{}X\_\allowbreak{}zero, cD\_\allowbreak{}secE\_\allowbreak{}X, cD\_\allowbreak{}flow\allowbreak{}At, cD\_\allowbreak{}eps\allowbreak{}Ext, base\allowbreak{}Flow\_\allowbreak{}jac\_\allowbreak{}inj, coeff\_\allowbreak{}one\_\allowbreak{}flow\allowbreak{}Field, xi0, eta0, flow\allowbreak{}At\_\allowbreak{}fld\allowbreak{}To\allowbreak{}Jet, eps\allowbreak{}Ext\_\allowbreak{}eq\_\allowbreak{}id, secE\_\allowbreak{}congr}
+\status{auxiliary; proved.}
+\end{bpremark}
+
+%======================================================================
+\section{Total derivatives and generalized vector fields}
+
+\noindent\emph{Summation convention.} Over an index which is repeated in a term, once as an upper and once as a lower index, a summation is understood: over $\mu,\nu,\rho,\dots=1,\dots,D$, over $A,B,C,\dots=1,\dots,N$ and over the multi-indices $\us$, $\ut$, \dots\ (each symmetric multi-index is counted once; the sums are finite on every element). In $\pus A\us$ the index $A$ is a lower one and the multi-index $\us$ an upper one.
+
+\begin{definition}[\cid{JET.33}; generalized vector fields]\label{jet:def:gvf}
+A generalized vector field is $\tZ=\Xt^\mu\,\px\mu+\Yt^A_{\us}\,\pus A\us$ with arbitrary $\Xt^\mu,\Yt^A_{\us}\in\JA$. It acts on $\JA$ by
+$\tZ(f)=\Xt^\mu\,\px\mu f+\Yt^A_{\us}\,\pus A\us f$, a finite sum for every $f$. The generalized vector fields are exactly the derivations of $\JA$, with
+$\Xt^\mu=\tZ(x^\mu)$ and $\Yt^A_{\us}=\tZ(u^A_{\us})$, and the commutator has the components
+$\Xt^\mu=\tZ_1(\Xt_2^\mu)-\tZ_2(\Xt_1^\mu)$, $\Yt^A_{\us}=\tZ_1(\Yt^A_{2,\us})-\tZ_2(\Yt^A_{1,\us})$.
+\src{\cite[\S6 a)]{NJ}}
+\uses{\cidref{JET.02}, \cidref{JET.25}}
+\lean{jet\_\allowbreak{}act\_\allowbreak{}C}
+\status{definition; proved (the general statements of Proposition~\ref{jet:prop:der} for the coordinates $x^\mu$, $u^A_{\us}$).}
+\end{definition}
+
+\begin{proposition}[\cid{JET.26}; properties of the total derivatives]\label{jet:prop:tot}
+$\Dx\nu(\JA^{(n)})\subseteq\JA^{(n+1)}$; $\px\nu\bigl(f(\xx,\psi^{(n)}(\xx))\bigr)=(\Dx\nu f)(\xx,\psi^{(n+1)}(\xx))$ for $f\in\JA^{(n)}$ and every field $\psi$; $[\Dx\alpha,\Dx\beta]=0$;
+$\cD_{\um}u^A=u^A_{\um}$.
+\src{\cite[\S6 b)]{NJ}}
+\uses{\cidref{JET.26}, \cidref{JET.28}, \cidref{JET.29}, \cidref{JET.33}}
+\lean{Dtot\_\allowbreak{}comm, sec\_\allowbreak{}Dtot, Dtot\_\allowbreak{}mem\_\allowbreak{}jet\allowbreak{}Ord, DPow\_\allowbreak{}X}
+\status{proved.}
+\end{proposition}
+
+\begin{proposition}[\cid{JET.31}; the components of the prolonged vector field]\label{jet:cor:comp}
+$\Ytt^A_{\us}=\cD_{\us}(Y^A-u^A_\mu X^\mu)+u^A_{\us\mu}X^\mu$ is the solution of the recursion $\Ytt^A_{\us\nu}=\Dx\nu\Ytt^A_{\us}-u^A_{\us\rho}\,\Dx\nu X^\rho$ with $\Ytt^A_{\underline0}=Y^A$.
+\src{\cite[\S6 b), Corollary]{NJ}}
+\uses{\cidref{JET.26}, \cidref{JET.31}}
+\lean{prol\_\allowbreak{}inr, prol\_\allowbreak{}rec}
+\status{proved.}
+\end{proposition}
+
+\begin{proposition}[\cid{JET.34}; tempered generalized vector fields]\label{jet:prop:temp}
+$\tZ$ is \emph{tempered} if there is $n_0$ with $\tZ(\JA^{(n)})\subseteq\JA^{(n)}$ for all $n\geqslant n_0$; equivalently, $\Xt^\mu\in\JA^{(n)}$ and $\Yt^A_{\us}\in\JA^{(n)}$ for
+$|\us|\leqslant n$, $n\geqslant n_0$. Then the flow of $\tZ$ preserves $\JA^{(n)}$ for $n\geqslant n_0$. The commutator of two tempered fields is tempered. The jet prolongation of a vector field on $\OO[\uu]$ is tempered with
+$n_0=0$; $\Dx\mu$ is not tempered (for $N\geqslant1$).
+\src{\cite[\S6 c), \S7]{NJ}}
+\uses{\cidref{JET.03}, \cidref{JET.28}, \cidref{JET.31}, \cidref{JET.33}}
+\lean{Is\allowbreak{}Tempered, is\allowbreak{}Tempered\_\allowbreak{}iff, Is\allowbreak{}Tempered.\allowbreak{}br, Is\allowbreak{}Tempered.\allowbreak{}flow\_\allowbreak{}mem, prol\_\allowbreak{}mem\_\allowbreak{}jet\allowbreak{}Ord, prol\_\allowbreak{}preserves, prol\_\allowbreak{}is\allowbreak{}Tempered, Dtot\_\allowbreak{}not\_\allowbreak{}is\allowbreak{}Tempered}
+\status{definitions; proved.}
+\end{proposition}
+
+\begin{bpremark}[auxiliary declarations of \S6]\label{jet:aux:6}
+Auxiliary lemmas on the preservation of the order.
+\lean{preserves\_\allowbreak{}jet\allowbreak{}Ord\_\allowbreak{}iff, fld\allowbreak{}To\allowbreak{}Jet\_\allowbreak{}mem}
+\status{auxiliary; proved.}
+\end{bpremark}
+
+%======================================================================
+\section{Vertical--horizontal decomposition and evolutionary vector fields}
+
+\noindent\emph{Summation convention.} Over an index which is repeated in a term, once as an upper and once as a lower index, a summation is understood: over $\mu,\nu,\rho,\dots=1,\dots,D$, over $A,B,C,\dots=1,\dots,N$ and over the multi-indices $\us$, $\ut$, \dots\ (each symmetric multi-index is counted once; the sums are finite on every element). In $\pus A\us$ the index $A$ is a lower one and the multi-index $\us$ an upper one.
+
+\begin{definition}[\cid{JET.35}; horizontal and vertical part; characteristic]\label{jet:def:hv}
+$\tZ=\tZ^{(\mathrm{hor})}+\tZ^{(\mathrm{ver})}$ with $\tZ^{(\mathrm{hor})}=\Xt^\mu\,\Dx\mu$ and $\tZ^{(\mathrm{ver})}=\Vt^A_{\us}\,\pus A\us$, $\Vt^A_{\us}=\Yt^A_{\us}-u^A_{\us\mu}\,\Xt^\mu$. $\tZ$ is
+\emph{vertical} if $\Xt^\mu=0$. The \emph{characteristic} of $X^\mu\,\px\mu+Y^A\,\pu A$ is $\Vt^A=Y^A-u^A_\mu X^\mu$.
+\src{\cite[\S7]{NJ}}
+\uses{\cidref{JET.26}, \cidref{JET.33}}
+\lean{Is\allowbreak{}Vertical, hor, ver, hor\_\allowbreak{}inl, hor\_\allowbreak{}inr, ver\_\allowbreak{}is\allowbreak{}Vertical, hor\_\allowbreak{}add\_\allowbreak{}ver, act\_\allowbreak{}hor, char\allowbreak{}Of}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{proposition}[\cid{JET.35}; the decomposition of a jet prolongation]\label{jet:prop:hvprol}
+For a vector field $Z$ on $\OO[\uu]$: $Z^{(\infty)}=X^\mu\,\Dx\mu+(\cD_{\us}\Vt^A)\,\pus A\us$, where $\Vt^A$ is the characteristic of $Z$, and
+$\Vt^A(\xx,\psi^{(1)}(\xx))=\delta_Z\psi^A(\xx)$ for every field $\psi$. Both parts map $\JA^{(n)}$ to $\JA^{(n+1)}$.
+\src{\cite[\S7]{NJ}}
+\uses{\cidref{JET.18}, \cidref{JET.28}, \cidref{JET.31}, \cidref{JET.34}, \cidref{JET.35}, \cidref{JET.36}}
+\lean{ver\_\allowbreak{}prol, sec\_\allowbreak{}char\allowbreak{}Of, prolF0\_\allowbreak{}hor\_\allowbreak{}mem, prolF0\_\allowbreak{}ver\_\allowbreak{}mem}
+\status{proved.}
+\end{proposition}
+
+\begin{theorem}[\cid{JET.36}; horizontally constant and evolutionary vector fields]\label{jet:thm:evo}
+A vertical generalized vector field $\tV=\Vt^A_{\us}\,\pus A\us$ is \emph{horizontally constant} if $[\Dx\mu,\tV]=0$ for all $\mu$. This holds if and only if
+$\Vt^A_{\us\mu}=\Dx\mu\Vt^A_{\us}$ for all $A,\us,\mu$, if and only if $\Vt^A_{\us}=\cD_{\us}\Vt^A$ for some $\Vt^A\in\JA$, i.e. if and only if $\tV$ is the \emph{evolutionary
+vector field} with the characteristic $(\Vt^A)$.
+\src{\cite[\S7, Theorem]{NJ}}
+\uses{\cidref{JET.26}, \cidref{JET.33}, \cidref{JET.35}}
+\lean{Is\allowbreak{}Hor\allowbreak{}Const, is\allowbreak{}Hor\allowbreak{}Const\_\allowbreak{}iff, evo, evo\_\allowbreak{}inl, evo\_\allowbreak{}inr, evo\_\allowbreak{}is\allowbreak{}Vertical, evo\_\allowbreak{}is\allowbreak{}Hor\allowbreak{}Const, is\allowbreak{}Hor\allowbreak{}Const\_\allowbreak{}iff\_\allowbreak{}evo}
+\status{definitions; proved.}
+\end{theorem}
+
+\begin{proposition}[\cid{JET.36}; the commutator of evolutionary vector fields]\label{jet:cor:brevo}
+The commutator of the evolutionary vector fields with the characteristics $(\Vt^A)$ and $(\widetilde W^A)$ is the evolutionary vector field with the characteristic
+$\tV(\widetilde W^A)-\widetilde W(\Vt^A)$.
+\src{\cite[\S7, Corollary]{NJ}}
+\uses{\cidref{JET.33}, \cidref{JET.36}}
+\lean{br\_\allowbreak{}evo}
+\status{proved.}
+\end{proposition}
+
+\begin{theorem}[\cid{JET.37}; evolutionary equations]\label{jet:thm:evoleq}
+Let $\tV$ be the evolutionary vector field with the characteristic $(\Vt^A)$, $\Vt^A\in\JA$. For every field $\psi$ the system
+\[ \frac\partial{\partial t}\psi^A(\xx;t)=\Vt^A\bigl(\xx,\psi^{(n)}(\xx;t)\bigr),\qquad\psi^A(\xx;0)=\psi^A(\xx), \]
+has a unique solution $\psi(\xx;t)\in\OO\ps t^{\times N}$. For every $f\in\JA$ one has $f(\xx,\psi^{(\infty)}(\xx;t))=(e^{t\tV}f)(\xx,\psi^{(\infty)}(\xx))$, and
+$\frac\partial{\partial t}\partial_{\us}\psi^A(\xx;t)=(\cD_{\us}\Vt^A)(\xx,\psi^{(\infty)}(\xx;t))$.
+\src{\cite[\S7]{NJ}}
+\uses{\cidref{JET.03}, \cidref{JET.29}, \cidref{JET.32}, \cidref{JET.36}}
+\lean{base\allowbreak{}Flow\_\allowbreak{}zero, secE\_\allowbreak{}evolution, derivative\_\allowbreak{}secE\_\allowbreak{}evolution, derivative\_\allowbreak{}secE\_\allowbreak{}evolution\_\allowbreak{}X, evolution\_\allowbreak{}eq, evolution\_\allowbreak{}unique}
+\status{proved ($\K$ of characteristic zero).}
+\end{theorem}
+
+\begin{bpremark}[auxiliary declarations of \S7]\label{jet:aux:7}
+Auxiliary lemmas on the components of the decomposition.
+\lean{act\_\allowbreak{}DtotC\_\allowbreak{}apply, br\_\allowbreak{}DtotC\_\allowbreak{}inl, br\_\allowbreak{}DtotC\_\allowbreak{}inr, der\_\allowbreak{}sum\_\allowbreak{}apply}
+\status{auxiliary; proved.}
+\end{bpremark}
+
+%======================================================================
+\section{The variational bicomplex}
+
+\noindent\emph{Summation convention.} Over an index which is repeated in a term, once as an upper and once as a lower index, a summation is understood: over $\mu,\nu,\rho,\dots=1,\dots,D$, over $A,B,C,\dots=1,\dots,N$ and over the multi-indices $\us$, $\ut$, \dots\ (each symmetric multi-index is counted once; the sums are finite on every element). In $\pus A\us$ the index $A$ is a lower one and the multi-index $\us$ an upper one.
+
+\begin{definition}[\cid{JET.38}; differential forms over the jet algebra]\label{jet:def:jforms}
+$\Omega^\bullet(\JA):=\JA\otimes\Lambda^\bullet[dx^\mu,du^A_{\us}]$ with the exterior differential $d=\px\mu\otimes dx^\mu+\pus A\us\otimes du^A_{\us}$ and, for a generalized
+vector field $\tZ=\Xt^\mu\px\mu+\Yt^A_{\us}\pus A\us$, the operations $\iota_{\tZ}$ ($\iota_{\tZ}f=0$, $\iota_{\tZ}dx^\mu=\Xt^\mu$, $\iota_{\tZ}du^A_{\us}=\Yt^A_{\us}$) and
+$L_{\tZ}=d\,\iota_{\tZ}+\iota_{\tZ}d$. All formulas of \S1 hold for them. $L_{\Dx\mu}dx^\nu=0$, $L_{\Dx\mu}du^A_{\us}=du^A_{\us\mu}$ and $L_{\Dx\mu}L_{\Dx\nu}=L_{\Dx\nu}L_{\Dx\mu}$.
+\src{\cite[\S8 a), e)]{NJ}}
+\uses{\cidref{JET.04}, \cidref{JET.05}, \cidref{JET.07}, \cidref{JET.08}, \cidref{JET.25}, \cidref{JET.33}}
+\lean{JForm, dx, du, d\_\allowbreak{}ofB\_\allowbreak{}x, d\_\allowbreak{}ofB\_\allowbreak{}X, d\_\allowbreak{}dx, d\_\allowbreak{}du, LD, iD, LD\_\allowbreak{}ofB, LD\_\allowbreak{}dx, LD\_\allowbreak{}du, LD\_\allowbreak{}comm, Coord.\allowbreak{}d\_\allowbreak{}eq\_\allowbreak{}fam\allowbreak{}Sum}
+\status{definitions; proved (the general statements of \S1 for the coordinates $x^\mu$, $u^A_{\us}$).}
+\end{definition}
+
+\begin{theorem}[\cid{JET.39}; the horizontal differential]\label{jet:thm:dh}
+$d^h:=dx^\mu\circ L_{\Dx\mu}$ is a derivation of $\Omega^\bullet(\JA)$ of degree $1$ with $d^hf=\Dx\mu f\,dx^\mu$ for $f\in\JA$, $(d^h)^2=0$ and $d^hd=-d\,d^h$. It is the only derivation of degree $1$ with
+the first and the third property. $d^hdx^\mu=0$, $d^hdu^A_{\us}=-du^A_{\us\mu}\,dx^\mu$.
+\src{\cite[\S8 b)]{NJ}}
+\uses{\cidref{JET.06}, \cidref{JET.26}, \cidref{JET.38}}
+\lean{dh, dh\_\allowbreak{}apply, dh\_\allowbreak{}is\allowbreak{}Odd\allowbreak{}Der, dh\_\allowbreak{}ofB, dh\_\allowbreak{}dx, dh\_\allowbreak{}du, dh\_\allowbreak{}d, dh\_\allowbreak{}dh, dh\_\allowbreak{}unique}
+\status{definitions; proved.}
+\end{theorem}
+
+\begin{proposition}[\cid{JET.40}; the vertical differential]\label{jet:prop:dv}
+$d^v:=d-d^h$ is a derivation of degree $1$, $(d^v)^2=0$, $d^vd^h=-d^hd^v$, $d^vd=-d\,d^v$, $d^vdx^\mu=0$ and $d^vf=0$ for $f\in\OO$. Moreover
+$d^vu^A_{\us}=du^A_{\us}-u^A_{\us\mu}\,dx^\mu$, $d^vf=(\pus A\us f)\,d^vu^A_{\us}$ for $f\in\JA$, and $d^hd^vu^A_{\us}=dx^\mu\,d^vu^A_{\us\mu}$.
+\src{\cite[\S8 c)]{NJ}}
+\uses{\cidref{JET.38}, \cidref{JET.39}}
+\lean{dv, dv\_\allowbreak{}apply, d\_\allowbreak{}eq\_\allowbreak{}dh\_\allowbreak{}add\_\allowbreak{}dv, dv\_\allowbreak{}is\allowbreak{}Odd\allowbreak{}Der, dv\_\allowbreak{}dv, dv\_\allowbreak{}dh, dv\_\allowbreak{}d, dv\_\allowbreak{}dx, th, th\_\allowbreak{}eq, du\_\allowbreak{}eq, dv\_\allowbreak{}th, dh\_\allowbreak{}th, dv\_\allowbreak{}ofB, dv\_\allowbreak{}ofB\_\allowbreak{}C}
+\status{definitions; proved.}
+\end{proposition}
+
+\begin{proposition}[\cid{JET.40}; the generators $dx^\mu$, $d^vu^A_{\us}$]\label{jet:prop:contact}
+The substitution $dx^\mu\mapsto dx^\mu$, $du^A_{\us}\mapsto d^vu^A_{\us}$, identical on $\JA$, is an automorphism of the algebra $\Omega^\bullet(\JA)$; hence
+$\Omega^\bullet(\JA)\cong\JA\otimes\Lambda^\bullet[dx^\mu,d^vu^A_{\us}]$, and under this isomorphism $d^v=\pus A\us\otimes d^vu^A_{\us}$. Two derivations of the same degree which coincide on $\JA$, on $dx^\mu$ and on $d^vu^A_{\us}$ are
+equal.
+\src{\cite[\S8 c)]{NJ}}
+\uses{\cidref{JET.38}, \cidref{JET.40}}
+\lean{contact\allowbreak{}Equiv, contact\allowbreak{}Equiv\_\allowbreak{}ofB, contact\allowbreak{}Equiv\_\allowbreak{}dx, contact\allowbreak{}Equiv\_\allowbreak{}du, rel\allowbreak{}Der\_\allowbreak{}ext\_\allowbreak{}th, form\_\allowbreak{}induction\_\allowbreak{}th, dv\_\allowbreak{}ofB\_\allowbreak{}mul}
+\status{definitions; proved.}
+\end{proposition}
+
+\begin{proposition}[\cid{JET.41}; the horizontal--vertical bigrading]\label{jet:prop:bi}
+$\Omega^{(p,q)}(\JA^{(n)})$ is the span of the forms
+\[ f\,dx^{\mu_1}\cdots dx^{\mu_p}\,d^vu^{A_1}_{\us_1}\cdots d^vu^{A_q}_{\us_q},\qquad f\in\JA^{(n)},\ |\us_i|<n, \]
+and $\Omega^{(p,q)}(\JA)=\bigcup_n\Omega^{(p,q)}(\JA^{(n)})$. Then $\Omega^\bullet(\JA)=\bigoplus_{p,q}\Omega^{(p,q)}(\JA)$,
+$\Omega^{(p,q)}\Omega^{(p',q')}\subseteq\Omega^{(p+p',q+q')}$, $\Omega^{(p,q)}(\JA)=0$ for $p>D$, and
+\begin{align*}
+d^h&\colon\Omega^{(p,q)}(\JA^{(n)})\to\Omega^{(p+1,q)}(\JA^{(n+1)}),\\
+d^v&\colon\Omega^{(p,q)}(\JA^{(n)})\to\Omega^{(p,q+1)}(\JA^{(n+1)}).
+\end{align*}
+\src{\cite[\S8 d)]{NJ}}
+\uses{\cidref{JET.28}, \cidref{JET.39}, \cidref{JET.40}}
+\lean{dxs, ths, biN, biN\_\allowbreak{}mono, mul\_\allowbreak{}mem\_\allowbreak{}biN, dh\_\allowbreak{}mem\_\allowbreak{}biN, dv\_\allowbreak{}mem\_\allowbreak{}biN, biN\_\allowbreak{}eq\_\allowbreak{}bot, bi, mem\_\allowbreak{}bi, mul\_\allowbreak{}mem\_\allowbreak{}bi, i\allowbreak{}Sup\_\allowbreak{}bi, bi\_\allowbreak{}is\allowbreak{}Internal}
+\status{definitions; proved ($\K$ of characteristic zero for the direct sum).}
+\end{proposition}
+
+\begin{theorem}[\cid{JET.40}; Theorem A and Corollary A]\label{jet:thm:A}
+$d^v\iota_{\Dx\mu}=-\iota_{\Dx\mu}d^v$ for all $\mu$ (Theorem A). Consequently $d^vL_{\Dx\mu}=L_{\Dx\mu}d^v$, $d^hL_{\Dx\mu}=L_{\Dx\mu}d^h$ and
+$L_{\Dx\mu}=d^h\iota_{\Dx\mu}+\iota_{\Dx\mu}d^h$ (Corollary A). On $\Omega^{(D,q)}(\JA)$: $d^h=0$ and $L_{\Dx\mu}=d^h\iota_{\Dx\mu}$.
+\src{\cite[\S8 e), Theorem A, Corollary A]{NJ}}
+\uses{\cidref{JET.26}, \cidref{JET.38}, \cidref{JET.39}, \cidref{JET.40}}
+\lean{iD\_\allowbreak{}th, theoremA\_\allowbreak{}jet, LD\_\allowbreak{}dv, LD\_\allowbreak{}dh, LD\_\allowbreak{}d, LD\_\allowbreak{}eq, dh\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}top, LD\_\allowbreak{}top}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{JET.36}; Theorem B and Corollary B]\label{jet:thm:B}
+Let $\tV$ be a vertical generalized vector field. The following are equivalent: (a) $\tV$ is horizontally constant; (b) $d^h\iota_{\tV}=-\iota_{\tV}d^h$; (c) $d^hL_{\tV}=L_{\tV}d^h$ (Theorem B). If they hold, then
+$L^v_{\tV}=L_{\tV}$ (Corollary B).
+\src{\cite[\S8 e), Theorem B, Corollary B]{NJ}}
+\uses{\cidref{JET.36}, \cidref{JET.38}, \cidref{JET.39}, \cidref{JET.42}}
+\lean{theoremB\_\allowbreak{}ab, theoremB\_\allowbreak{}ac, dh\_\allowbreak{}lie\_\allowbreak{}sub, corollaryB}
+\status{proved.}
+\end{theorem}
+
+\begin{proposition}[\cid{JET.42}; the vertical Lie derivative]\label{jet:prop:dvL}
+For a vertical $\tV$ let $L^v_{\tV}:=d^v\iota_{\tV}+\iota_{\tV}d^v$, a derivation of degree $0$. $L^v_{\pus A\us}f=\pus A\us f$, $L^v_{\pus A\us}dx^\mu=0$, $L^v_{\pus A\us}d^vu^B_{\urh}=0$, and for every form $\gamma$ (the sum is finite)
+\[ d^v\gamma=(d^vu^A_{\us})\,L^v_{\pus A\us}\gamma=L^v_{\pus A\us}\bigl((d^vu^A_{\us})\,\gamma\bigr). \]
+\src{\cite[\S8 e)]{NJ}}
+\uses{\cidref{JET.38}, \cidref{JET.40}}
+\lean{lieV, lieV\_\allowbreak{}apply, lieV\_\allowbreak{}is\allowbreak{}Even\allowbreak{}Der, lie\_\allowbreak{}eq\_\allowbreak{}lieV\_\allowbreak{}add, lieV\_\allowbreak{}ofB, lieV\_\allowbreak{}dx, lieV\_\allowbreak{}th, duC, Lv, Lv\_\allowbreak{}ofB, Lv\_\allowbreak{}dx, Lv\_\allowbreak{}th, Lv\_\allowbreak{}is\allowbreak{}Even\allowbreak{}Der, loc\allowbreak{}Fin\_\allowbreak{}Lv, dv\_\allowbreak{}eq\_\allowbreak{}fam\allowbreak{}Sum, dv\_\allowbreak{}eq\_\allowbreak{}sum, Lv\_\allowbreak{}th\_\allowbreak{}mul}
+\status{definitions; proved.}
+\end{proposition}
+
+\begin{theorem}[\cid{JET.43}; Theorem C: coordinate independence]\label{jet:thm:C}
+Let $\cH=(\cF,G)$ be a vertically consistent map such that $\cF$ is a diffeomorphism (more generally, let $G^A\in\JA$), and let $\Hs$ be the pullback of forms over $\JA$ which extends the prolongation $\Hs\colon\JA\to\JA$. Then
+$\Hs d=d\,\Hs$, $\Hs d^h=d^h\Hs$ and $\Hs d^v=d^v\Hs$. $\Hs d^vu^A=d^vG^A$.
+\src{\cite[\S8 f), Theorem C]{NJ}}
+\uses{\cidref{JET.09}, \cidref{JET.30}, \cidref{JET.39}, \cidref{JET.40}}
+\lean{is\allowbreak{}Chain\_\allowbreak{}jet, prolF, prolF\_\allowbreak{}ofB, prolF\_\allowbreak{}dx, prolF\_\allowbreak{}is\allowbreak{}Chain, prolF\_\allowbreak{}d, prolF\_\allowbreak{}dh\_\allowbreak{}ofB, theoremC\_\allowbreak{}dh, theoremC\_\allowbreak{}dv, prolF\_\allowbreak{}th\_\allowbreak{}zero}
+\status{definitions; proved.}
+\end{theorem}
+
+\begin{proposition}[\cid{JET.43}; pullback by a field]\label{jet:cor:secform}
+Let $(\hp^{(\infty)})^*\colon\Omega^\bullet(\JA)\to\Omega^\bullet(\OO)$ be the pullback which extends $(\hp^{(\infty)})^*\colon\JA\to\OO$. Then $(\hp^{(\infty)})^*d=d\,(\hp^{(\infty)})^*$,
+$(\hp^{(\infty)})^*d^h=d\,(\hp^{(\infty)})^*$, $(\hp^{(\infty)})^*d^v=0$, and it vanishes on $\Omega^{(p,q)}(\JA)$ for $q>0$. If $\cH=(\cF,G)$ is as in Theorem C and $\psi'$ is the transformed field, then
+$(\hp^{(\infty)})^*\circ\Hs=\cF^*\circ(\hp'^{(\infty)})^*$ on $\Omega^\bullet(\JA)$.
+\src{\cite[\S8 f), Corollary]{NJ}}
+\uses{\cidref{JET.09}, \cidref{JET.29}, \cidref{JET.39}, \cidref{JET.40}, \cidref{JET.43}}
+\lean{secF, secF\_\allowbreak{}ofB, secF\_\allowbreak{}dx, secF\_\allowbreak{}is\allowbreak{}Chain, secF\_\allowbreak{}d, secF\_\allowbreak{}th, secF\_\allowbreak{}dv, secF\_\allowbreak{}dh, secF\_\allowbreak{}bi\_\allowbreak{}pos, secF\_\allowbreak{}prolF\_\allowbreak{}ofB, aut\_\allowbreak{}is\allowbreak{}Chain, secF\_\allowbreak{}prolF}
+\status{definitions; proved.}
+\end{proposition}
+
+\begin{bpremark}[auxiliary declarations of \S8]\label{jet:aux:8}
+Auxiliary definitions and lemmas: locally finite sums of operators, the products of the basic $1$-forms, the derivations which count the horizontal and the vertical degree.
+\lean{unitC, unitC\_\allowbreak{}self, unitC\_\allowbreak{}ne, Coord.\allowbreak{}act\_\allowbreak{}unitC, iot\_\allowbreak{}zero, Coord.\allowbreak{}lie\_\allowbreak{}zero, Coord.\allowbreak{}d\_\allowbreak{}one, Coord.\allowbreak{}d\_\allowbreak{}ofB\_\allowbreak{}unitC, Loc\allowbreak{}Fin, Loc\allowbreak{}Fin.\allowbreak{}of\_\allowbreak{}gen, famL, famL\_\allowbreak{}apply, fam\allowbreak{}Sum, fam\allowbreak{}Sum\_\allowbreak{}eq\_\allowbreak{}sum, fam\allowbreak{}Sum\_\allowbreak{}eq\_\allowbreak{}zero, fam\allowbreak{}Sum\_\allowbreak{}is\allowbreak{}Odd\allowbreak{}Der, Coord.\allowbreak{}loc\allowbreak{}Fin\_\allowbreak{}lie\_\allowbreak{}unitC, is\allowbreak{}One\_\allowbreak{}dx, is\allowbreak{}One\_\allowbreak{}du, LD\_\allowbreak{}is\allowbreak{}Even\allowbreak{}Der, iD\_\allowbreak{}is\allowbreak{}Odd\allowbreak{}Der, br\_\allowbreak{}DtotC\_\allowbreak{}DtotC, sum\_\allowbreak{}dx\_\allowbreak{}dx\_\allowbreak{}symm, is\allowbreak{}One\_\allowbreak{}th, LD\_\allowbreak{}th, iD\_\allowbreak{}dx, iD\_\allowbreak{}du, iD\_\allowbreak{}ofB, iD\_\allowbreak{}dv\_\allowbreak{}ofB, sum\_\allowbreak{}dx\_\allowbreak{}ofB\_\allowbreak{}eq\_\allowbreak{}zero, TB, TB\_\allowbreak{}is\allowbreak{}Even\allowbreak{}Der, TB\_\allowbreak{}apply, iot\_\allowbreak{}dx\_\allowbreak{}of\_\allowbreak{}vertical, iot\_\allowbreak{}th\_\allowbreak{}of\_\allowbreak{}vertical, TB\_\allowbreak{}ofB, TB\_\allowbreak{}dx, TB\_\allowbreak{}du, duC\_\allowbreak{}is\allowbreak{}Vertical, iot\_\allowbreak{}dv\_\allowbreak{}ofB\_\allowbreak{}of\_\allowbreak{}vertical, ofB\_\allowbreak{}mem\_\allowbreak{}biN, one\_\allowbreak{}mem\_\allowbreak{}biN, dx\_\allowbreak{}mem\_\allowbreak{}biN, th\_\allowbreak{}mem\_\allowbreak{}biN, prod\_\allowbreak{}is\allowbreak{}One\_\allowbreak{}mul, inv\_\allowbreak{}prod\_\allowbreak{}is\allowbreak{}One, is\allowbreak{}One\_\allowbreak{}dxs, is\allowbreak{}One\_\allowbreak{}ths, inv\_\allowbreak{}iterate\_\allowbreak{}dxs, biN\_\allowbreak{}map, inv\_\allowbreak{}mem\_\allowbreak{}biN, even\_\allowbreak{}mem\_\allowbreak{}biN, LD\_\allowbreak{}mem\_\allowbreak{}biN, pderiv\_\allowbreak{}mem\_\allowbreak{}jet\allowbreak{}Ord, Lv\_\allowbreak{}mem\_\allowbreak{}biN, Lv\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}biN, biP, iD\_\allowbreak{}mem\_\allowbreak{}biP, iD\_\allowbreak{}mem\_\allowbreak{}biN, dx\_\allowbreak{}mul\_\allowbreak{}dxs\_\allowbreak{}of\_\allowbreak{}mem, dxs\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}not\_\allowbreak{}nodup, dh\_\allowbreak{}mem\_\allowbreak{}bi, dv\_\allowbreak{}mem\_\allowbreak{}bi, ofB\_\allowbreak{}mem\_\allowbreak{}bi, dx\_\allowbreak{}mem\_\allowbreak{}bi, th\_\allowbreak{}mem\_\allowbreak{}bi, Is\allowbreak{}Odd\allowbreak{}Der.\allowbreak{}mul\allowbreak{}Left\_\allowbreak{}is\allowbreak{}One, Nh, Nh\_\allowbreak{}apply, is\allowbreak{}Even\allowbreak{}Der\_\allowbreak{}sum, Nh\_\allowbreak{}is\allowbreak{}Even\allowbreak{}Der, iot\_\allowbreak{}duC\_\allowbreak{}th, loc\allowbreak{}Fin\_\allowbreak{}iot\_\allowbreak{}duC, Nv, fam\allowbreak{}Sum\_\allowbreak{}is\allowbreak{}Even\allowbreak{}Der, Nv\_\allowbreak{}is\allowbreak{}Even\allowbreak{}Der, Nh\_\allowbreak{}dx, Nh\_\allowbreak{}ofB, Nh\_\allowbreak{}th, Nv\_\allowbreak{}ofB, Nv\_\allowbreak{}dx, Nv\_\allowbreak{}th, even\_\allowbreak{}eigen, Nh\_\allowbreak{}bi, Nv\_\allowbreak{}bi, Nh\_\allowbreak{}Nv\_\allowbreak{}comm, bi\_\allowbreak{}i\allowbreak{}Sup\allowbreak{}Indep, d\_\allowbreak{}ofB\_\allowbreak{}C, Coord.\allowbreak{}d\_\allowbreak{}ofB\_\allowbreak{}fintype, Is\allowbreak{}One.\allowbreak{}smul, form\allowbreak{}HomV, form\allowbreak{}HomV\_\allowbreak{}is\allowbreak{}One, form\allowbreak{}HomV\_\allowbreak{}sq, form\allowbreak{}Hom\_\allowbreak{}comm, form\allowbreak{}Hom, form\allowbreak{}Hom\_\allowbreak{}ofB, form\allowbreak{}Hom\_\allowbreak{}dy, c\allowbreak{}To\allowbreak{}Th, c\allowbreak{}From\allowbreak{}Th, c\allowbreak{}To\allowbreak{}Th\_\allowbreak{}is\allowbreak{}One, c\allowbreak{}From\allowbreak{}Th\_\allowbreak{}is\allowbreak{}One, dv\_\allowbreak{}dxs, dv\_\allowbreak{}ths}
+\status{auxiliary; proved.}
+\end{bpremark}
+
+%======================================================================
+\section{The main identity of variational calculus}
+
+\noindent\emph{Summation convention.} Over an index which is repeated in a term, once as an upper and once as a lower index, a summation is understood: over $\mu,\nu,\rho,\dots=1,\dots,D$, over $A,B,C,\dots=1,\dots,N$ and over the multi-indices $\us$, $\ut$, \dots\ (each symmetric multi-index is counted once; the sums are finite on every element). In $\pus A\us$ the index $A$ is a lower one and the multi-index $\us$ an upper one.
+
+\begin{definition}[\cid{JET.44}; forms without jet multi-indices]\label{jet:def:om0}
+$\Omega_0^{(p,q)}(\JA)$ is the span of the forms $f\,dx^{\mu_1}\cdots dx^{\mu_p}\,d^vu^{A_1}\cdots d^vu^{A_q}$, $f\in\JA$. $\Omega_0^{(p,q)}\subseteq\Omega^{(p,q)}$ and $\Omega_0^{(p,0)}=\Omega^{(p,0)}$.
+\src{\cite[\S9 a)]{NJ}}
+\uses{\cidref{JET.40}, \cidref{JET.41}}
+\lean{bi0, bi0\_\allowbreak{}le\_\allowbreak{}bi, bi0\_\allowbreak{}zero}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{theorem}[\cid{JET.45}; the main identity of variational calculus]\label{jet:thm:main}
+For $\gamma\in\Omega^{(D,q)}(\JA)$ let
+\begin{align*}
+\delta\gamma&:=(d^vu^A)\,(-L_{\cD})_{\ut}\,L^v_{\pus A\ut}\gamma,\\
+\cN\gamma&:=\sum_{\uss\ne0}\sum_{\ut}\binom{\uss+\ut}{\uss}\,\iota_{\Dx{\mu(\uss)}}(L_{\cD})_{\uss-\ue_{\mu(\uss)}}\\
+&\qquad\qquad\bigl((d^vu^A)\,(-L_{\cD})_{\ut}\,L^v_{\pus A{\uss+\ut}}\gamma\bigr),
+\end{align*}
+where $(L_{\cD})_{\ur}=(L_{\Dx1})^{r_1}\cdots(L_{\Dx D})^{r_D}$, $(-L_{\cD})_{\ur}=(-1)^{|\ur|}(L_{\cD})_{\ur}$ and $\mu(\uss)$ is the least $\mu$ with $s_\mu>0$ (the sums are finite). Then
+\[ d\gamma=d^v\gamma=\delta\gamma+d^h\cN\gamma, \]
+$\delta\gamma\in\Omega^{(D,q+1)}(\JA)$ and $\cN\gamma\in\Omega^{(D-1,q+1)}(\JA)$; if $\gamma\in\Omega^{(D,q)}(\JA^{(n)})$, $n\geqslant1$, then they are of orders $2n$ and $2n-1$. $\delta$ is the \emph{variational
+differential}, $\cN$ the \emph{pre-Noether current}.
+\src{\cite[\S9 a), Theorem]{NJ}}
+\uses{\cidref{JET.24}, \cidref{JET.39}, \cidref{JET.40}, \cidref{JET.41}, \cidref{JET.42}}
+\lean{LDp, LDn, LDp\_\allowbreak{}th, LDp\_\allowbreak{}top, th\_\allowbreak{}mul\_\allowbreak{}by\_\allowbreak{}parts, del, del\_\allowbreak{}eq\_\allowbreak{}sum, cur, cur\_\allowbreak{}eq\_\allowbreak{}sum, main\_\allowbreak{}identity, main\_\allowbreak{}identity\_\allowbreak{}bi, d\_\allowbreak{}eq\_\allowbreak{}dv\_\allowbreak{}of\_\allowbreak{}top, del\_\allowbreak{}mem\_\allowbreak{}biN, cur\_\allowbreak{}mem\_\allowbreak{}biN, del\_\allowbreak{}mem\_\allowbreak{}bi, cur\_\allowbreak{}mem\_\allowbreak{}bi}
+\status{definitions; proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{JET.46}; the uniqueness lemma]\label{jet:lem:uniq}
+Let $F_A:=(-L_{\cD})_{\us}\,\iota_{\pus A\us}$. Then $F_A\,d^h=0$, and $F_A\gamma_0=\iota_{\pu A}\gamma_0$ for $\gamma_0\in\Omega_0^{(p,q)}(\JA)$. If $\gamma_0,\gamma_0'\in\Omega_0^{(p,q+1)}(\JA)$ and
+$\gamma_0+d^h\gamma_1=\gamma_0'+d^h\gamma_1'$, then $\gamma_0=\gamma_0'$. In particular, for $\Lambda\in\Omega^{(D,0)}(\JA)$ the form $\delta\Lambda$ is the only element of $\Omega_0^{(D,1)}(\JA)$ which differs from $d\Lambda$ by a
+$d^h$-exact form.
+\src{\cite[\S9 a), Lemma]{NJ}}
+\uses{\cidref{JET.39}, \cidref{JET.44}}
+\lean{FA, FA\_\allowbreak{}eq\_\allowbreak{}sum, FA\_\allowbreak{}dh, FA\_\allowbreak{}bi0, bi0\_\allowbreak{}dh\_\allowbreak{}exact\_\allowbreak{}eq\_\allowbreak{}zero, lemma\_\allowbreak{}unique\_\allowbreak{}of\_\allowbreak{}ne, lemma\_\allowbreak{}unique, del\_\allowbreak{}unique}
+\status{proved ($\K$ of characteristic zero; for $q=0$ in any characteristic).}
+\end{theorem}
+
+\begin{theorem}[\cid{JET.47}; the Euler--Lagrange operator]\label{jet:prop:EL}
+$d^D\xx:=dx^1\cdots dx^D$; $\Omega^{(D,0)}(\JA)=\JA\,d^D\xx$, and $\cL\mapsto\cL\,d^D\xx$ is injective. For $\cL\in\JA$
+\[ \delta(\cL\,d^D\xx)=\cE_A(\cL)\,d^vu^A\,d^D\xx,\qquad\cE_A(\cL):=(-\cD)_{\us}\,\pus A\us\cL, \]
+and $\delta(\cL\,d^D\xx)\in\Omega_0^{(D,1)}(\JA)$. $\cE_A(\Dx\mu f)=0$ for all $f\in\JA$.
+\src{\cite[\S9 b), \S11 e)]{NJ}}
+\uses{\cidref{JET.26}, \cidref{JET.44}, \cidref{JET.45}, \cidref{JET.46}}
+\lean{vol, mem\_\allowbreak{}bi\_\allowbreak{}top\_\allowbreak{}zero, ofB\_\allowbreak{}mul\_\allowbreak{}vol\_\allowbreak{}injective, EL, EL\_\allowbreak{}eq\_\allowbreak{}sum, del\_\allowbreak{}lagr, del\_\allowbreak{}lagr\_\allowbreak{}mem\_\allowbreak{}bi0, EL\_\allowbreak{}Dtot}
+\status{definitions; proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{JET.48}; $\bar\delta^{\,2}=0$ and naturality]\label{jet:cor:delta2}
+$\mathcal V^q:=\Omega^{(D,q)}(\JA)/d^h\Omega^{(D-1,q)}(\JA)$ and $\bar\delta\colon\mathcal V^q\to\mathcal V^{q+1}$, $\bar\delta[\gamma]=[\delta\gamma]=[d^v\gamma]$. Then $\bar\delta^{\,2}=0$, and
+$\Hs\circ\bar\delta=\bar\delta\circ\Hs$ for $\cH$ as in Theorem C. For $\Lambda\in\Omega^{(D,0)}(\JA)$ and $G^A\in\OO[\uu]$ one has $\Hs\delta\Lambda=\delta\Hs\Lambda$ as forms.
+\src{\cite[\S9 b), Corollary]{NJ}}
+\uses{\cidref{JET.41}, \cidref{JET.43}, \cidref{JET.45}, \cidref{JET.46}}
+\lean{ex\allowbreak{}Top, dv\_\allowbreak{}sub\_\allowbreak{}del\_\allowbreak{}mem, VarQ, del\allowbreak{}Bar, del\allowbreak{}Bar\_\allowbreak{}mk\_\allowbreak{}dv, del\allowbreak{}Bar\_\allowbreak{}mk, del\allowbreak{}Bar\_\allowbreak{}del\allowbreak{}Bar, prolF\_\allowbreak{}mem\_\allowbreak{}bi, prol\allowbreak{}Bar, prol\allowbreak{}Bar\_\allowbreak{}del\allowbreak{}Bar, prolF\_\allowbreak{}del}
+\status{definitions; proved.}
+\end{theorem}
+
+\begin{proposition}[\cid{JET.45}; a counterexample for $q>0$]\label{jet:ex:noom0}
+Let $D=N=1$ and $\gamma=u_1\,dx\,d^vu\in\Omega_0^{(1,1)}(\JA)$. Then $\Omega_0^{(1,2)}(\JA)=0$, $F(d^v\gamma)=-2\,dx\,d^vu_1$, and there are no $\gamma_0\in\Omega_0^{(1,2)}(\JA)$ and $\gamma_1$ with
+$d^v\gamma=\gamma_0+d^h\gamma_1$. Hence, for $q>0$ one cannot require that $\delta\gamma\in\Omega_0^{(D,q+1)}(\JA)$.
+\src{\cite[\S9 a)]{NJ}}
+\uses{\cidref{JET.44}, \cidref{JET.45}, \cidref{JET.46}}
+\lean{uk, Dtot\_\allowbreak{}uk, cexG, cexG\_\allowbreak{}mem, cexG\_\allowbreak{}eq, bi0\_\allowbreak{}eq\_\allowbreak{}bot, dv\_\allowbreak{}cexG, FA\_\allowbreak{}dv\_\allowbreak{}cexG, no\_\allowbreak{}delta\_\allowbreak{}in\_\allowbreak{}bi0}
+\status{proved ($2\ne0$ in $\K$).}
+\end{proposition}
+
+\begin{bpremark}[auxiliary declarations of \S9]\label{jet:aux:9}
+Auxiliary definitions and lemmas: the powers $(L_{\mathcal D})_{\underline r}$ and $(-L_{\mathcal D})_{\underline r}$, the summands of $\delta$ and $\mathcal N$, the contraction with $d^D\mathrm x$, the exact forms of the top horizontal degree.
+\lean{LD\_\allowbreak{}commute, LDp\_\allowbreak{}zero, LDn\_\allowbreak{}zero, LDp\_\allowbreak{}add\_\allowbreak{}single, LDn\_\allowbreak{}eq, LDp\_\allowbreak{}dv, LDp\_\allowbreak{}dh, LDp\_\allowbreak{}mem\_\allowbreak{}biN, LDn\_\allowbreak{}mem\_\allowbreak{}biN, first\allowbreak{}Idx, single\_\allowbreak{}first\allowbreak{}Idx\_\allowbreak{}le, iLD, del\allowbreak{}Term, cur\allowbreak{}Term, lsum\_\allowbreak{}famL\_\allowbreak{}eq\_\allowbreak{}sum, LD\_\allowbreak{}mul\_\allowbreak{}leibniz, iLD\_\allowbreak{}mem\_\allowbreak{}biN, iot\allowbreak{}Sub, iot\allowbreak{}Sub\_\allowbreak{}is\allowbreak{}Odd\allowbreak{}Der, TB\_\allowbreak{}duC, loc\allowbreak{}Fin\_\allowbreak{}FA, LDn\_\allowbreak{}add\_\allowbreak{}single, LDn\_\allowbreak{}dh, LDn\_\allowbreak{}dx\_\allowbreak{}mul, iot\_\allowbreak{}duC\_\allowbreak{}bi0, dxs\_\allowbreak{}cons, dxs\_\allowbreak{}perm, contr, iot\_\allowbreak{}unit\_\allowbreak{}dxs, contr\_\allowbreak{}dxs, gradA, gradA\_\allowbreak{}apply, DPn, DPn\_\allowbreak{}apply, LD\_\allowbreak{}ofB\_\allowbreak{}mul\_\allowbreak{}vol, LDp\_\allowbreak{}ofB\_\allowbreak{}mul\_\allowbreak{}vol, Lv\_\allowbreak{}ofB\_\allowbreak{}mul\_\allowbreak{}vol, ofB\_\allowbreak{}th\_\allowbreak{}vol\_\allowbreak{}mem\_\allowbreak{}bi0, dh\_\allowbreak{}mem\_\allowbreak{}ex\allowbreak{}Top, ex\allowbreak{}Top\_\allowbreak{}induction, ex\allowbreak{}Top\_\allowbreak{}le, dv\_\allowbreak{}mem\_\allowbreak{}ex\allowbreak{}Top, dv\allowbreak{}Top, prolF\_\allowbreak{}mem\_\allowbreak{}ex\allowbreak{}Top, prolF\_\allowbreak{}dxs\_\allowbreak{}mem}
+\status{auxiliary; proved.}
+\end{bpremark}
+
+%======================================================================
+\section{The variational principle}
+
+\noindent\emph{Summation convention.} Over an index which is repeated in a term, once as an upper and once as a lower index, a summation is understood: over $\mu,\nu,\rho,\dots=1,\dots,D$, over $A,B,C,\dots=1,\dots,N$ and over the multi-indices $\us$, $\ut$, \dots\ (each symmetric multi-index is counted once; the sums are finite on every element). In $\pus A\us$ the index $A$ is a lower one and the multi-index $\us$ an upper one.
+
+\begin{definition}[\cid{JET.49}; Lagrangian forms and local actions]\label{jet:def:lag}
+A Lagrangian form is $\Lambda=\cL\,d^D\xx$ with the Lagrangian $\cL\in\JA$. The local action determined by $\Lambda$ assigns to a field $\psi$ the form
+\[ S\{\psi\}:=(\hp^{(\infty)})^*\Lambda=\cL(\xx,\psi^{(n)}(\xx))\,d^D\xx\in\Omega^D(\OO). \]
+\src{\cite[\S10 a)]{NJ}}
+\uses{\cidref{JET.29}, \cidref{JET.41}, \cidref{JET.43}}
+\lean{lagr, lagr\_\allowbreak{}mem\_\allowbreak{}bi, vol0, secF\_\allowbreak{}vol, secF\_\allowbreak{}lagr, ofB\_\allowbreak{}mul\_\allowbreak{}vol0\_\allowbreak{}injective}
+\status{definitions; proved.}
+\end{definition}
+
+\begin{proposition}[\cid{JET.49}; there is no integral]\label{jet:prop:noint}
+For $\OO=\K[\xx]$ and $\OO=\K\ps\xx$ every $f\in\OO$ is $f=\px\mu g$ with $g\in\OO$, for every $\mu$. Consequently a linear functional on $\OO$ which vanishes on all $\px\mu g$ is zero, and for $D\geqslant1$ every form $\alpha\in\Omega^D(\OO)$ is exact, $\alpha=d\beta$ with $\beta\in\Omega^{D-1}(\OO)$.
+\src{\cite[\S1, \S10 a)]{NJ}}
+\uses{\cidref{JET.01}, \cidref{JET.49}}
+\lean{poly\_\allowbreak{}pd\_\allowbreak{}surjective, pow\_\allowbreak{}pd\_\allowbreak{}surjective, no\_\allowbreak{}integral, top\_\allowbreak{}form\_\allowbreak{}exact}
+\status{proved ($\K$ of characteristic zero).}
+\end{proposition}
+
+\begin{proposition}[\cid{JET.50}; the first variation]\label{jet:prop:first}
+For an evolutionary vector field $\tV$ and $\Lambda\in\Omega^{(D,0)}(\JA)$
+\[ L_{\tV}\Lambda=\iota_{\tV}\delta\Lambda-d^h\iota_{\tV}\cN\Lambda,\qquad\iota_{\tV}\delta(\cL\,d^D\xx)=\Vt^A\,\cE_A(\cL)\,d^D\xx. \]
+Let $\psi_{(\varepsilon)}$ be a variation of $\psi$, $\eta=\frac\partial{\partial\varepsilon}\psi_{(\varepsilon)}|_{\varepsilon=0}\in\OO^{\times N}$, and let $\tV$ be the prolongation of $\eta^A(\xx)\,\pu A$. Then
+$\frac\partial{\partial\varepsilon}f(\xx,\psi_{(\varepsilon)}^{(n)})|_{\varepsilon=0}=(\tV f)(\xx,\psi^{(n)})$ for $f\in\JA$, and
+\[ (\hp^{(\infty)})^*L_{\tV}\Lambda=\eta^A\,\cE_A(\cL)(\xx,\psi^{(\infty)}(\xx))\,d^D\xx-d\bigl((\hp^{(\infty)})^*\iota_{\tV}\cN\Lambda\bigr). \]
+The last term is the boundary term.
+\src{\cite[\S10 c)]{NJ}}
+\uses{\cidref{JET.20}, \cidref{JET.31}, \cidref{JET.36}, \cidref{JET.45}, \cidref{JET.47}, \cidref{JET.49}}
+\lean{varF, act\_\allowbreak{}varF\_\allowbreak{}C, act\_\allowbreak{}varF\_\allowbreak{}X, sec\allowbreak{}Eps, sec\allowbreak{}Eps\_\allowbreak{}eq, coeff\_\allowbreak{}zero\_\allowbreak{}secE, coeff\_\allowbreak{}one\_\allowbreak{}secE, iot\_\allowbreak{}lagr\_\allowbreak{}of\_\allowbreak{}vertical, iot\_\allowbreak{}del\_\allowbreak{}lagr, first\_\allowbreak{}variation, lie\_\allowbreak{}lagr, first\_\allowbreak{}variation\_\allowbreak{}sec}
+\status{definitions; proved.}
+\end{proposition}
+
+\begin{definition}[\cid{JET.51}; stationary fields]\label{jet:def:stat}
+Two readings of ``the field $\psi$ makes the action of $\Lambda=\cL\,d^D\xx$ stationary''. (A) \emph{Up to the boundary term}: for every $\eta\in\OO^{\times N}$ and for the prolongation $\tV$ of $\eta^A\,\pu A$ the first variation is the boundary term,
+\[ (\hp^{(\infty)})^*L_{\tV}\Lambda=-d\bigl((\hp^{(\infty)})^*\iota_{\tV}\cN\Lambda\bigr). \]
+(B) \emph{With test functionals}: for a linear functional $\varphi\colon\OO\to\K$ let
+$(\px\mu\varphi)(g):=-\varphi(\px\mu g)$; the condition is that for every system $\varphi=(\varphi^A)$ of linear functionals
+\[ \delta S_\psi(\varphi):=(\partial_{\us}\varphi^A)\bigl((\pus A\us\cL)(\xx,\psi^{(n)}(\xx))\bigr)=0. \]
+The field $\psi$ is a solution of the Euler--Lagrange equations if
+\[ \cE_A(\cL)\bigl(\xx,\psi^{(2n)}(\xx)\bigr)=0\qquad(A=1,\dots,N). \]
+\src{\cite[\S10 b)]{NJ}}
+\uses{\cidref{JET.24}, \cidref{JET.49}, \cidref{JET.50}}
+\lean{Is\allowbreak{}Sol, Is\allowbreak{}StatA, testD, testD\_\allowbreak{}apply, testD\_\allowbreak{}single, testD\_\allowbreak{}add\_\allowbreak{}single, varS, Is\allowbreak{}StatB}
+\status{definitions.}
+\end{definition}
+
+\begin{theorem}[\cid{JET.52}; the Euler--Lagrange equations]\label{jet:thm:EL}
+For a field $\psi$ and a Lagrangian $\cL$ the following are equivalent: $\psi$ makes the action stationary in the sense (A); in the sense (B); $\cE_A(\cL)(\xx,\psi^{(2n)}(\xx))=0$ for $A=1,\dots,N$.
+Moreover $\delta S_\psi(\varphi)=\varphi^A\bigl(\cE_A(\cL)(\xx,\psi^{(2n)}(\xx))\bigr)$.
+\src{\cite[\S10 c), Theorem]{NJ}}
+\uses{\cidref{JET.47}, \cidref{JET.50}, \cidref{JET.51}}
+\lean{euler\_\allowbreak{}lagrange\_\allowbreak{}A, varS\_\allowbreak{}eq, euler\_\allowbreak{}lagrange\_\allowbreak{}B, is\allowbreak{}StatA\_\allowbreak{}iff\_\allowbreak{}is\allowbreak{}StatB}
+\status{proved.}
+\end{theorem}
+
+\begin{proposition}[\cid{JET.52}; total divergences; trivial Lagrangians]\label{jet:prop:div}
+$\cL$ and $\cL+\Dx\mu\Gamma^\mu$, $\Gamma^\mu\in\JA$, have the same Euler--Lagrange equations. Every field is a solution of the Euler--Lagrange equations of $\cL$ if and only if $\cE_A(\cL)=0$ in $\JA$ for all $A$.
+\src{\cite[\S9 b), \S10]{NJ}}
+\uses{\cidref{JET.29}, \cidref{JET.47}, \cidref{JET.52}}
+\lean{is\allowbreak{}Sol\_\allowbreak{}add\_\allowbreak{}div, forall\_\allowbreak{}is\allowbreak{}Sol\_\allowbreak{}iff}
+\status{proved ($\K$ of characteristic zero for the second statement).}
+\end{proposition}
+
+\begin{proposition}[\cid{JET.47}; Lagrangians of the first order; quadratic Lagrangians]\label{jet:ex:quad}
+If $\cL\in\JA^{(1)}$, then $\cE_A(\cL)=\pu A\cL-\Dx\mu(\partial_{u^A_\mu}\cL)$ and $\cN(\cL\,d^D\xx)=-d^vu^A\,(\partial_{u^A_\mu}\cL)\,d^{D-1}_\mu\xx$, where $d^{D-1}_\mu\xx:=\iota_{\Dx\mu}d^D\xx$. For $N=1$ and
+$\cL=\frac12g^{\mu\nu}u_\mu u_\nu-\frac12m\,u^2$, $g^{\mu\nu}=g^{\nu\mu}\in\K$, $m\in\K$, one has $\cE(\cL)=-g^{\mu\nu}u_{\mu\nu}-m\,u$.
+\src{\cite[\S10]{NJ}}
+\uses{\cidref{JET.45}, \cidref{JET.47}, \cidref{JET.52}}
+\lean{EL\_\allowbreak{}first\_\allowbreak{}order, cur\_\allowbreak{}first\_\allowbreak{}order, iot\_\allowbreak{}cur\_\allowbreak{}first\_\allowbreak{}order, quadL, quadL\_\allowbreak{}mem, EL\_\allowbreak{}quadL}
+\status{proved ($2\ne0$ in $\K$ for the quadratic Lagrangian).}
+\end{proposition}
+
+\begin{bpremark}[auxiliary declarations of \S10]\label{jet:aux:10}
+Auxiliary definitions and lemmas: the forms of the top degree over $\mathcal O$, first order jets.
+\lean{iot\_\allowbreak{}vol\_\allowbreak{}of\_\allowbreak{}vertical, d\allowbreak{}Pow\_\allowbreak{}C, sec\_\allowbreak{}DPow, lie\_\allowbreak{}unitC\_\allowbreak{}ofB\_\allowbreak{}mul\_\allowbreak{}dys, eq\_\allowbreak{}zero\_\allowbreak{}or\_\allowbreak{}single\_\allowbreak{}of\_\allowbreak{}mdeg\_\allowbreak{}le\_\allowbreak{}one, pderiv\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}jet\allowbreak{}Ord, idx\allowbreak{}Le\allowbreak{}One, mem\_\allowbreak{}idx\allowbreak{}Le\allowbreak{}One, single\_\allowbreak{}one\_\allowbreak{}injective, sum\_\allowbreak{}idx\allowbreak{}Le\allowbreak{}One, DPow\_\allowbreak{}single, iLD\_\allowbreak{}single}
+\status{auxiliary; proved.}
+\end{bpremark}
+
+%======================================================================
+\section{The first Noether theorem}
+
+\noindent\emph{Summation convention.} Over an index which is repeated in a term, once as an upper and once as a lower index, a summation is understood: over $\mu,\nu,\rho,\dots=1,\dots,D$, over $A,B,C,\dots=1,\dots,N$ and over the multi-indices $\us$, $\ut$, \dots\ (each symmetric multi-index is counted once; the sums are finite on every element). In $\pus A\us$ the index $A$ is a lower one and the multi-index $\us$ an upper one.
+
+\begin{definition}[\cid{JET.53}; invariance of a local action]\label{jet:def:inv}
+Let $Z=X^\mu(\xx)\,\px\mu+Y^A\,\pu A$, $X^\mu\in\OO$, $Y^A\in\JA$ (in particular a vertically consistent vector field), with the prolongation $\tZ$, and let $\cF^*_{(\varepsilon)}=e^{\varepsilon L_X}$, $X=X^\mu\px\mu$, be the
+flow on the forms over $\OO$. The local action of $\Lambda=\cL\,d^D\xx$ is \emph{invariant} under the flow of $Z$ if
+\[ \cF^*_{(\varepsilon)}S\{\psi_{(\varepsilon)}\}=S\{\psi\}\qquad\text{for all fields }\psi, \]
+where $\psi_{(\varepsilon)}$ is the transformed field. One has $\cF^*_{(\varepsilon)}S\{\psi_{(\varepsilon)}\}=(\hp^{(\infty)})^*e^{\varepsilon L_{\tZ}}\Lambda$, and the action is invariant if and only if $L_{\tZ}\Lambda=0$.
+\src{\cite[\S11 a)]{NJ}}
+\uses{\cidref{JET.08}, \cidref{JET.31}, \cidref{JET.32}, \cidref{JET.49}}
+\lean{prolZ, charZ, Is\allowbreak{}Invariant, is\allowbreak{}Invariant\_\allowbreak{}iff\_\allowbreak{}flow, base\allowbreak{}FlowF, actE, base\allowbreak{}FlowF\_\allowbreak{}actE, Is\allowbreak{}Action\allowbreak{}Invariant, is\allowbreak{}Action\allowbreak{}Invariant\_\allowbreak{}iff, is\allowbreak{}Invariant\_\allowbreak{}iff\_\allowbreak{}fields, is\allowbreak{}Invariant\_\allowbreak{}iff\_\allowbreak{}flow\_\allowbreak{}fields}
+\status{definitions; proved ($\K$ of characteristic zero).}
+\end{definition}
+
+\begin{theorem}[\cid{JET.53}; the infinitesimal invariance law]\label{jet:lem:inv}
+If $X^\mu\in\OO$, then $L_{\tZ^h}=d^h\iota_{\tZ^h}+\iota_{\tZ^h}d^h$ for $\tZ^h=X^\mu\,\Dx\mu$, and $L_{\tZ}\Lambda=L_{\tZ^v}\Lambda+d^h\iota_{\tZ^h}\Lambda$ for $\Lambda\in\Omega^{(D,0)}(\JA)$. Hence $L_{\tZ}\Lambda=0$ if and only if
+$L_{\tZ^v}\Lambda=-d^h\iota_{\tZ^h}\Lambda$. The generalized vector fields $\tZ$ with $L_{\tZ}\Lambda=0$ are closed under commutators.
+\src{\cite[\S11 b), Lemma]{NJ}}
+\uses{\cidref{JET.35}, \cidref{JET.38}, \cidref{JET.39}, \cidref{JET.53}}
+\lean{lie\_\allowbreak{}hor, lie\_\allowbreak{}prolZ, prolZ\_\allowbreak{}eq, is\allowbreak{}Invariant\_\allowbreak{}iff, lie\_\allowbreak{}br\_\allowbreak{}eq\_\allowbreak{}zero}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{JET.54}; the first Noether theorem]\label{jet:thm:noether}
+Let $L_{\tZ}\Lambda=0$ for the prolongation $\tZ=\tZ^h+\tZ^v$ of $Z=X^\mu(\xx)\,\px\mu+Y^A\,\pu A$. Then for every solution $\psi$ of the Euler--Lagrange equations the $(D-1)$-form
+$j=(\hp^{(\infty)})^*\cJ$ is closed, where
+\[ \cJ:=\iota_{\tZ^v}\cN\Lambda-\iota_{\tZ^h}\Lambda. \]
+\src{\cite[\S11 b), Theorem]{NJ}}
+\uses{\cidref{JET.45}, \cidref{JET.52}, \cidref{JET.53}}
+\lean{Is\allowbreak{}Invariant.\allowbreak{}is\allowbreak{}Sym\allowbreak{}Pair, noether\_\allowbreak{}theorem}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{JET.55}; symmetry pairs]\label{jet:thm:pair}
+A \emph{symmetry pair} for $\Lambda$ is a pair $(\tV,\gamma)$ of an evolutionary vector field $\tV$ and a form $\gamma\in\Omega^{(D-1,0)}(\JA)$ with $L_{\tV}\Lambda=d^h\gamma$; $\tV$ is then a generalized symmetry field. The Noether
+current is $\cJ:=\iota_{\tV}\cN\Lambda+\gamma$. It satisfies $d^h\cJ=\iota_{\tV}\delta\Lambda$, and $j=(\hp^{(\infty)})^*\cJ$ is closed for every solution $\psi$ of the Euler--Lagrange equations.
+\src{\cite[\S11 c)]{NJ}}
+\uses{\cidref{JET.36}, \cidref{JET.39}, \cidref{JET.45}, \cidref{JET.52}}
+\lean{cur\allowbreak{}Space, mem\_\allowbreak{}cur\allowbreak{}Space, Is\allowbreak{}Sym\allowbreak{}Pair, noether, dh\_\allowbreak{}noether, noether\_\allowbreak{}conserved}
+\status{definitions; proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{JET.55}; the Lie algebra of symmetries]\label{jet:thm:liesym}
+If $(\tV,\gamma)$ and $(\tV',\gamma')$ are symmetry pairs for $\Lambda$, then $([\tV,\tV'],\,L_{\tV}\gamma'-L_{\tV'}\gamma)$ is a symmetry pair for $\Lambda$.
+\src{\cite[\S11 d)]{NJ}}
+\uses{\cidref{JET.36}, \cidref{JET.55}}
+\lean{lie\_\allowbreak{}evo\_\allowbreak{}mem\_\allowbreak{}bi, lie\_\allowbreak{}evo\_\allowbreak{}mem\_\allowbreak{}cur\allowbreak{}Space, brQ, Is\allowbreak{}Sym\allowbreak{}Pair.\allowbreak{}bracket}
+\status{proved.}
+\end{theorem}
+
+\begin{theorem}[\cid{JET.55}; the coordinate expression of the symmetry condition]\label{jet:prop:coord}
+$d^{D-1}_\mu\xx:=\iota_{\Dx\mu}d^D\xx=(-1)^{\mu+1}dx^1\cdots\widehat{dx^\mu}\cdots dx^D$; every $\gamma\in\Omega^{(D-1,0)}(\JA)$ is $\gamma=\Gamma^\mu\,d^{D-1}_\mu\xx$, and $d^h(\Gamma^\mu\,d^{D-1}_\mu\xx)=\Dx\mu\Gamma^\mu\,d^D\xx$. For
+$\Lambda=\cL\,d^D\xx$ and an evolutionary $\tV$ one has $\iota_{\tV}\cN\Lambda=B^\mu\,d^{D-1}_\mu\xx$ for some $B^\mu\in\JA$, and
+\[ L_{\tV}\Lambda=d^h(\Gamma^\mu\,d^{D-1}_\mu\xx)\quad\Longleftrightarrow\quad\Vt^A\,\cE_A(\cL)=\Dx\mu(\Gamma^\mu+B^\mu). \]
+\src{\cite[\S11 e)]{NJ}}
+\uses{\cidref{JET.47}, \cidref{JET.54}, \cidref{JET.55}}
+\lean{volp, volp\_\allowbreak{}eq, dh\_\allowbreak{}current, exists\_\allowbreak{}current, iot\_\allowbreak{}cur\_\allowbreak{}mem\_\allowbreak{}cur\allowbreak{}Space, symmetry\_\allowbreak{}coord}
+\status{definitions; proved.}
+\end{theorem}
+
+\begin{proposition}[\cid{JET.56}; translations; the energy--momentum tensor]\label{jet:ex:em}
+Let $Z=c^\mu\,\px\mu$ with constant $c^\mu$ and let $c^\mu\,\px\mu\cL=0$, for instance $\px\mu\cL=0$ for all $\mu$. Then $L_{\tZ}(\cL\,d^D\xx)=0$. For $\cL\in\JA^{(1)}$ the Noether current is
+\[ \cJ=c^\nu\,T^\mu_\nu\,d^{D-1}_\mu\xx,\qquad T^\mu_\nu=u^A_\nu\,\partial_{u^A_\mu}\cL-\delta^\mu_\nu\,\cL. \]
+\src{\cite[\S11 a), b)]{NJ}}
+\uses{\cidref{JET.45}, \cidref{JET.53}, \cidref{JET.54}}
+\lean{prolZ\_\allowbreak{}const, translation\_\allowbreak{}invariant\_\allowbreak{}of\_\allowbreak{}sum, translation\_\allowbreak{}invariant, energy\_\allowbreak{}momentum}
+\status{proved.}
+\end{proposition}
+
+\begin{proposition}[\cid{JET.54}; the oscillator]\label{jet:ex:osc}
+Let $D=N=1$ and $\cL=u_1^2-u^2$. Then $\cE(\cL)=-2(u_2+u)$, and $\psi$ is a solution if and only if $\psi''+\psi=0$. For $Z=\partial_x$ the Noether current is $\cJ=u_1^2+u^2$, and $\partial_x\bigl((\psi')^2+\psi^2\bigr)=0$ for every solution $\psi$. Over $\K[x]$ and over $\K\ps x$ the energy is the constant $(\psi')^2+\psi^2=\psi'(0)^2+\psi(0)^2$.
+Over $\K\ps x$ there is a solution with arbitrary $\psi(0)$ and $\psi'(0)$.
+\src{\cite[\S11 a), Example]{NJ}}
+\uses{\cidref{JET.52}, \cidref{JET.54}, \cidref{JET.56}}
+\lean{oscL, oscL\_\allowbreak{}mem, osc\_\allowbreak{}EL, osc\_\allowbreak{}is\allowbreak{}Sol\_\allowbreak{}iff, osc\_\allowbreak{}current, osc\_\allowbreak{}energy\_\allowbreak{}pd, osc\_\allowbreak{}energy, osc\_\allowbreak{}energy\_\allowbreak{}const, osc\_\allowbreak{}solution\_\allowbreak{}exists}
+\status{proved ($2\ne0$ in $\K$ for the equation; the last two statements for $\K$ of characteristic zero).}
+\end{proposition}
+
+\begin{definition}[register of duplicate notions]\label{jet:def:dup}
+The register of the notions of \S\S1--11 that have analogues in Mathlib (Appendix~B), with Lean-checked names.
+\src{\cite[\S\S1--11]{NJ}; the author's rules for the formalization.}
+\lean{Duplicates.\allowbreak{}registry, Duplicates.\allowbreak{}count\allowbreak{}By}
+\status{definition.}
+\end{definition}
+
+\begin{bpremark}[auxiliary declarations of \S11]\label{jet:aux:11}
+Auxiliary definitions and lemmas: the space $\Omega^{(D-1,0)}$ (zero for $D=0$), the forms over $\mathcal O$ as forms over the jet algebra, the oscillator.
+\lean{iot\_\allowbreak{}sum, hor\_\allowbreak{}eq\_\allowbreak{}sum, iot\_\allowbreak{}hor, iot\_\allowbreak{}hor\_\allowbreak{}th, dv\_\allowbreak{}iot\_\allowbreak{}hor, Coord.\allowbreak{}lie\_\allowbreak{}add, dh\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}bi\_\allowbreak{}top, biQ, mem\_\allowbreak{}biQ\_\allowbreak{}zero, mem\_\allowbreak{}biQ\_\allowbreak{}succ, iot\_\allowbreak{}mem\_\allowbreak{}biQ, top\_\allowbreak{}form\_\allowbreak{}eq\_\allowbreak{}zero, iot\_\allowbreak{}hor\_\allowbreak{}mem\_\allowbreak{}cur\allowbreak{}Space, dh\_\allowbreak{}cur\allowbreak{}Space\_\allowbreak{}mem, incF, incF\_\allowbreak{}ofB, incF\_\allowbreak{}dy, incF\_\allowbreak{}vol, incF\_\allowbreak{}is\allowbreak{}Chain, secF\_\allowbreak{}incF, act\_\allowbreak{}prolZ\_\allowbreak{}C, lie\_\allowbreak{}incF, ofBR, base\allowbreak{}Flow\_\allowbreak{}vert\allowbreak{}Cons, Kc\_\allowbreak{}eq, pderiv\_\allowbreak{}smulK, uk\_\allowbreak{}mem, uk\_\allowbreak{}zero, osc\_\allowbreak{}ne, osc\_\allowbreak{}pd0, osc\_\allowbreak{}pd1, sec\_\allowbreak{}uk, oscS}
+\status{auxiliary; proved.}
+\end{bpremark}
+
+%======================================================================
+\appendix
+\section{Foundations dossier: notions taken from Mathlib}
+By decision of the author, standard linear algebra and everything below it are taken from Mathlib \cite{Mathlib} (v4.37.0, pinned). The notions below are used in this formalization.
+The textbook references were checked against the published tables of contents of \cite{Lang} and \cite{BourbakiE}; \cite{Lang} is cited by chapter and section, \cite{BourbakiE} by chapter and section.
+
+{\raggedright\begin{description}[leftmargin=0pt,itemsep=4pt,font=\normalfont\bfseries]
+\item[Fields, vector spaces, linear maps, direct sums.] \emph{Mathlib:} \texttt{Field}, \texttt{Module}, \texttt{LinearMap}, \texttt{Submodule}, \texttt{Module.\allowbreak{}End}, \texttt{Module.\allowbreak{}Dual},
+\texttt{DirectSum.\allowbreak{}IsInternal}.\newline
+\emph{Meaning:} as in the blueprint of the author's synopsis of linear algebra.\newline
+\emph{Textbook:} [L] III.1--6; [B] II.1.\newline
+\emph{In this project:} all operators on $\OO$, $\JA$ and on the forms; the linear functionals of Definition~\ref{jet:def:stat}.
+
+\item[Polynomials in many variables.] \emph{Mathlib:} \texttt{MvPolynomial}, \texttt{MvPolynomial.\allowbreak{}aeval}, \texttt{MvPolynomial.\allowbreak{}pderiv}.\newline
+\emph{Meaning:} the algebra of polynomials with coefficients in a commutative algebra, in any (also infinite) set of variables; the substitution homomorphism; the partial derivatives.\newline
+\emph{Textbook:} [L] II.3; [B] III.2.\newline
+\emph{In this project:} $\K[\xx]$ (Definition~\ref{jet:def:coord}), $\OO[\uu]$ (Definition~\ref{jet:def:fld}) and $\JA$ (Definition~\ref{jet:def:jet}). The isomorphism with the author's $\K[\vec{\mathrm x}]$ (POL.01) and the agreement of the derivatives are proved.
+
+\item[Formal power series in many variables.] \emph{Mathlib:} \texttt{MvPowerSeries}, \texttt{MvPowerSeries.\allowbreak{}pderiv}, \texttt{MvPowerSeries.\allowbreak{}substAlgHom}, \texttt{PowerSeries}.\newline
+\emph{Meaning:} the algebra of formal power series, its partial derivatives, the substitution of series without constant terms; the series in one variable $\varepsilon$ or $t$ with coefficients in an algebra.\newline
+\emph{Textbook:} [L] IV.9; [B] III.2.\newline
+\emph{In this project:} $\K\ps\xx$ (Definition~\ref{jet:def:coord}), the flows and the one-parameter families of fields. The agreement of $\px\mu$ with the author's derivative on power series (PSR.10) is proved.
+
+\item[Derivations.] \emph{Mathlib:} \texttt{Derivation}.\newline
+\emph{Meaning:} $\K$-linear maps $X$ of a commutative algebra to itself with $X(fg)=X(f)g+fX(g)$, their commutator.\newline
+\emph{Textbook:} [L] VIII.5, XIX.3; [B] III.10.\newline
+\emph{In this project:} vector fields (Proposition~\ref{jet:prop:der}) and generalized vector fields (Definition~\ref{jet:def:gvf}).
+
+\item[Exterior algebra; tensor product of algebras.] \emph{Mathlib:} \texttt{ExteriorAlgebra}, \texttt{Algebra.\allowbreak{}TensorProduct}, \texttt{TensorProduct}.\newline
+\emph{Meaning:} the exterior algebra of a vector space, its grading by the powers; $\OO\otimes\Lambda^\bullet$ with the product $(f\otimes\alpha)(g\otimes\beta)=fg\otimes\alpha\beta$.\newline
+\emph{Textbook:} [L] XIX.1, XVI.6; [B] III.4, III.7.\newline
+\emph{In this project:} the forms (Definitions~\ref{jet:def:forms}, \ref{jet:def:jforms}).
+
+\item[Finite families and multisets.] \emph{Mathlib:} \texttt{Finsupp}, \texttt{Multiset}, \texttt{Multiset.\allowbreak{}toFinsupp}, \texttt{Nat.\allowbreak{}multinomial}.\newline
+\emph{Meaning:} families with finitely many nonzero entries; finite sets with multiplicities; the multiset--exponent correspondence; multinomial coefficients.\newline
+\emph{In this project:} the multi-indices (\S3).
+\end{description}\par}
+
+\noindent\textbf{Tools} (used only inside proofs): \texttt{CliffordAlgebra.\allowbreak{}foldr'} for the construction of $\iota_X$, \texttt{TrivSqZeroExt} for the algebra $\OO\oplus\varepsilon\OO$, $\varepsilon^2=0$.
+
+\noindent\textbf{Not taken from Mathlib} (defined as in the notes): algebras with coordinates, flows, the exterior differential, $\iota$, Lie derivatives and pullbacks of forms, field variables and their vector fields, lifts, fields and their transformations, the multiplicity of
+a multi-index, the total derivatives, jet prolongations, generalized and evolutionary vector fields, the horizontal and vertical differentials and the bigrading, $\delta$, $\cN$, $\cE_A$, $\bar\delta$, stationarity, symmetries and the Noether current.
+
+%======================================================================
+\section{Register of duplicate notions (notes \texorpdfstring{$\leftrightarrow$}{<->} Mathlib)}
+The register is generated from the Lean file \texttt{JetCalculus/\allowbreak{}Duplicates.\allowbreak{}lean}; every name is checked by Lean. Kinds: \textbf{T} taken from Mathlib, \textbf{D} own name for a Mathlib object, \textbf{C} compared on the author's
+instruction, \textbf{C-tool} compared only as a tool, \textbf{N} not compared. By the author's rule, an own definition is compared with Mathlib only on instruction; for these notes there was no such instruction.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.12\linewidth}
+>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}
+>{\raggedright\arraybackslash}p{0.07\linewidth}@{}}
+\toprule
+Place & Notion: own Lean names & Mathlib & Kind\\\midrule\endhead
+\S1 & algebra with coordinates: \texttt{Coord}, \texttt{polyCoord}, \texttt{powCoord} & \texttt{MvPolynomial}, \texttt{MvPower\allowbreak{}Series} & T\\
+\S1 & vector field, commutator: \texttt{Coord.\allowbreak{}act}, \texttt{Coord.\allowbreak{}vfEquiv}, \texttt{Coord.\allowbreak{}br} & \texttt{Derivation} & T\\
+\S1 & forms $\Omega^\bullet=\OO\otimes\Lambda^\bullet$: \texttt{Form}, \texttt{gr}, \texttt{dy} & \texttt{Exterior\allowbreak{}Algebra}, \texttt{Tensor\allowbreak{}Product} & D\\
+\S1 & the exterior differential: \texttt{Coord.\allowbreak{}d} & \texttt{extDeriv} & N\\
+\S1 & $\iota_X$, $L_X$: \texttt{iot}, \texttt{Coord.\allowbreak{}lie} & \texttt{Clifford\allowbreak{}Algebra.\allowbreak{}contractLeft} & N\\
+\S1 & pullback of forms: \texttt{pull} & \texttt{Exterior\allowbreak{}Algebra.\allowbreak{}map} & N\\
+\S1 & formal flow: \texttt{flowL}, \texttt{flow} & \texttt{PowerSeries.\allowbreak{}exp} & N\\
+\S1 & formal diffeomorphism, Jacobian matrix at zero: \texttt{linPart} & \texttt{MvPower\allowbreak{}Series.\allowbreak{}substAlgHom}, \texttt{AlgEquiv} & N\\
+\S2 & $\OO[\uu]$, vertical and vertically consistent fields, lifts: \texttt{Fld}, \texttt{IsVert}, \texttt{IsVertCons}, \texttt{tanLift}, \texttt{nabLift} & \texttt{MvPolynomial} & T\\
+\S3 & symmetric multi-indices, multiplicity: \texttt{SymIdx}, \texttt{symEquiv}, \texttt{symMult} & \texttt{Multiset}, \texttt{Multiset.\allowbreak{}toFinsupp}, \texttt{Nat.\allowbreak{}multinomial} & D\\
+\S3 & $|\ur|$, $\ur!$, $\binom{\ur}{\uss}$, $\partial_{\ur}$, $x^{\ur}$ (common with PLOC): \texttt{mpow} & \texttt{Finsupp.\allowbreak{}degree}, \texttt{Finsupp.\allowbreak{}prod} & N\\
+\S4 & the jet algebra and $\Dx\mu$: \texttt{Jet}, \texttt{Dtot} & \texttt{MvPolynomial} & D\\
+\S\S5--7 & prolongations, evolutionary fields, decomposition: \texttt{prol}, \texttt{prolMap}, \texttt{evo}, \texttt{hor}, \texttt{ver} & --- & N\\
+\S\S2, 5 & transformation of a field under a formal flow: \texttt{jetFlow}, \texttt{baseFlow}, \texttt{flowField} & --- & N\\
+\S8 & the variational bicomplex: \texttt{dh}, \texttt{dv}, \texttt{bi} & --- & N\\
+\S9 & $\delta$, $\cN$, $\cE_A$: \texttt{del}, \texttt{cur}, \texttt{EL} & --- & N\\
+\S\S10, 11 & stationarity, Euler--Lagrange equations, Noether current: \texttt{IsStatA}, \texttt{IsStatB}, \texttt{IsSol}, \texttt{noether} & --- & N\\
+\bottomrule
+\end{longtable}}
+
+%======================================================================
+\section{Independent back-translation: result}
+An independent agent received only the outputs of \texttt{\#check} (with binder types) for the 613 declarations which are named in the \textbf{Lean} lines of the definitions, theorems and propositions of
+\S\S1--11 (all but the register of duplicate notions) and for two auxiliary ones, and the bodies of the definitions without comments; it did not see the notes \cite{NJ}, their algebraic form, this document or the Lean files. It wrote a
+translation into mathematical English with 43 numbered remarks. All 615 names are covered. The agent found no statement that looks false, and none whose hypotheses cannot be satisfied for $\K[\xx]$ and $\K\ps\xx$
+in characteristic zero; it also tested the main formulas on random examples. The comparison with this blueprint, point by point:
+
+\begin{enumerate}[leftmargin=1.4em,label=(\arabic*)]
+\item \emph{Agreement.} The translation describes the definitions and statements of \S\S1--11 above: the algebras with coordinates and their derivations, the forms with $d$, $\iota_X$, $L_X$, the flows and the
+pullbacks; the field variables, the lifts and the transformations of fields; the calculus of multi-indices; the jet algebra as the free differential algebra; the prolongations of fields, maps, vector fields and
+flows; the generalized vector fields, their horizontal and vertical parts and the evolutionary vector fields; the bicomplex $d^h$, $d^v$ with Theorems A, B and C; the main identity
+$d\gamma=\delta\gamma+d^h\cN\gamma$, the uniqueness lemma, the Euler--Lagrange operator and $\bar\delta$; the variational principle in the readings (A) and (B); the invariance of actions, the Noether theorem and the
+symmetry pairs; the energy--momentum tensor and the oscillator.
+\item \emph{Made precise after the comparison.} The rule $(\cF_1\circ\cF_2)^*=\cF_2^*\circ\cF_1^*$ on forms needs the chain rule for the second pullback (Definition~\ref{jet:def:pull}); it holds for all
+homomorphisms of $\K[\xx]$ and $\K\ps\xx$. For the oscillator Lean proved that the derivative of the energy is zero; that the energy is a constant is now a separate statement (Proposition~\ref{jet:ex:osc}).
+\item \emph{Added or sharpened in Lean after the comparison.} The compatibility of the pullbacks by $\psi$ and by $\cH$ is proved for all forms, and not only for the elements of $\JA$ (Proposition~\ref{jet:cor:secform});
+every form of degree $D\geqslant1$ over $\OO$ is exact (Proposition~\ref{jet:prop:noint}); an element of $\OO$ with vanishing derivatives is a constant (Theorem~\ref{jet:prop:sepa}); for the invariance under
+the translation $c^\mu\px\mu$ it is enough that $c^\mu\px\mu\cL=0$ (Proposition~\ref{jet:ex:em}); two statements hold in any characteristic (Propositions~\ref{jet:prop:tan} and~\ref{jet:ex:osc}). These declarations and
+the links of Proposition~\ref{jet:prop:milinks} were translated in a second step.
+\item \emph{Points that are as intended.} The two readings of ``stationary'' (Definition~\ref{jet:def:stat}) contain no integral: in (A) the first variation is equal to the boundary term given by the main identity,
+and not merely exact, since every form of the top degree is exact; in (B) the integration by parts is a definition. Accordingly, invariance of an action (Definition~\ref{jet:def:inv}) means invariance of the
+form $S\{\psi\}$ for every field and in every order of the parameter, and ``conserved'' means that the $(D-1)$-form $j$ is closed. Symmetries up to $d^h$-exact terms and vector fields which mix $\xx$ and $\uu$
+enter through the symmetry pairs (Theorem~\ref{jet:thm:pair}). The current $\cJ$ has the sign of the notes, which for a Lagrangian of the first order and an evolutionary field is opposite to the usual one. The curvature of
+Proposition~\ref{jet:prop:nab} belongs to the lift $X^{(\nabla)}$ with the sign $+\Gamma$ of the notes.
+\item \emph{Scope.} The elements of $\OO[\uu]$ and of $\JA$ are polynomials in the variables $u^A$, $u^A_{\us}$; the flows are formal power series in the parameter. The operators $\delta$ and $\cN$ are given by the same
+formulas on all forms, but the statements concern the top horizontal degree $D$; $\delta\gamma\in\Omega_0$ holds for the vertical degree zero only (Proposition~\ref{jet:ex:noom0}); $\delta^2=0$ holds on the quotient (Theorem~\ref{jet:cor:delta2}). $\cN$
+depends on the order of the coordinates when the order of the Lagrangian is at least two, as in the explicit formula of Theorem~\ref{jet:thm:main}.
+\item \emph{Hypotheses that are kept.} In the uniqueness lemma (Theorem~\ref{jet:lem:uniq}), in the direct sum of the bigrading (Proposition~\ref{jet:prop:bi}) and in the counterexample (Proposition~\ref{jet:ex:noom0}) the
+characteristic is restricted, as in the notes, where $\K$ has characteristic zero; the agent remarks that these statements seem to hold without the restriction. $\Hs\delta\Lambda=\delta\Hs\Lambda$ is proved for the
+vertical degree zero; for all vertical degrees it is proved on the quotient, as the notes require.
+\item \emph{Notions of the other blueprints.} The links with the partial derivatives of power series, with the polynomial algebra and with graded commutative algebras and graded derivations
+(Definition~\ref{jet:def:coord}, Definition~\ref{jet:def:forms} and the statements on degrees) use the definitions of the blueprints ALG, DIF, POL and PSR, which have their own back-translations.
+\end{enumerate}
+
+%======================================================================
+\section{Register of concepts}\label{app:register}
+Every concept of \cite{NJ} has an identifier JET.$n$ from the project's register of concepts. It stands in parentheses after the number of each item that defines or states the concept, and the Uses line of an item lists the identifiers of the concepts on which it
+depends.
+
+{\scriptsize\setlength{\tabcolsep}{2.5pt}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.075\linewidth}>{\raggedright\arraybackslash}p{0.205\linewidth}>{\raggedright\arraybackslash}p{0.145\linewidth}@{}}
+\toprule
+ID & Concept & Source & Items & Uses & Mathlib\\\midrule\endhead
+\conceptgroup{1}{Vector fields and differential forms over polynomials and power series}
+\conceptrow{JET.01}{the algebra $\OO$ of functions of $\xx$: $\K[\xx]$ or $\K\ps\xx$; $\px\mu$}{\cite[\S1]{NJ}}{\citem{1.1}}{\cidx{POL.01}, \cidx{PSR.03}, \cidx{PSR.10}, \cidx{PSR.11}}{\texttt{Mv\allowbreak{}Polynomial}, \texttt{Mv\allowbreak{}Power\allowbreak{}Series} (foundation)}
+\conceptrow{JET.02}{vector field as a derivation; commutator}{\cite[\S1]{NJ}}{\citem{1.2}}{\cidref{JET.01}}{\texttt{Derivation} (foundation)}
+\conceptrow{JET.03}{the formal flow $e^{\varepsilon X}$}{\cite[\S1]{NJ}}{\citem{1.3}}{\cidref{JET.02}, \cidx{PSR.01}}{---}
+\conceptrow{JET.04}{differential forms $\Omega^\bullet(\OO)$}{\cite[\S1]{NJ}}{\citem{1.4}}{\cidref{JET.01}, \cidx{ALG.11}, \cidx{ALG.13}}{\texttt{Exterior\allowbreak{}Algebra}, \texttt{Tensor\allowbreak{}Product} (D)}
+\conceptrow{JET.05}{the exterior differential $d$}{\cite[\S1]{NJ}}{\citem{1.5}}{\cidref{JET.04}}{---}
+\conceptrow{JET.06}{derivation of degree $p$ of the forms; graded commutator}{\cite[\S1]{NJ}}{\citem{1.6}}{\cidref{JET.04}, \cidx{DIF.07}, \cidx{DIF.09}}{---}
+\conceptrow{JET.07}{the iota operation $\iota_X$}{\cite[\S1]{NJ}}{\citem{1.7}}{\cidref{JET.02}, \cidref{JET.06}}{---}
+\conceptrow{JET.08}{the Lie derivative $L_X$; Cartan's formula}{\cite[\S1]{NJ}}{\citem{1.8}, \citem{1.9}}{\cidref{JET.02}, \cidref{JET.05}, \cidref{JET.06}, \cidref{JET.07}, \cidref{JET.03}}{---}
+\conceptrow{JET.09}{pullback of forms}{\cite[\S1]{NJ}}{\citem{1.10}, \citem{2.4}}{\cidref{JET.04}, \cidref{JET.05}, \cidref{JET.11}}{---}
+\conceptrow{JET.10}{polynomial and formal diffeomorphisms}{\cite[\S1]{NJ}}{\citem{1.11}}{\cidref{JET.01}, \cidref{JET.09}, \cidx{PSR.03}}{---}
+\conceptgroup{2}{Field variables and transformations of fields}
+\conceptrow{JET.11}{field variables; $\OO[\uu]$}{\cite[\S2]{NJ}}{\citem{2.1}}{\cidref{JET.01}, \cidref{JET.02}, \cidref{JET.03}}{\texttt{Mv\allowbreak{}Polynomial} (foundation)}
+\conceptrow{JET.12}{vertical and vertically consistent vector fields and flows}{\cite[\S2]{NJ}}{\citem{2.2}}{\cidref{JET.03}, \cidref{JET.11}}{---}
+\conceptrow{JET.13}{vertically consistent maps; lifts}{\cite[\S2]{NJ}}{\citem{2.3}}{\cidref{JET.09}, \cidref{JET.11}}{---}
+\conceptrow{JET.14}{the tangential lift}{\cite[\S2]{NJ}}{\citem{2.5}}{\cidref{JET.02}, \cidref{JET.03}, \cidref{JET.10}, \cidref{JET.12}, \cidref{JET.13}}{---}
+\conceptrow{JET.15}{the lift by a linear connection; curvature}{\cite[\S2]{NJ}}{\citem{2.6}}{\cidref{JET.02}, \cidref{JET.12}}{---}
+\conceptrow{JET.16}{field $\psi$; the homomorphism $\hp^*$}{\cite[\S2]{NJ}}{\citem{2.7}}{\cidref{JET.11}}{---}
+\conceptrow{JET.17}{transformation of fields under vertically consistent maps}{\cite[\S2 a)]{NJ}}{\citem{2.8}}{\cidref{JET.10}, \cidref{JET.13}, \cidref{JET.16}}{---}
+\conceptrow{JET.18}{generalized transformations of fields; $\delta_Z\psi$}{\cite[\S2 b)]{NJ}}{\citem{2.9}}{\cidref{JET.03}, \cidref{JET.11}, \cidref{JET.16}, \cidref{JET.17}}{---}
+\conceptrow{JET.19}{$Z^{h,\psi}$, $Z^{v,\psi}$; tangential vector field}{\cite[\S2 b)]{NJ}}{\citem{2.10}}{\cidref{JET.07}, \cidref{JET.16}, \cidref{JET.18}}{---}
+\conceptrow{JET.20}{variation of a field}{\cite[\S2 c)]{NJ}}{\citem{2.11}}{\cidref{JET.12}, \cidref{JET.16}}{---}
+\conceptgroup{3}{Multi-indices}
+\conceptrow{JET.21}{symmetric and non-symmetric multi-indices}{\cite[\S3 a), b)]{NJ}}{\citem{3.1}}{\cidref{JET.01}, \cidx{POL.02}, \cidx{PLOC.08}, \cidx{PLOC.09}}{\texttt{Multiset} (D)}
+\conceptrow{JET.22}{correspondence and multiplicity of multi-indices; $D_n$}{\cite[\S3 c), f)]{NJ}}{\citem{3.2}, \citem{3.5}}{\cidref{JET.21}, \cidref{JET.23}, \cidx{POL.02}, \cidx{PSR.01}, \cidx{PLOC.09}, \cidx{PLOC.14}, \cidx{EXPN.05}, \cidx{NP37.03}}{---}
+\conceptrow{JET.23}{$\partial_{\ur}x^{\uss}$; Taylor's formula}{\cite[\S3 a), b), d)]{NJ}}{\citem{3.3}}{\cidref{JET.21}, \cidref{JET.22}, \cidx{PSR.11}, \cidx{PLOC.09}, \cidx{PLOC.14}}{---}
+\conceptrow{JET.24}{binomial Leibniz rule; integration by parts}{\cite[\S3 e)]{NJ}}{\citem{3.4}}{\cidref{JET.21}, \cidx{PLOC.09}}{---}
+\conceptgroup{4}{The jet algebra}
+\conceptrow{JET.25}{the jet algebra $\JA$}{\cite[\S4]{NJ}}{\citem{4.1}}{\cidref{JET.01}, \cidref{JET.11}, \cidref{JET.21}}{\texttt{Mv\allowbreak{}Polynomial} (D)}
+\conceptrow{JET.26}{the total derivatives $\Dx\mu$}{\cite[\S5 b), \S6]{NJ}}{\citem{4.1}, \citem{6.2}}{\cidref{JET.01}, \cidref{JET.11}, \cidref{JET.21}, \cidref{JET.28}, \cidref{JET.29}, \cidref{JET.33}}{---}
+\conceptrow{JET.27}{the free differential algebra}{\cite[\S4]{NJ}}{\citem{4.2}}{\cidref{JET.25}, \cidref{JET.26}}{---}
+\conceptrow{JET.28}{the order; $\JA^{(n)}$}{\cite[\S4]{NJ}}{\citem{4.3}}{\cidref{JET.25}, \cidref{JET.26}}{---}
+\conceptgroup{5}{Jet prolongations}
+\conceptrow{JET.29}{jet prolongation of a field}{\cite[\S5 a)]{NJ}}{\citem{5.1}, \citem{5.2}}{\cidref{JET.16}, \cidref{JET.25}, \cidref{JET.26}, \cidref{JET.27}, \cidref{JET.28}, \cidref{JET.23}}{---}
+\conceptrow{JET.30}{jet prolongation of a vertically consistent map}{\cite[\S5 b)]{NJ}}{\citem{5.3}}{\cidref{JET.10}, \cidref{JET.13}, \cidref{JET.17}, \cidref{JET.26}, \cidref{JET.28}, \cidref{JET.29}}{---}
+\conceptrow{JET.31}{jet prolongation $Z^{(\infty)}$ of a vector field}{\cite[\S5 b), \S7]{NJ}}{\citem{5.4}, \citem{5.6}, \citem{6.3}}{\cidref{JET.11}, \cidref{JET.25}, \cidref{JET.26}, \cidref{JET.28}, \cidref{JET.35}, \cidref{JET.18}, \cidref{JET.29}, \cidref{JET.50}}{---}
+\conceptrow{JET.32}{jet prolongation of a flow}{\cite[\S5 b)]{NJ}}{\citem{5.5}}{\cidref{JET.03}, \cidref{JET.18}, \cidref{JET.29}, \cidref{JET.31}}{---}
+\conceptgroup{6}{Total derivatives and generalized vector fields}
+\conceptrow{JET.33}{generalized vector field}{\cite[\S6 a)]{NJ}}{\citem{6.1}}{\cidref{JET.02}, \cidref{JET.25}}{---}
+\conceptrow{JET.34}{tempered generalized vector field}{\cite[\S6 c)]{NJ}}{\citem{6.4}}{\cidref{JET.03}, \cidref{JET.28}, \cidref{JET.31}, \cidref{JET.33}}{---}
+\conceptgroup{7}{Vertical--horizontal decomposition and evolutionary vector fields}
+\conceptrow{JET.35}{horizontal--vertical decomposition; characteristic}{\cite[\S7]{NJ}}{\citem{7.1}, \citem{7.2}}{\cidref{JET.26}, \cidref{JET.33}, \cidref{JET.18}, \cidref{JET.28}, \cidref{JET.31}, \cidref{JET.34}, \cidref{JET.36}}{---}
+\conceptrow{JET.36}{evolutionary (horizontally constant) vector field}{\cite[\S7]{NJ}}{\citem{7.3}, \citem{7.4}, \citem{8.7}}{\cidref{JET.26}, \cidref{JET.33}, \cidref{JET.35}, \cidref{JET.38}, \cidref{JET.39}, \cidref{JET.42}}{---}
+\conceptrow{JET.37}{evolutionary equations}{\cite[\S7]{NJ}}{\citem{7.5}}{\cidref{JET.03}, \cidref{JET.29}, \cidref{JET.32}, \cidref{JET.36}}{---}
+\conceptgroup{8}{The variational bicomplex}
+\conceptrow{JET.38}{differential forms $\Omega^\bullet(\JA)$}{\cite[\S8 a)]{NJ}}{\citem{8.1}}{\cidref{JET.04}, \cidref{JET.05}, \cidref{JET.07}, \cidref{JET.08}, \cidref{JET.25}, \cidref{JET.33}}{\texttt{Exterior\allowbreak{}Algebra}, \texttt{Tensor\allowbreak{}Product} (D)}
+\conceptrow{JET.39}{the horizontal differential $d^h$}{\cite[\S8 b)]{NJ}}{\citem{8.2}}{\cidref{JET.06}, \cidref{JET.26}, \cidref{JET.38}}{---}
+\conceptrow{JET.40}{the vertical differential $d^v$; $d^vu^A_{\us}$}{\cite[\S8 c)]{NJ}}{\citem{8.3}, \citem{8.4}, \citem{8.6}}{\cidref{JET.38}, \cidref{JET.39}, \cidref{JET.26}}{---}
+\conceptrow{JET.41}{the bigrading $\Omega^{(p,q)}$}{\cite[\S8 d)]{NJ}}{\citem{8.5}}{\cidref{JET.28}, \cidref{JET.39}, \cidref{JET.40}}{---}
+\conceptrow{JET.42}{the vertical Lie derivative $L^v_{\tV}$}{\cite[\S8 e)]{NJ}}{\citem{8.8}}{\cidref{JET.38}, \cidref{JET.40}}{---}
+\conceptrow{JET.43}{the pullbacks $\Hs$, $(\hp^{(\infty)})^*$ of forms over $\JA$}{\cite[\S8 f)]{NJ}}{\citem{8.9}, \citem{8.10}}{\cidref{JET.09}, \cidref{JET.30}, \cidref{JET.39}, \cidref{JET.40}, \cidref{JET.29}}{---}
+\conceptgroup{9}{The main identity of variational calculus}
+\conceptrow{JET.44}{forms without jet multi-indices $\Omega_0^{(p,q)}$}{\cite[\S9 a)]{NJ}}{\citem{9.1}}{\cidref{JET.40}, \cidref{JET.41}}{---}
+\conceptrow{JET.45}{the variational differential $\delta$; the pre-Noether current $\cN$}{\cite[\S9 b)]{NJ}}{\citem{9.2}, \citem{9.6}}{\cidref{JET.24}, \cidref{JET.39}, \cidref{JET.40}, \cidref{JET.41}, \cidref{JET.42}, \cidref{JET.44}, \cidref{JET.46}}{---}
+\conceptrow{JET.46}{the operators $F_A$; uniqueness}{\cite[\S9 a)]{NJ}}{\citem{9.3}}{\cidref{JET.39}, \cidref{JET.44}}{---}
+\conceptrow{JET.47}{the Euler--Lagrange operator $\cE_A$}{\cite[\S11 e)]{NJ}}{\citem{9.4}, \citem{10.7}}{\cidref{JET.26}, \cidref{JET.44}, \cidref{JET.45}, \cidref{JET.46}, \cidref{JET.52}}{---}
+\conceptrow{JET.48}{the quotient $\mathcal V^q$ and $\bar\delta$}{\cite[\S9 b)]{NJ}}{\citem{9.5}}{\cidref{JET.41}, \cidref{JET.43}, \cidref{JET.45}, \cidref{JET.46}}{---}
+\conceptgroup{10}{The variational principle}
+\conceptrow{JET.49}{Lagrangian form; local action}{\cite[\S10 a)]{NJ}}{\citem{10.1}, \citem{10.2}}{\cidref{JET.29}, \cidref{JET.41}, \cidref{JET.43}, \cidref{JET.01}}{---}
+\conceptrow{JET.50}{first variation; boundary term}{\cite[\S10 c)]{NJ}}{\citem{10.3}}{\cidref{JET.20}, \cidref{JET.31}, \cidref{JET.36}, \cidref{JET.45}, \cidref{JET.47}, \cidref{JET.49}}{---}
+\conceptrow{JET.51}{stationary field, readings (A) and (B)}{\cite[\S10 b)]{NJ}}{\citem{10.4}}{\cidref{JET.24}, \cidref{JET.49}, \cidref{JET.50}}{---}
+\conceptrow{JET.52}{Euler--Lagrange equations}{\cite[\S10 c)]{NJ}}{\citem{10.5}, \citem{10.6}}{\cidref{JET.47}, \cidref{JET.50}, \cidref{JET.51}, \cidref{JET.29}}{---}
+\conceptgroup{11}{The first Noether theorem}
+\conceptrow{JET.53}{invariance of a local action}{\cite[\S11 a)]{NJ}}{\citem{11.1}, \citem{11.2}}{\cidref{JET.08}, \cidref{JET.31}, \cidref{JET.32}, \cidref{JET.49}, \cidref{JET.35}, \cidref{JET.38}, \cidref{JET.39}}{---}
+\conceptrow{JET.54}{Noether current $\cJ$ of an invariance}{\cite[\S11 b)]{NJ}}{\citem{11.3}, \citem{11.8}}{\cidref{JET.45}, \cidref{JET.52}, \cidref{JET.53}, \cidref{JET.56}}{---}
+\conceptrow{JET.55}{symmetry pair; generalized symmetry field}{\cite[\S11 c)]{NJ}}{\citem{11.4}, \citem{11.5}, \citem{11.6}}{\cidref{JET.36}, \cidref{JET.39}, \cidref{JET.45}, \cidref{JET.52}, \cidref{JET.47}, \cidref{JET.54}}{---}
+\conceptrow{JET.56}{the energy--momentum tensor}{\cite[\S11]{NJ}}{\citem{11.7}}{\cidref{JET.45}, \cidref{JET.53}, \cidref{JET.54}}{---}
+\bottomrule
+\end{longtable}}
+
+%======================================================================
+\begin{thebibliography}{Mathlib}
+\addcontentsline{toc}{section}{References}
+
+\bibitem[NJ]{NJ} \href{https://drive.google.com/file/d/1-jYQF93VVecW79Dsxg_-5Rky02SyR6yU/view}{Algebraic approach to the variational calculus}, typeset of \href{https://drive.google.com/file/d/1ndHehOSNcy290JdjluRe06D5lv59mKh6/view}{handwritten notes}.
+
+
+\bibitem[NP1]{NP1} \href{https://drive.google.com/file/d/1jp1eQHoJm_8koJssgMPJtEaFeIbZQ3g6/view}{Polynomials with coefficients in graded spaces}, typeset of \href{https://drive.google.com/file/d/1yP2xHRE3jQVXeg02mSLmAoMAfRgoC3YI/view}{handwritten notes}.
+
+\bibitem[NP2]{NP2} \href{https://drive.google.com/file/d/1EOwFD1P4KODN_6Dq5ySsAV0StARLxP9n/view}{Formal power series, the derivations $\partial_{x_j}$ and the formal topology}, typeset of \href{https://drive.google.com/file/d/1egBVFJQ3SG5J8rwXXG8euUPAzbvTP-wh/view}{handwritten notes}.
+
+\bibitem[L]{Lang} S.~Lang, \emph{Algebra}, revised third edition, Graduate Texts in Mathematics 211, Springer, New York, 2002.
+DOI: \href{https://doi.org/10.1007/978-1-4613-0041-0}{10.1007/978-1-4613-0041-0}.
+
+\bibitem[B]{BourbakiE} N.~Bourbaki, \emph{Algebra I, Chapters 1--3}, Elements of Mathematics, Springer, Berlin, 1989 (English
+translation of 1974); the French second edition \cite{BourbakiF} has the same chapters.
+
+\bibitem[BF]{BourbakiF} N.~Bourbaki, \emph{Alg\`ebre, Chapitres 1 \`a 3}, 2nd ed., Springer, Berlin, 2007.
+DOI: \href{https://doi.org/10.1007/978-3-540-33850-5}{10.1007/978-3-540-33850-5}.
+
+\bibitem[Mathlib]{Mathlib} The mathlib Community, The Lean mathematical library, in: \emph{Proceedings of the 9th ACM SIGPLAN International
+Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, pp.~367--381.
+DOI: \href{https://doi.org/10.1145/3372885.3373824}{10.1145/3372885.3373824}. Version used: Mathlib v4.37.0 (pinned).
+
+\bibitem[Lean4]{Lean4} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in: \emph{Automated Deduction --
+CADE~28}, Lecture Notes in Computer Science, Springer, 2021, pp.~625--635.
+DOI: \href{https://doi.org/10.1007/978-3-030-79876-5_37}{10.1007/978-3-030-79876-5\_37}. Version used: Lean v4.37.0.
+\end{thebibliography}
+
+\end{document}

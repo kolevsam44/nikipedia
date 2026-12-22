@@ -1,0 +1,1766 @@
+\documentclass[12pt]{article}
+
+% STYLE
+\usepackage[T2A,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,bulgarian]{babel}
+%\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{indentfirst}
+
+%%% ДА СЕ БЛОКИРА ЗА A4-формат:
+\geometry{paperwidth=120mm,paperheight=251.75mm,left=8pt,right=8pt,top=8pt,bottom=8pt,heightrounded}\setstretch{1.2}
+
+%%% Включи за препратки:
+\usepackage[unicode=true,pdfencoding=auto,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\usepackage{amsmath, amssymb, amsfonts, amsthm, mathtools}
+\numberwithin{equation}{section}
+
+\usepackage{textcomp}
+
+\usepackage{mathrsfs}
+
+\usepackage{tikz}
+\usetikzlibrary{
+arrows.meta,
+calc,
+decorations.pathreplacing,
+matrix,
+positioning
+}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Забележка}[section]
+
+\usepackage{xcolor}
+\usepackage{soul}
+\usepackage{enumitem}
+\usepackage{stmaryrd}
+\newcommand{\bg}[1]{\foreignlanguage{bulgarian}{#1}}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks
+\providecommand{\corr}{}\renewcommand{\corr}[1]{\hl{#1}}
+\providecommand{\hlm}{}\renewcommand{\hlm}[1]{{\setlength{\fboxsep}{1pt}\colorbox{yellow}{$#1$}}}
+\providecommand{\hlt}{}\renewcommand{\hlt}[1]{{\setlength{\fboxsep}{1pt}\colorbox{yellow}{#1}}}
+\providecommand{\hld}{}\renewcommand{\hld}[1]{{\setlength{\fboxsep}{2pt}\colorbox{yellow}{$\displaystyle #1$}}}
+\providecommand{\K}{}\renewcommand{\K}{\mathbb{K}}
+\providecommand{\N}{}\renewcommand{\N}{\mathbb{N}}
+\providecommand{\Z}{}\renewcommand{\Z}{\mathbb{Z}}
+\providecommand{\ps}{}\renewcommand{\ps}[1]{[\![#1]\!]}
+\providecommand{\OO}{}\renewcommand{\OO}{\mathcal{O}}
+\providecommand{\JA}{}\renewcommand{\JA}{\mathcal{A}}
+\providecommand{\xx}{}\renewcommand{\xx}{\mathrm{x}}
+\providecommand{\uu}{}\renewcommand{\uu}{\mathrm{u}}
+\providecommand{\yy}{}\renewcommand{\yy}{\mathrm{y}}
+\providecommand{\um}{}\renewcommand{\um}{\underline{\mu}}
+\providecommand{\us}{}\renewcommand{\us}{\underline{\sigma}}
+\providecommand{\ur}{}\renewcommand{\ur}{\underline{r}}
+\providecommand{\uss}{}\renewcommand{\uss}{\underline{s}}
+\providecommand{\urh}{}\renewcommand{\urh}{\underline{\rho}}
+\providecommand{\ut}{}\renewcommand{\ut}{\underline{t}}
+\providecommand{\ue}{}\renewcommand{\ue}{\underline{e}}
+\providecommand{\px}{}\renewcommand{\px}[1]{\partial_{x^{#1}}}
+\providecommand{\pu}{}\renewcommand{\pu}[1]{\partial_{u^{#1}}}
+\providecommand{\pus}{}\renewcommand{\pus}[2]{\partial_{u^{#1}_{#2}}}
+\providecommand{\Dx}{}\renewcommand{\Dx}[1]{\mathcal{D}_{x^{#1}}}
+\providecommand{\cD}{}\renewcommand{\cD}{\mathcal{D}}
+\providecommand{\cF}{}\renewcommand{\cF}{\mathcal{F}}
+\providecommand{\cH}{}\renewcommand{\cH}{\mathcal{H}}
+\providecommand{\Hs}{}\renewcommand{\Hs}{\mathcal{H}^*}
+\providecommand{\cL}{}\renewcommand{\cL}{\mathcal{L}}
+\providecommand{\cN}{}\renewcommand{\cN}{\mathcal{N}}
+\providecommand{\cE}{}\renewcommand{\cE}{\mathcal{E}}
+\providecommand{\cJ}{}\renewcommand{\cJ}{\mathcal{J}}
+\providecommand{\hp}{}\renewcommand{\hp}{\hat{\psi}}
+\providecommand{\tZ}{}\renewcommand{\tZ}{\tilde{Z}}
+\providecommand{\tV}{}\renewcommand{\tV}{\tilde{V}}
+\providecommand{\Xt}{}\renewcommand{\Xt}{\tilde{X}}
+\providecommand{\Yt}{}\renewcommand{\Yt}{\tilde{Y}}
+\providecommand{\Vt}{}\renewcommand{\Vt}{\tilde{V}}
+\providecommand{\Ytt}{}\renewcommand{\Ytt}{\tilde{Y}}
+
+\begin{document}
+\selectlanguage{english}
+\soulregister{\ref}{7}
+\begin{center}
+ {\LARGE\bfseries Algebraic approach to the\\[3pt]variational calculus\par}
+ \medskip
+ {\large Nikolay M. Nikolov\par}
+ \medskip
+ {\large The algebraic form\par}
+\end{center}
+\medskip
+\noindent{\small This is the text of the notes ``Algebraic approach to the variational calculus'' in a purely algebraic setting: the functions of the independent
+variables are polynomials or formal power series, and the functions of the field variables and of their derivatives form the differential algebra which is freely generated
+over them by the field variables. The yellow colour marks the corrections and the mathematical additions with respect to the notes, apart from the algebraic reformulation itself.\par}
+\medskip
+\section*{1. Vector fields and differential forms over polynomials and power series}
+
+Let $\K$ be a field and let $\xx=(x^1,\dots,x^D)$ be a system of independent variables. We set
+\[
+\OO:=\K[\xx]\qquad\text{or}\qquad\OO:=\K\ps{\xx},
+\]
+i.e., $\OO$ is the algebra of the polynomials in $\xx$ or the algebra of the formal power series in $\xx$, with coefficients in $\K$. All
+the constructions below are the same in the two cases. The elements $f=f(\xx)$ of $\OO$ will be called \emph{functions} of $\xx$; the
+components of $\xx$ are denoted by $x^\mu$, $\mu=1,\dots,D$. Introduce the basic vector fields
+\[
+\px{\mu}\equiv\frac{\partial}{\partial x^\mu},
+\]
+i.e., the partial derivatives acting on $\OO$, and the basic $1$-forms $dx^\mu$.
+
+\textbf{Summation convention.} Over an index which is repeated in a term, once as an upper and once as a lower index, a
+summation is understood, without a summation sign:
+\[
+X^\mu\,\px{\mu}:=\sum_{\mu=1}^{D}X^\mu\,\px{\mu}.
+\]
+Here the index $\mu$ of $x^\mu$ is an upper one, and hence, in $\px{\mu}$ it is a lower one. In this article the indices
+$\mu,\nu,\mu_1,\nu_1,\dots$ take the values $1,\dots,D$, and the indices $a,a_1,\dots$ of other variables $y^a$ take the values
+$1,\dots,D'$.
+
+A general vector field has the form $X=X^\mu(\xx)\,\px{\mu}$, where $X^\mu(\xx)\in\OO$. The primary meaning of
+a vector field is as a linear operator
+\[
+X\colon\OO\longrightarrow\OO,\qquad f\longmapsto X(f):=X^\mu\,\px{\mu}f.
+\]
+Such operators are \emph{derivations} in the sense that
+\[
+X(f_1f_2)=X(f_1)\,f_2+f_1\,X(f_2)
+\]
+($X$ satisfies the \emph{Leibniz rule}).
+
+Note that conversely, if $X$ is a $\K$-linear operator on $\OO$ which satisfies the Leibniz rule, then $X$ is uniquely
+representable in the form $X=X^\mu(\xx)\,\px{\mu}$, as the coefficient functions can be determined as $X^\mu(\xx)=X$ acting on $x^\mu$.
+\corr{For the polynomials this is so because they are generated by the coordinates. For the power series one uses, in addition, the powers
+of the maximal ideal:} if a derivation $X$ vanishes on all $x^\mu$, then it vanishes on $\K[\xx]$. Every $f\in\K\ps{\xx}$ is, for every
+$n$, a sum of a polynomial and of a finite sum of products $x^{\mu_1}\cdots x^{\mu_n}g_{\mu_1\ldots\mu_n}(\xx)$, and hence, $X(f)$ has no terms
+of degree less than $n$ for every $n$, i.e., $X(f)=0$.
+
+As an application of the last result one observes that if $X_1=X_1^\mu(\xx)\,\px{\mu}$ and
+$X_2=X_2^\mu(\xx)\,\px{\mu}$ are two vector fields, then their commutator $X=[X_1,X_2]$, as operators acting on $\OO$, is a derivation
+again and hence it is a vector field. One obtains $X=X^\mu(\xx)\,\px{\mu}$ for
+\[
+X^\mu(\xx)=X_1^\nu(\xx)\,\px{\nu}X_2^\mu(\xx)-X_2^\nu(\xx)\,\px{\nu}X_1^\mu(\xx).
+\]
+
+\textbf{Flows.} In the algebraic setting a flow is a formal one-parameter group. Let $\K$ have characteristic zero and let
+$\varepsilon$ be a formal parameter. A vector field $X=X^\mu(\xx)\,\px{\mu}$ generates the flow
+\[
+\cF_{(\varepsilon)}^*=e^{\varepsilon X}\colon\OO\longrightarrow\OO\ps{\varepsilon},\qquad
+f\longmapsto\sum_{n=0}^{\infty}\frac{\varepsilon^n}{n!}\,X^n(f).
+\]
+This is a homomorphism of algebras, by the Leibniz rule. We set
+\[
+\cF^\mu_{(\varepsilon)}(\xx):=\cF_{(\varepsilon)}^*x^\mu,\qquad f\bigl(\cF_{(\varepsilon)}(\xx)\bigr):=\cF_{(\varepsilon)}^*f,
+\]
+so that the flow is the formal transformation
+\[
+\xx=(x^\mu)\longmapsto\bigl(\cF^\mu_{(\varepsilon)}(\xx)\bigr)=\cF_{(\varepsilon)}(\xx),\qquad
+\cF^\mu_{(\varepsilon)}(\xx)\big|_{\varepsilon=0}=x^\mu .
+\]
+Hence,
+\[
+X^\mu(\xx)=\frac{\partial}{\partial\varepsilon}\,\cF^\mu_{(\varepsilon)}(\xx)\Big|_{\varepsilon=0}.
+\]
+The flow is the unique solution of the equation $\frac{\partial}{\partial\varepsilon}\cF^*_{(\varepsilon)}f=\cF^*_{(\varepsilon)}(Xf)$ with
+$\cF^*_{(\varepsilon)}f\big|_{\varepsilon=0}=f$, and it satisfies the group law $\cF^*_{(\varepsilon)}\cF^*_{(\varepsilon')}=\cF^*_{(\varepsilon+\varepsilon')}$. To the first
+order in $\varepsilon$ no assumption on the characteristic is needed: for a linear operator $X$ on $\OO$ the map
+$f\mapsto f+\varepsilon\,X(f)$, where $\varepsilon^2=0$, is a homomorphism of algebras if and only if $X$ is a derivation.
+
+\textbf{Differential forms.} A general (external) $r$-form has the form
+\[
+\gamma=\Gamma_{\mu_1\ldots\mu_r}(\xx)\,dx^{\mu_1}\cdots dx^{\mu_r}
+\]
+(note $dx^\mu dx^\nu\equiv dx^\mu\wedge dx^\nu=-dx^\nu dx^\mu$). Here $\Gamma_{\mu_1\ldots\mu_r}(\xx)\in\OO$ and $\gamma\in\Omega^r(\OO)$, the
+space of all $r$-forms. More precisely,
+\begin{align*}
+\Omega^\bullet(\OO)&:=\OO\otimes\Lambda^\bullet[dx^1,\ldots,dx^D],\\
+\Omega^r(\OO)&:=\OO\otimes\Lambda^r[dx^1,\ldots,dx^D],
+\end{align*}
+where $\Lambda^\bullet[dx^1,\ldots,dx^D]$ is the exterior algebra of the vector space with the basis $dx^1,\dots,dx^D$. In particular,
+$\Omega^0(\OO)=\OO$.
+
+The \emph{exterior differential} is
+\[
+d\gamma=\px{\mu}\Gamma_{\mu_1\ldots\mu_r}(\xx)\,dx^\mu\,dx^{\mu_1}\cdots dx^{\mu_r},
+\]
+and $d\gamma\in\Omega^{r+1}(\OO)$, $d^2\gamma=0$.
+
+Recall that
+\[
+\Omega^\bullet(\OO)=\bigoplus_{r=0}^{D}\Omega^r(\OO)
+\]
+is a graded commutative algebra, i.e., if $\gamma_1\in\Omega^{r_1}(\OO)$ and $\gamma_2\in\Omega^{r_2}(\OO)$, then
+\[
+\gamma_1\gamma_2\equiv\gamma_1\wedge\gamma_2\in\Omega^{r_1+r_2}(\OO)\qquad\text{and}\qquad\gamma_1\gamma_2=(-1)^{r_1r_2}\gamma_2\gamma_1.
+\]
+
+\textbf{Derivations of the algebra of forms.} In general, a linear operator $A\colon\Omega^\bullet(\OO)\to\Omega^\bullet(\OO)$ is
+said to be a derivation of degree $p\in\Z$ iff
+\begin{itemize}
+\item[a)] $A\colon\Omega^r(\OO)\to\Omega^{r+p}(\OO)$ ($A$ shifts the degree by $p$).
+\item[b)] $A(\gamma_1\gamma_2)=A(\gamma_1)\gamma_2+(-1)^{pr_1}\gamma_1A(\gamma_2)$ (the graded Leibniz rule), where
+$\gamma_j\in\Omega^{r_j}(\OO)$ ($j=1,2$).
+\end{itemize}
+An example of a derivation of degree $1$ is the exterior differential,
+\[
+d(\gamma_1\gamma_2)=d(\gamma_1)\gamma_2+(-1)^{r_1}\gamma_1d(\gamma_2).
+\]
+
+The proofs of the identities between such operators are based on the following two observations.
+\begin{itemize}
+\item[1)] If $A_1$ and $A_2$ are two derivations of $\Omega^\bullet(\OO)$ of degrees $p_1$ and $p_2$, respectively, then their
+\emph{graded commutator}, defined by
+\[
+[A_1,A_2]:=A_1A_2-(-1)^{p_1p_2}A_2A_1,
+\]
+is a derivation of $\Omega^\bullet(\OO)$ of degree $p_1+p_2$.
+\item[2)] $\Omega^\bullet(\OO)$ is generated, as an algebra, by $\Omega^0(\OO)=\OO$ and all $dx^\mu$. Therefore, to prove an identity between
+two derivations it is enough to check it for functions $f\in\OO$ and all $dx^\mu$.
+\end{itemize}
+
+\textbf{The iota operation.} Another example is the ``iota operation''
+\[
+\iota_X\colon\Omega^r(\OO)\longrightarrow\Omega^{r-1}(\OO),
+\]
+defined for a vector field $X$, which is a derivation of degree $-1$,
+\[
+\iota_X(\gamma_1\gamma_2)=\iota_X(\gamma_1)\gamma_2+(-1)^{r_1}\gamma_1\iota_X(\gamma_2).
+\]
+It is determined by $\iota_Xf=0$ for $f\in\OO$ and $\iota_Xdx^\mu=X^\mu$. Explicitly,
+\begin{gather*}
+\iota_X\gamma=\Gamma''_{\mu_1\ldots\mu_{r-1}}(\xx)\,dx^{\mu_1}\cdots dx^{\mu_{r-1}},\\
+\Gamma''_{\mu_1\ldots\mu_{r-1}}(\xx):=\sum_{j=1}^{r}\hlm{(-1)^{j-1}}\,X^\nu(\xx)\,
+\Gamma_{\hlm{\mu_1\ldots\mu_{j-1}\,\nu\,\mu_j\ldots\mu_{r-1}}}(\xx).
+\end{gather*}
+It follows that $\iota_{fX}\gamma=f\,\iota_X\gamma$ and $\iota_X\iota_Y=-\iota_Y\iota_X$.
+
+\textbf{The Lie derivative and Cartan's formula.} The Lie derivative along the vector field $X=X^\mu(\xx)\,\px{\mu}$ is the operator
+\[
+L_X=d\,\iota_X+\iota_Xd
+\]
+(\emph{Cartan's formula}). It is the graded commutator $[d,\iota_X]$ and hence, it is a derivation of the algebra $\Omega^\bullet(\OO)$ of
+degree $0$, i.e.,
+\begin{itemize}
+\item[a)] $L_X\colon\Omega^r(\OO)\to\Omega^r(\OO)$ (it preserves the degrees).
+\item[b)] $L_X(\gamma_1\gamma_2)=L_X(\gamma_1)\gamma_2+\gamma_1L_X(\gamma_2)$ (Leibniz rule).
+\end{itemize}
+In particular, on $\Omega^0(\OO)=\OO$, $L_X$ acts as a vector field, i.e., $L_X(f)\equiv X(f)$, and $L_Xdx^\mu=dX^\mu$. One calculates the
+explicit form
+\begin{align*}
+L_X\gamma&=\Gamma'_{\mu_1\ldots\mu_r}(\xx)\,dx^{\mu_1}\cdots dx^{\mu_r},\\
+\Gamma'_{\mu_1\ldots\mu_r}(\xx)&=X^\mu(\xx)\,\px{\mu}\Gamma_{\mu_1\ldots\mu_r}(\xx)\\
+&\quad+\sum_{j=1}^{r}\bigl(\px{\mu_j}X^{\nu_j}(\xx)\bigr)\,\Gamma_{\mu_1\ldots\nu_j\ldots\mu_r}(\xx),
+\end{align*}
+where in the last term $\nu_j$ replaces $\mu_j$ and a summation over $\nu_j$ is understood.
+
+The Lie derivative describes the action of the flow on the forms. The flow $\cF^*_{(\varepsilon)}=e^{\varepsilon X}$ has a
+unique extension to a homomorphism of algebras $\Omega^\bullet(\OO)\to\Omega^\bullet(\OO)\ps{\varepsilon}$ which commutes with $d$. This is
+the \emph{pullback} action on forms
+\[
+\cF^*_{(\varepsilon)}\gamma=\frac{\partial\cF^{\nu_1}_{(\varepsilon)}(\xx)}{\partial x^{\mu_1}}\cdots
+\frac{\partial\cF^{\nu_r}_{(\varepsilon)}(\xx)}{\partial x^{\mu_r}}\;
+\Gamma_{\nu_1\ldots\nu_r}\bigl(\cF_{(\varepsilon)}(\xx)\bigr)\,dx^{\mu_1}\cdots dx^{\mu_r},
+\]
+and it is equal to $e^{\varepsilon L_X}\gamma$. Hence,
+\[
+L_X\gamma=\frac{\partial}{\partial\varepsilon}\,\cF^*_{(\varepsilon)}\gamma\Big|_{\varepsilon=0}.
+\]
+
+By Cartan's formula it follows also that $L_Xd=dL_X$ since
+\[
+L_Xd=(d\,\iota_X+\iota_Xd)\,d=d\,\iota_Xd=d\,(d\,\iota_X+\iota_Xd)=dL_X.
+\]
+We list the useful formulas:
+\begin{align*}
+L_Xf&=X(f),&L_X(\gamma_1\gamma_2)&=L_X(\gamma_1)\gamma_2+\gamma_1L_X(\gamma_2),\\
+L_Xd&=dL_X,&L_X&=d\,\iota_X+\iota_Xd,\\
+L_{fX}&=f\,L_X+(df)\,\iota_X,&[L_X,L_Y]&=L_{[X,Y]},\\
+[L_X,\iota_Y]&=\iota_{[X,Y]}.&&
+\end{align*}
+
+As an operator on $\Omega^\bullet(\OO)=\OO\otimes\Lambda^\bullet[dx^1,\ldots,dx^D]$ the exterior differential is
+\[
+d=\px{\mu}\otimes dx^\mu,\qquad d=L_{\px{\mu}}\circ dx^\mu,
+\]
+where in the second formula $dx^\mu$ means the left exterior multiplication by $dx^\mu$.
+
+\textbf{Pullbacks.} Let $\OO'$ be the algebra of the functions of other variables $\yy=(y^a)=(y^1,\dots,y^{D'})$, of the same kind as $\OO$. A map
+\[
+(y^a)\longmapsto\bigl(x^\mu=\cF^\mu(\yy)\bigr),\qquad \cF^\mu(\yy)\in\OO',
+\]
+is, algebraically, the homomorphism of algebras $\cF^*\colon\OO\to\OO'$, $\cF^*x^\mu=\cF^\mu(\yy)$, i.e., $\cF^*f=f(\cF(\yy))$. For polynomials
+the components $\cF^\mu(\yy)$ are arbitrary. For power series they must have no constant terms: every homomorphism of $\K$-algebras
+$\K\ps{\xx}\to\K\ps{\yy}$ maps $x^\mu$ to series without constant terms, and for every such system of series there exists a unique
+homomorphism with $x^\mu\mapsto\cF^\mu(\yy)$. The map $\cF$ induces a pullback map
+\[
+\cF^*\colon\Omega^\bullet(\OO)\longrightarrow\Omega^\bullet(\OO')
+\]
+defined in the same way,
+\[
+\cF^*\gamma:=\frac{\partial\cF^{\mu_1}(\yy)}{\partial y^{a_1}}\cdots\frac{\partial\cF^{\mu_r}(\yy)}{\partial y^{a_r}}\;
+\Gamma_{\mu_1\ldots\mu_r}\bigl(\cF(\yy)\bigr)\,dy^{a_1}\cdots dy^{a_r}
+\]
+for $\gamma=\Gamma_{\mu_1\ldots\mu_r}(\xx)\,dx^{\mu_1}\cdots dx^{\mu_r}$. One has
+\begin{gather*}
+\cF^*(\gamma_1\gamma_2)=\cF^*(\gamma_1)\,\cF^*(\gamma_2),\\
+(\cF_1\circ\cF_2)^*=\cF_2^*\circ\cF_1^*,\qquad d\circ\cF^*=\cF^*\circ d.
+\end{gather*}
+
+\textbf{Diffeomorphisms.} By a \emph{diffeomorphism} we mean an automorphism $\cF^*$ of the $\K$-algebra $\OO$. If $\OO=\K[\xx]$, then this is a
+\emph{polynomial diffeomorphism}, i.e., a polynomial transformation $x^\mu\mapsto\cF^\mu(\xx)$ with a polynomial inverse. If
+$\OO=\K\ps{\xx}$, then this is a \emph{formal diffeomorphism}, i.e., a transformation $x^\mu\mapsto\cF^\mu(\xx)$ given by power series
+without constant terms and having an inverse of the same kind. A system of power series $\cF^\mu(\xx)$ without constant terms defines a
+formal diffeomorphism if and only if its Jacobian matrix at zero is invertible,
+\[
+\det\bigl(\px{\nu}\cF^\mu(0)\bigr)\ne0.
+\]
+\corr{This is the formal inverse function theorem.} To prove it one composes $\cF$ with a linear transformation and achieves
+$\cF^\mu(\xx)=x^\mu+{}$terms of degree at least $2$. Then $\cF^*=1+\mathcal R$, where the operator $\mathcal R$ increases the degree of the lowest term of a
+series, and hence, the series $\sum_{n}(-\mathcal R)^n$ converges coefficientwise to the inverse of $\cF^*$.
+
+\section*{2. Field variables and transformations of fields}
+
+Let $\uu=(u^1,\dots,u^N)$ be a system of further variables, the \emph{field variables}, and consider the algebra
+\[
+\OO[\uu]=\OO[u^1,\ldots,u^N]
+\]
+of the polynomials in the field variables with coefficients in $\OO$, where $\OO=\K[\xx]$ or $\OO=\K\ps{\xx}$. Its elements $f=f(\xx,\uu)$ are the functions of
+the independent variables $\xx=(x^\mu)$ and of the field variables $\uu=(u^A)$. Introduce the basic vector fields
+\[
+\px{\mu}\equiv\frac{\partial}{\partial x^\mu}\qquad\text{and}\qquad\pu{A}\equiv\frac{\partial}{\partial u^A}
+\]
+and the basic $1$-forms $dx^\mu$, $du^A$.
+
+\textbf{Summation convention.} In this article a summation is understood over every index which is repeated in a term once as an upper and once as a lower one: over
+$\mu,\nu,\rho,\sigma=1,\dots,D$ and over $A,B,C=1,\dots,N$. In $\px{\mu}$ and $\pu{A}$ the indices $\mu$ and $A$ are lower ones.
+
+A general vector field on $\OO[\uu]$ (i.e., a derivation of $\OO[\uu]$) takes the form
+\[
+Z=X^\mu(\xx,\uu)\,\px{\mu}+Y^A(\xx,\uu)\,\pu{A},\qquad X^\mu,Y^A\in\OO[\uu],
+\]
+and it generates the flow $e^{\varepsilon Z}\colon\OO[\uu]\to\OO[\uu]\ps{\varepsilon}$,
+\begin{gather*}
+(\xx,\uu)\longmapsto\bigl(\cF_{(\varepsilon)}(\xx,\uu),G_{(\varepsilon)}(\xx,\uu)\bigr),\\
+\cF^\mu_{(\varepsilon)}(\xx,\uu):=e^{\varepsilon Z}x^\mu,\qquad G^A_{(\varepsilon)}(\xx,\uu):=e^{\varepsilon Z}u^A .
+\end{gather*}
+Hence,
+\[
+X^\mu(\xx,\uu)=\frac{\partial}{\partial\varepsilon}\cF^\mu_{(\varepsilon)}(\xx,\uu)\Big|_{\varepsilon=0},\qquad
+Y^A(\xx,\uu)=\frac{\partial}{\partial\varepsilon}G^A_{(\varepsilon)}(\xx,\uu)\Big|_{\varepsilon=0}.
+\]
+
+The flow is called \emph{vertical} iff $\cF^\mu_{(\varepsilon)}(\xx,\uu)\equiv x^\mu$ and hence iff $X^\mu(\xx,\uu)=0$. Then the
+generating vector field $Z=Y^A(\xx,\uu)\,\pu{A}$ is also called \emph{vertical}. Equivalently, $Z(f)=0$ for all $f\in\OO$.
+
+The flow is called \emph{vertically consistent} iff $\cF_{(\varepsilon)}$ depends only on $\xx$, and hence iff $X^\mu$ depend only on $\xx$.
+Then the generating vector field
+\[
+Z=X^\mu(\xx)\,\px{\mu}+Y^A(\xx,\uu)\,\pu{A}
+\]
+is also called \emph{vertically consistent}. Equivalently, $Z(\OO)\subseteq\OO$. Every vertical flow or vector field is also vertically consistent. The
+compositions of maps (flows) and the commutators preserve these categories.
+
+In the same way, a homomorphism of algebras $\Hs\colon\OO[\uu]\to\OO[\uu]$ is called \emph{vertically consistent} iff
+$\Hs(\OO)\subseteq\OO$, and \emph{vertical} iff $\Hs f=f$ for $f\in\OO$. It is the map
+\begin{gather*}
+\cH=(\cF,G)\colon(\xx,\uu)\longmapsto\bigl(\cF(\xx),G(\xx,\uu)\bigr),\\
+\Hs x^\mu=\cF^\mu(\xx),\qquad\Hs u^A=G^A(\xx,\uu),
+\end{gather*}
+i.e., every vertically consistent $\Hs$ induces a unique homomorphism $\cF^*\colon\OO\to\OO$, its restriction to $\OO$, and vice versa, a homomorphism
+$\Hs$ whose restriction to $\OO$ is a homomorphism $\OO\to\OO$ is vertically consistent. Sometimes $\cH$ is called a \emph{lift} of $\cF$.
+\corr{If $\OO=\K\ps{\xx}$, then every homomorphism of algebras $\OO[\uu]\to\OO[\uu]$ is vertically consistent, because the invertible elements of $\OO[\uu]$ belong to $\OO$. The
+transformations which mix $\xx$ and $\uu$ are, in this case, always understood as formal flows.}
+
+\textbf{Example: the tangential lift.} Let $N=D$ and denote the field variables by $\uu=(u^\nu)$. The \emph{tangential lift} of a diffeomorphism $\cF$ is
+\[
+\cF^\tau\colon\bigl((x^\mu),(u^\nu)\bigr)\longmapsto\Bigl(\bigl(\cF^\mu(\xx)\bigr),\Bigl(\frac{\partial\cF^\nu(\xx)}{\partial x^\rho}\,u^\rho\Bigr)\Bigr).
+\]
+It respects the compositions, $(\cF_1\circ\cF_2)^\tau=\cF_1^\tau\circ\cF_2^\tau$. If $\cF_{(\varepsilon)}$ is the flow generated by the vector field
+$X=X^\mu(\xx)\,\px{\mu}$, then the tangential lift $\cF^\tau_{(\varepsilon)}$ is the flow generated by
+\[
+X^{(\tau)}:=X^\mu(\xx)\,\px{\mu}+\px{\rho}X^\nu(\xx)\,u^\rho\,\pu{\nu}.
+\]
+\corr{Both statements follow from the identity} $X^{(\tau)}(\dot f)=\dot g$ for $g=X(f)$, where $\dot f:=u^\rho\,\px{\rho}f$ for $f\in\OO$.
+
+\textbf{Example: the lift by a parallel transport.} Another example is the lift of $X$ provided by a linear connection with coefficients
+$\Gamma^A_{\rho B}(\xx)\in\OO$ and by its parallel transport,
+\[
+X^{(\nabla)}:=X^\mu(\xx)\,\px{\mu}+\Gamma^A_{\rho B}(\xx)\,X^\rho(\xx)\,u^B\,\pu{A}.
+\]
+\corr{The sign convention is that $du^A=\Gamma^A_{\rho B}\,u^B\,dx^\rho$ along the parallel transport.} One has
+\begin{align*}
+[X_1^{(\tau)},X_2^{(\tau)}]&=[X_1,X_2]^{(\tau)},\\
+[X_1^{(\nabla)},X_2^{(\nabla)}]&=[X_1,X_2]^{(\nabla)}+R(X_1,X_2)^A\,\pu{A},
+\end{align*}
+where $R(X_1,X_2)^A=R^A_{\rho\sigma B}\,X_1^\rho\,X_2^\sigma\,u^B$ is given by the curvature
+\[
+\hlm{R^A_{\rho\sigma B}=\px{\rho}\Gamma^A_{\sigma B}-\px{\sigma}\Gamma^A_{\rho B}+\Gamma^A_{\sigma C}\Gamma^C_{\rho B}-\Gamma^A_{\rho C}\Gamma^C_{\sigma B}.}
+\]
+
+\subsection*{Fields}
+
+A \emph{field} (with $N$ components) is a system $\psi=(\psi^A)$, $\psi^A=\psi^A(\xx)\in\OO$. Every field $\psi$ can be equivalently seen as the homomorphism
+\[
+\hp^*\colon\OO[\uu]\longrightarrow\OO,\qquad f(\xx,\uu)\longmapsto f(\xx,\psi(\xx)),
+\]
+i.e., as the substitution $u^A=\psi^A(\xx)$. It is identical on $\OO$, and conversely, every homomorphism $\OO[\uu]\to\OO$ which is identical on $\OO$ has this
+form. Thus,
+\[
+\OO^{\times N}\cong\left\{\begin{gathered}\text{homomorphisms of algebras }\OO[\uu]\to\OO\\\text{which are identical on }\OO\end{gathered}\right\}.
+\]
+The kernel of $\hp^*$ is the ideal generated by the differences $u^A-\psi^A(\xx)$; this ideal plays the role of the system of equations $u^A=\psi^A(\xx)$.
+
+\subsection*{Transformations of fields}
+
+\textbf{a) Transformations of fields under vertically consistent maps and flows.} Assume we have a vertically consistent map
+\[
+(\xx,\uu)\longmapsto\bigl(\cF(\xx),G(\xx,\uu)\bigr)
+\]
+such that $\cF$ is a diffeomorphism. Under this map the fields (or the multicomponent field) $\uu=\psi(\xx)$ are transformed to new fields
+$\uu'=\psi'(\xx')$ according to the rule
+\[
+\psi'\bigl(\underbrace{\cF(\xx)}_{\xx'}\bigr)=G\bigl(\xx,\psi(\xx)\bigr).
+\]
+This rule determines $\psi'$, namely, $\psi'^A=(\cF^*)^{-1}\hp^*G^A$, and it is equivalent to the identity $\cF^*\circ\hp'^*=\hp^*\circ\Hs$. Successive
+transformations correspond to the composition of the maps.
+
+\textbf{b) Generalized transformations of fields.} Assume we have a flow
+\[
+(\xx,\uu)\longmapsto\bigl(\cF(\xx,\uu),G(\xx,\uu)\bigr)
+\]
+($\cF=\cF_{(\varepsilon)}$, $G=G_{(\varepsilon)}$) generated by a vector field $Z=X^\mu(\xx,\uu)\,\px{\mu}+Y^A(\xx,\uu)\,\pu{A}$. Together with a field
+$\uu=\psi(\xx)$ this induces the following. The transformed field $\psi'=\psi'_{(\varepsilon)}\in\OO\ps{\varepsilon}^{\times N}$ is determined by
+\[
+\psi'\bigl(\cF^{(\psi)}(\xx)\bigr)=G\bigl(\xx,\psi(\xx)\bigr),\qquad\cF^{(\psi)}(\xx):=\cF\bigl(\xx,\psi(\xx)\bigr).
+\]
+\corr{It exists and it is unique,} since $\cF^{(\psi)}=\cF^{(\psi)}_{(\varepsilon)}$ is the identity at $\varepsilon=0$ and hence, the substitution
+$\xx\mapsto\cF^{(\psi)}_{(\varepsilon)}(\xx)$ is invertible on $\OO\ps{\varepsilon}$.
+
+Let us differentiate in $\varepsilon$ at $\varepsilon=0$. (Note that $\psi$ does not depend on $\varepsilon$.) Using
+$\cF^\mu_{(\varepsilon)}(\xx,\uu)|_{\varepsilon=0}=x^\mu$ and $G^A_{(\varepsilon)}(\xx,\uu)|_{\varepsilon=0}=u^A$ one gets
+\begin{align*}
+\frac{\partial}{\partial\varepsilon}\bigl(\cF^{(\psi)}_{(\varepsilon)}\bigr)^\mu\Big|_{\varepsilon=0}&=X^\mu\bigl(\xx,\psi(\xx)\bigr),\\
+\delta_Z\psi^A:=\frac{\partial}{\partial\varepsilon}\,\psi'^A_{(\varepsilon)}\Big|_{\varepsilon=0}
+&=Y^A\bigl(\xx,\psi(\xx)\bigr)-X^\mu\bigl(\xx,\psi(\xx)\bigr)\,\px{\mu}\psi^A(\xx).
+\end{align*}
+In the first order this is also meaningful without the flow, over any field $\K$: $\psi+\varepsilon\,\delta\psi$, with $\varepsilon^2=0$, satisfies
+$(\psi+\varepsilon\,\delta\psi)(\xx+\varepsilon X)=\psi+\varepsilon Y$ if and only if $\delta\psi=\delta_Z\psi$.
+
+The above result has the following interpretation. Set $X^{(\psi)}:=X^\mu(\xx,\psi(\xx))\,\px{\mu}$ and
+\begin{align*}
+Z^v\equiv Z^{v,\psi}&:=\bigl(Y^A-X^\mu\,u^A_\mu\bigr)\,\pu{A},\qquad u^A_\mu:=\px{\mu}\psi^A(\xx),\\
+Z^h\equiv Z^{h,\psi}&:=Z-Z^{v,\psi}=X^\mu\bigl(\px{\mu}+u^A_\mu\,\pu{A}\bigr).
+\end{align*}
+Then
+\[
+\hp^*\circ Z=X^{(\psi)}\circ\hp^*+(\delta_Z\psi^A)\;\hp^*\circ\pu{A}.
+\]
+The vector field $Z$ is called \emph{tangential} to the field $\psi$ iff it preserves the ideal of the equations $u^A=\psi^A(\xx)$. This is so iff $Z^v$ vanishes for
+$\uu=\psi(\xx)$, i.e., iff
+\[
+Y^A(\xx,\psi(\xx))=X^\mu(\xx,\psi(\xx))\,\px{\mu}\psi^A(\xx).
+\]
+The latter is equivalent to
+\[
+\iota_Zd^vu^A=0\quad\text{for }\uu=\psi(\xx)\qquad(\forall\,A),
+\]
+where
+\[
+d^vu^A:=du^A-u^A_\mu\,dx^\mu\qquad\bigl(\text{for }u^A_\mu=\px{\mu}\psi^A(\xx)\bigr)
+\]
+is the so-called vertical differential of $u^A$. But one checks that $\iota_{Z^h}d^vu^A=0$. Hence, $Z^h$ is always tangential to $\psi$.
+
+Note that in this article $u^A_\mu$ is not an independent variable but a function of $\xx$. Later, we shall introduce the so-called jet algebra, where
+$u^A_\mu$, together with $\uu$, will become an independent variable.
+
+\textbf{c) Variations of fields.} A transformation of fields generated by a vertical flow
+\[
+(\xx,\uu)\longmapsto\bigl(\xx,G(\xx,\uu)\bigr)
+\]
+($G=G_{(\varepsilon)}$) is called a variation of the field. Under every variation we obtain a one-parameter family of fields $\psi_{(\varepsilon)}$,
+\[
+\psi_{(\varepsilon)}(\xx)=G_{(\varepsilon)}\bigl(\xx,\psi(\xx)\bigr),\qquad\text{such that }\psi_{(\varepsilon=0)}(\xx)=\psi(\xx),
+\]
+the initial field. Conversely, for every field $\uu=\psi(\xx)$ and for every one-parameter family $\psi_{(\varepsilon)}\in\OO\ps{\varepsilon}^{\times N}$ such that
+$\psi_{(\varepsilon=0)}=\psi$ there exists a family of vertical maps which generates it, \corr{for instance,}
+\[
+\hlm{G_{(\varepsilon)}(\xx,\uu)=\uu+\psi_{(\varepsilon)}(\xx)-\psi(\xx).}
+\]
+\corr{This family need not be the flow of one vector field.} Hence, with a slight abuse of the notation, we shall call every one-parameter family
+$\psi_{(\varepsilon)}$ such that $\psi_{(\varepsilon=0)}=\psi$ a variation of the field $\psi$.
+
+\section*{3. Multi-indices}
+
+\textbf{a) Symmetric multi-indices.} These are the systems
+\[
+\um=(\mu_1,\ldots,\mu_n)=(\mu_{\sigma(1)},\ldots,\mu_{\sigma(n)}),\qquad\mu_i=1,\dots,D,
+\]
+where the order of the entries does not matter ($\sigma$ is any permutation). We set
+\[
+|\um|:=n,\qquad\um\nu\equiv\nu\um:=(\mu_1,\ldots,\mu_n,\nu).
+\]
+For a function $\psi=\psi(\xx)$ and for the independent variables $\xx=(x^\mu)$ we write
+\begin{gather*}
+\partial_{\um}\psi(\xx)=\px{\mu_1}\cdots\px{\mu_n}\psi(\xx)\quad\Longrightarrow\quad\px{\nu}\partial_{\um}\psi(\xx)=\partial_{\nu\um}\psi(\xx),\\
+x^{\um}:=x^{\mu_1}\cdots x^{\mu_n}\quad\Longrightarrow\quad x^\nu x^{\um}=x^{\nu\um}.
+\end{gather*}
+
+\textbf{Summation convention for multi-indices.} The summation convention extends to multi-indices: over a multi-index which is repeated in a term, once as
+an upper and once as a lower index, a summation over all its values is understood,
+\[
+x^{\um}\partial_{\um}\psi:=\sum_{\um}x^{\um}\partial_{\um}\psi,\qquad
+x^{\dot{\um}}\partial_{\dot{\um}}\psi:=\sum_{\dot{\um}}x^{\dot{\um}}\partial_{\dot{\um}}\psi,
+\]
+where $\dot{\um}$ stands for a multi-index with $|\dot{\um}|\geqslant1$. Each symmetric multi-index is counted once. A repeated index of a component of $\xx$ is
+summed over $1,\dots,D$, as before. The sums over all multi-indices which occur in the main section Jet Calculus are finite on every element to which they are
+applied, or they are formal power series. When a multi-index occurs in a term also in another way, for instance in a factorial, the summation sign is
+written.
+
+\textbf{b) Non-symmetric multi-indices.} These are the systems
+\[
+\ur=(r_1,\ldots,r_D)\in\{0,1,2,\ldots\}^{\times D}.
+\]
+We set
+\begin{gather*}
+|\ur|:=r_1+\cdots+r_D,\quad\ur!:=r_1!\cdots r_D!,\quad\ue_\mu:=(0,\ldots,\underset{\mu}{1},\ldots,0),\\
+\partial_{\ur}\psi(\xx)\equiv(\partial_{\xx})^{\ur}\psi(\xx):=(\px{1})^{r_1}\cdots(\px{D})^{r_D}\psi(\xx),\\
+\px{\mu}\partial_{\ur}\psi(\xx)=\partial_{\ur+\ue_\mu}\psi(\xx),\\
+x^{\ur}:=(x^1)^{r_1}\cdots(x^D)^{r_D},\qquad x^{\ur}x^{\uss}=x^{\ur+\uss},
+\end{gather*}
+and, again,
+\[
+x^{\ur}\partial_{\ur}\psi:=\sum_{\ur}x^{\ur}\partial_{\ur}\psi,\qquad
+x^{\dot{\ur}}\partial_{\dot{\ur}}\psi:=\sum_{\dot{\ur}}x^{\dot{\ur}}\partial_{\dot{\ur}}\psi,
+\]
+where $\dot{\ur}$ stands for a multi-index with $|\dot{\ur}|\geqslant1$. The non-symmetric multi-indices are the exponents of the monomials; with the same
+$|\ur|$, $\ur!$, $\partial_{\ur}$ and with the same binomial coefficients they are used in the main sections Polynomials and Power Series, Polynomial
+Localizations, Expansions and Basic Vertex Algebras in Higher Dimensions.
+
+\textbf{c) The correspondence.} We write $\ur=(r_1,\ldots,r_D)\equiv\um=(\mu_1,\ldots,\mu_n)$ iff
+\[
+\um=\bigl(\underbrace{1,\ldots,1}_{r_1},\ldots,\underbrace{D,\ldots,D}_{r_D}\bigr),
+\]
+i.e., iff
+\[
+r_j=\hlm{\#\{i\mid1\leqslant i\leqslant n,\ \mu_i=j\}}\qquad\text{for }j=1,\ldots,D.
+\]
+Then $|\um|=|\ur|$, $\partial_{\um}=\partial_{\ur}$, $x^{\um}=x^{\ur}$ and $\um\nu\equiv\ur+\ue_\nu$. The number of the distinct orderings of the entries of $\um$, i.e., the
+\emph{multiplicity} of $\um$, is
+\[
+\hlm{m(\um)=\frac{|\um|!}{\ur!}}\qquad(\um\equiv\ur).
+\]
+
+\textbf{d) Negative (or impossible) multi-indices.} The non-symmetric multi-index $\ur=(r_1,\ldots,r_D)$ is called negative (or impossible) if all $r_j$ are
+integers and some of them are negative. We set every term in a sum which contains a negative multi-index equal to zero. For example,
+\[
+\partial_{\ur}x^{\uss}=\frac{\uss!}{(\uss-\ur)!}\,x^{\uss-\ur},
+\]
+which is zero \corr{if} $\uss-\ur$ is negative. However, one needs some precaution: we have
+\[
+x^{\ur}x^{\uss}\ne x^{\ur+\uss}
+\]
+if $\ur$ is negative but $\uss$ and $\ur+\uss$ are non-negative (according to the previous convention). It is convenient to set
+\[
+\ur=(r_1,\ldots,r_D)\geqslant\underline0\ \text{ iff }\ r_j\geqslant0\ (\forall\,j),\qquad
+\ur\geqslant\uss\ \text{ iff }\ \ur-\uss\geqslant\underline0.
+\]
+Thus, $\ur$ is non-negative iff $\ur\geqslant\underline0$, and $\ur$ is negative iff $\ur\ngeqslant\underline0$.
+
+For a symmetric multi-index $\um=(\mu_1,\ldots,\mu_n)$ and $\nu=1,\ldots,D$ we set $\um\setminus\nu$ to be the symmetric multi-index corresponding to
+$\ur-\ue_\nu$ if $\um\equiv\ur$. This $\um\setminus\nu$ is negative iff $\ur-\ue_\nu$ is negative. The latter is also equivalent to the fact that $\nu$ does
+not appear in the list $\um=(\mu_1,\ldots,\mu_n)$. Otherwise, $\um\setminus\nu$ is obtained by removing one entry $\nu$ from the list.
+
+\textbf{Taylor's formula.} Let $\K$ have characteristic zero. In non-symmetric multi-indices
+\begin{align*}
+\psi(\xx)&=\sum_{\ur}\frac{1}{\ur!}\,\partial_{\ur}\psi(\xx_0)\,(\xx-\xx_0)^{\ur}\\
+&=\psi(\xx_0)+\sum_{\dot{\ur}}\frac{1}{\dot{\ur}!}\,\partial_{\dot{\ur}}\psi(\xx_0)\,(\xx-\xx_0)^{\dot{\ur}},
+\end{align*}
+and in symmetric multi-indices
+\begin{align*}
+\psi(\xx)&=\sum_{\um}\frac{\hlm{m(\um)}}{|\um|!}\,\partial_{\um}\psi(\xx_0)\,(\xx-\xx_0)^{\um}\\
+&=\psi(\xx_0)+\sum_{\dot{\um}}\frac{\hlm{m(\dot{\um})}}{|\dot{\um}|!}\,\partial_{\dot{\um}}\psi(\xx_0)\,(\xx-\xx_0)^{\dot{\um}}.
+\end{align*}
+\corr{For polynomials $\psi\in\K[\xx]$ the point $\xx_0$ is arbitrary, and the sums are finite. For formal power series $\psi\in\K\ps{\xx}$ one has $\xx_0=0$, and the
+formula says that the coefficients of the series are the values of its derivatives at zero, divided by $\ur!$.} The two formulas agree since
+$m(\um)/|\um|!=1/\ur!$ for $\um\equiv\ur$.
+
+\textbf{e) The multi-index Newton binomial formula and the binomial Leibniz rule.} One has
+\[
+(x+y)^{\ur}=\sum_{\underline0\leqslant\uss\leqslant\ur}\frac{\ur!}{\uss!\,(\ur-\uss)!}\,x^{\uss}y^{\ur-\uss}.
+\]
+We write $\binom{\ur}{\uss}:=\frac{\ur!}{\uss!\,(\ur-\uss)!}$. Let $R$ be an associative algebra and let $A_1,\ldots,A_D$ be a set of mutually commuting derivations of $R$, i.e.,
+\begin{align*}
+A_j(ab)&=A_j(a)\,b+a\,A_j(b)&&(\forall\,a,b\in R),\\
+A_jA_k&=A_kA_j&&(\forall\,j,k=1,\ldots,D).
+\end{align*}
+Set $\underline A^{\ur}:=A_1^{r_1}\cdots A_D^{r_D}$. Then
+\begin{align*}
+\underline A^{\ur}(ab)&=\sum_{\underline0\leqslant\uss\leqslant\ur}\binom{\ur}{\uss}\,\underline A^{\uss}(a)\,\underline A^{\ur-\uss}(b),\\
+a\,\underline A^{\ur}(b)&=\sum_{\underline0\leqslant\uss\leqslant\ur}\binom{\ur}{\uss}\,(-1)^{\hlm{|\ur|-|\uss|}}\,
+\underline A^{\uss}\bigl(\underline A^{\ur-\uss}(a)\,b\bigr).
+\end{align*}
+The second formula will be called the formula for \emph{integration by parts}. Both formulas are proved by induction in $|\ur|$ and they hold in any characteristic,
+\corr{with the binomial coefficients understood as integers.}
+
+\textbf{f) Combinatorics.} The number of the symmetric multi-indices of a given length is
+\[
+D_n:=\#\{\um\mid|\um|=n\}=\hlm{\binom{D+n-1}{n}},\qquad D_1=D.
+\]
+To prove this note that
+\begin{align*}
+\sum_{n=0}^{\infty}D_n\,t^n&=\sum_{\ur}x^{\ur}\,t^{|\ur|}\Big|_{x^1=\cdots=x^D=1}
+=\prod_{\mu=1}^{D}(1-x^\mu t)^{-1}\Big|_{x^1=\cdots=x^D=1}\\
+&=(1-t)^{-D}=\sum_{n=0}^{\infty}(-1)^n\hlm{\binom{-D}{n}}\,t^n.
+\end{align*}
+Hence, $D_n=(-1)^n\binom{-D}{n}=\binom{D+n-1}{n}$.
+
+\corr{\textbf{g) Multi-indices in the other main sections.} The calculus of multi-indices is one and the same in
+all main sections.}
+\begin{itemize}
+\item \corr{Polynomials and Power Series: the monomials are $x^{\ur}$. A polynomial and a formal power series are the families of their coefficients, indexed by the
+non-symmetric multi-indices.}
+\item \corr{Polynomial Localizations: the Hasse derivatives $\partial^{(\ur)}$, i.e., the operators with $\partial^{(\ur)}x^{\uss}=\binom{\uss}{\ur}x^{\uss-\ur}$, satisfy}
+\[
+\hld{\ur!\;\partial^{(\ur)}=\partial_{\ur}}
+\]
+\corr{in any characteristic. In characteristic zero Taylor's formula is $\psi(\xx+\yy)=\sum_{\ur}\frac1{\ur!}\,y^{\ur}\,\partial_{\ur}\psi(\xx)=\sum_{\ur}y^{\ur}\,\partial^{(\ur)}\psi(\xx)$.}
+\item \corr{Expansions: the multi-indices for two groups of variables $(\xx,\yy)$ are the pairs $(\ur,\uss)$, and}
+\begin{gather*}
+\hlm{|(\ur,\uss)|=|\ur|+|\uss|,\qquad(\ur,\uss)!=\ur!\,\uss!,}\\
+\hlm{\tbinom{(\ur,\uss)}{(\ur',\uss')}=\tbinom{\ur}{\ur'}\tbinom{\uss}{\uss'},}\\
+\hlm{(x,y)^{(\ur,\uss)}=x^{\ur}y^{\uss},\qquad\partial_{(\ur,\uss)}=(\partial_{\xx})^{\ur}(\partial_{\yy})^{\uss}.}
+\end{gather*}
+\item \corr{Basic Differential and Semi-differential Operators: there the differential operators are written with sums over the ordered systems $(\mu_1,\ldots,\mu_n)$. The
+number of the ordered systems which represent one symmetric multi-index $\um$ is its multiplicity $m(\um)$. Hence, for every family $F_{\um}$}
+\[
+\hld{\sum_{\mu_1=1}^D\cdots\sum_{\mu_n=1}^DF_{(\mu_1,\ldots,\mu_n)}=\sum_{|\um|=n}m(\um)\,F_{\um},}
+\]
+\corr{and a differential operator with symmetric coefficients is}
+\begin{align*}
+&\hld{\sum_{n=0}^k\ \sum_{\mu_1,\ldots,\mu_n=1}^D\px{\mu_1}\cdots\px{\mu_n}\psi\;U_{(\mu_1,\ldots,\mu_n)}}\\
+&\qquad\hld{=\sum_{|\um|\leqslant k}m(\um)\,\partial_{\um}\psi\;U_{\um}.}
+\end{align*}
+\end{itemize}
+
+\section*{4. The jet algebra}
+
+Recall that $\OO=\K[\xx]$ or $\OO=\K\ps{\xx}$ and that $\uu=(u^A)_{A=1,\ldots,N}$ are the field variables. We introduce new independent variables
+\[
+u^A_{\um},\qquad A=1,\ldots,N,\quad\um\ \text{a symmetric multi-index},
+\]
+with the convention $u^A=u^A_{\um}$ for the empty multi-index $\um$ (i.e., for $|\um|=0$). Equivalently, one can work with non-symmetric multi-indices,
+\[
+u^A_{\um}\equiv u^A_{\ur}\quad\text{iff}\quad\um\equiv\ur.
+\]
+The \emph{jet algebra} is the algebra of the polynomials in all these variables with coefficients in $\OO$,
+\[
+\JA:=\OO\bigl[u^A_{\um}\,:\,A=1,\ldots,N,\ \forall\,\um\bigr].
+\]
+
+\textbf{Summation convention.} In this article a summation is understood over every index, or multi-index, which is repeated in a term once as an upper and once as a lower one: over
+$\mu,\nu=1,\dots,D$, over $A,B=1,\dots,N$ and over all symmetric multi-indices $\um,\us$. In the partial derivative $\pus{A}{\us}$ with respect to $u^A_{\us}$ the index $A$ is a lower one and the
+multi-index $\us$ is an upper one. The sums over multi-indices are finite on every element of $\JA$.
+
+For $n=0,1,2,\ldots$ set
+\begin{gather*}
+u^{(n)}=\bigl(u^A_{\um}\bigr)_{A=1,\ldots,N;\ |\um|\leqslant n}\,,\\
+\JA^{(n)}:=\OO\bigl[u^A_{\um}\,:\,A=1,\ldots,N,\ |\um|\leqslant n\bigr],
+\end{gather*}
+so that the elements of $\JA^{(n)}$ are the functions $f=f(\xx,u^{(n)})$; they are called elements \emph{of order at most} $n$. There are $N\,D_k$ variables $u^A_{\um}$
+with $|\um|=k$. The natural inclusions
+\[
+\OO\subseteq\OO[\uu]=\JA^{(0)}\subseteq\JA^{(1)}\subseteq\JA^{(2)}\subseteq\cdots
+\]
+have the union
+\[
+\JA=\bigcup_{n=0}^{\infty}\JA^{(n)}.
+\]
+Thus, an element of $\JA$ is a function of $\xx$ and of finitely many $u^A_{\um}$.
+
+The jet algebra carries the derivations
+\[
+\Dx{\nu}:=\px{\nu}+u^A_{\nu\us}\,\pus{A}{\us}\qquad(\nu=1,\ldots,D),
+\]
+called \emph{total derivatives}. They are determined by
+\[
+\Dx{\nu}f=\px{\nu}f\quad(f\in\OO),\qquad\Dx{\nu}u^A_{\um}=u^A_{\nu\um}\equiv u^A_{\um\nu},
+\]
+and they commute, $\Dx{\mu}\Dx{\nu}=\Dx{\nu}\Dx{\mu}$. If $f$ is of order at most $n$, then $\Dx{\nu}f$ is of order at most $n+1$.
+
+\textbf{The jet algebra as a free differential algebra.} \corr{Let us explain the algebraic meaning of $\JA$.} A \emph{differential algebra over} $\OO$ is a commutative
+algebra $\mathcal B$ together with a homomorphism $\OO\to\mathcal B$ and with mutually commuting derivations $\Delta_1,\ldots,\Delta_D$ of $\mathcal B$ which extend
+$\px{1},\ldots,\px{D}$, i.e., $\Delta_\mu(f\cdot1)=(\px{\mu}f)\cdot1$ for $f\in\OO$. A homomorphism of differential algebras is a homomorphism of algebras which is identical
+on $\OO$ and which commutes with the derivations.
+
+\textbf{Theorem.} \emph{The jet algebra $\JA$ with the total derivatives $\Dx{1},\ldots,\Dx{D}$ is the differential algebra freely generated over $\OO$ by the field
+variables $u^1,\ldots,u^N$: for every differential algebra $\mathcal B$ over $\OO$ and for every elements $b^1,\ldots,b^N\in\mathcal B$ there exists a unique homomorphism of
+differential algebras $\Phi\colon\JA\to\mathcal B$ such that}
+\[
+\Phi(u^A)=b^A\qquad(A=1,\ldots,N).
+\]
+
+\emph{Proof.} Since $u^A_{\um}=\Dx{\mu_1}\cdots\Dx{\mu_n}u^A$ for $\um=(\mu_1,\ldots,\mu_n)$, one has necessarily $\Phi(u^A_{\um})=\Delta_{\mu_1}\cdots\Delta_{\mu_n}b^A$. As
+the variables $u^A_{\um}$ are independent and the derivations $\Delta_\mu$ commute, these values define a unique homomorphism $\Phi$ of $\OO$-algebras. The operators
+$\Phi\circ\Dx{\mu}$ and $\Delta_\mu\circ\Phi$ satisfy the same Leibniz rule and coincide on $\OO$ and on all $u^A_{\um}$. Hence, they are equal. $\square$
+
+\section*{5. Jet prolongations}
+
+\textbf{Summation convention.} In this article a summation is understood over every index, or multi-index, which is repeated in a term once as an upper and once as a lower one: over
+$\mu,\nu,\rho=1,\dots,D$, over $A,B=1,\dots,N$ and over all symmetric multi-indices $\um,\us$. The sums over multi-indices are finite on every element of the jet algebra $\JA$.
+
+\textbf{a) Jet prolongations of fields.} If we have a field $\psi=(\psi^A)$, $\psi^A\in\OO$, i.e., the homomorphism
+\[
+\hp^*\colon\OO[\uu]\longrightarrow\OO,\qquad f(\xx,\uu)\longmapsto f(\xx,\psi(\xx)),
+\]
+then we obtain the homomorphisms
+\[
+(\hp^{(n)})^*\colon\JA^{(n)}\longrightarrow\OO,\qquad f(\xx,u^{(n)})\longmapsto f\bigl(\xx,\psi^{(n)}(\xx)\bigr),
+\]
+where $u^{(n)}=\psi^{(n)}(\xx)$ stands for
+\[
+u^A_{\um}=\partial_{\um}\psi^A(\xx)\qquad\text{for all }\um\text{ with }|\um|\leqslant n.
+\]
+Thus, while the variable $u^A$ serves for the value of the component $\psi^A(\xx)$ of the field, $u^A_{\um}$ serves for the value of its partial derivative. Each of these
+homomorphisms extends the previous one and together they define the homomorphism
+\[
+(\hp^{(\infty)})^*\colon\JA\longrightarrow\OO.
+\]
+\corr{This is the unique homomorphism of differential algebras which extends $\hp^*$.}
+
+\corr{An element of the jet algebra is determined by its values on the fields.} Let $\K$ have characteristic zero. If $f\in\JA^{(n)}$ and
+\[
+f\bigl(\xx,\psi^{(n)}(\xx)\bigr)=0\qquad\text{for every field }\psi,
+\]
+then $f=0$. Indeed, by Taylor's formula, for every system of values $c=(c^A_{\um})_{|\um|\leqslant n}$ there exists a polynomial field $\psi$ such that $\partial_{\um}\psi^A(0)=c^A_{\um}$. It follows
+that $f(0,c)=0$ for all $c$, i.e., the polynomial $f(0,u^{(n)})$ is zero. The same holds for all $\Dx{\nu}f$, $\Dx{\nu}\Dx{\rho}f$, \ldots, as they also vanish on every field. By induction in the order
+of the derivatives, $(\partial_{\um}f)(0,u^{(n)})=0$ for all partial derivatives with respect to $\xx$, and hence, $f=0$.
+
+\textbf{b) Jet prolongations of flows, maps and vector fields.} Assume we have a flow
+\[
+(\xx,\uu)\longmapsto\bigl(\cF(\xx,\uu),G(\xx,\uu)\bigr)
+\]
+($\cF=\cF_{(\varepsilon)}$, $G=G_{(\varepsilon)}$), or a vertically consistent map $(\xx,\uu)\mapsto(\cF(\xx),G(\xx,\uu))$ such that $\cF$ is a diffeomorphism. We look for flows (maps)
+\begin{gather*}
+(\xx,u^{(n)})\longmapsto\bigl(\cF(\xx,\uu),G^{(n)}(\xx,u^{(n)})\bigr),\\
+G^{(n)}=\bigl(G^A_{\um}\bigr)_{A=1,\ldots,N;\ |\um|\leqslant n}\,,
+\end{gather*}
+with the following properties.
+
+$(\mathrm{pr}_1)$ The components of $G^{(n-1)}$ are among the components of $G^{(n)}$, i.e., the corresponding homomorphism on $\JA^{(n)}$ extends the one on $\JA^{(n-1)}$.
+
+$(\mathrm{pr}_2)$ If a field $\uu=\psi(\xx)$ is transformed to a field $\uu'=\psi'(\xx')$ under the rule
+\[
+\psi'\bigl(\cF(\xx,\psi(\xx))\bigr)=G\bigl(\xx,\psi(\xx)\bigr),
+\]
+then
+\[
+(\psi')^{(n)}\bigl(\cF(\xx,\psi(\xx))\bigr)=G^{(n)}\bigl(\xx,\psi^{(n)}(\xx)\bigr).
+\]
+
+\textbf{Theorem.} \emph{There exists a unique flow (map)
+\[
+(\xx,u^{(n)})\longmapsto\bigl(\cF(\xx,\uu),G^{(n)}(\xx,u^{(n)})\bigr)
+\]
+for all $n=1,2,\ldots$, satisfying the conditions $(\mathrm{pr}_1)$ and $(\mathrm{pr}_2)$ for every field $\uu=\psi(\xx)$.}
+
+\emph{Proof.} We use induction in $n=0,1,2,\ldots$ (for $n=0$ we take the starting map). Assume we have constructed
+\[
+G^{(n)}(\xx,u^{(n)})=\bigl(G^A_{\um}(\xx,u^{(n)})\bigr)_{A=1,\ldots,N;\ |\um|\leqslant n}
+\]
+so that
+\[
+\partial_{\um}\psi'^A\bigl(\cF(\xx,\psi(\xx))\bigr)=G^A_{\um}\bigl(\xx,\psi^{(n)}(\xx)\bigr).
+\]
+We take a derivative $\px{\nu}$ on both sides and obtain
+\begin{align*}
+&\partial_{\rho\um}\psi'^A\bigl(\cF(\xx,\psi(\xx))\bigr)\\
+&\quad{}\times\Bigl[(\px{\nu}\cF^\rho)(\xx,\psi(\xx))+(\pu{B}\cF^\rho)(\xx,\psi(\xx))\,\px{\nu}\psi^B(\xx)\Bigr]\\
+&=(\px{\nu}G^A_{\um})\bigl(\xx,\psi^{(n)}(\xx)\bigr)\\
+&\quad{}+(\pus{B}{\us}G^A_{\um})\bigl(\xx,\psi^{(n)}(\xx)\bigr)\,\px{\nu}\partial_{\us}\psi^B(\xx).
+\end{align*}
+Let us use the desired identity
+\[
+\partial_{\rho\um}\psi'^A\bigl(\cF(\xx,\psi(\xx))\bigr)=G^A_{\rho\um}\bigl(\xx,\psi^{(n+1)}(\xx)\bigr)
+\]
+at order $n+1$ for the construction of $G^{(n+1)}$,
+\[
+\boxed{\begin{aligned}
+&G^A_{\rho\um}(\xx,u^{(n+1)})\Bigl[(\px{\nu}\cF^\rho)(\xx,\uu)+(\pu{B}\cF^\rho)(\xx,\uu)\,u^B_\nu\Bigr]\\
+&\quad=(\px{\nu}G^A_{\um})(\xx,u^{(n)})+(\pus{B}{\us}G^A_{\um})(\xx,u^{(n)})\,u^B_{\nu\us}
+\end{aligned}}
+\]
+Here we have replaced everywhere $\partial_{\us}\psi^B$ by $u^B_{\us}$ for all $B=1,\ldots,N$ and $|\us|\leqslant n+1$. This is possible because the fields separate the elements of the jet algebra.
+Now, in order to find $G^A_{\rho\um}(\xx,u^{(n+1)})$ in a unique way one needs to invert the matrix
+\[
+\Xi^\rho_\nu=(\px{\nu}\cF^\rho)(\xx,\uu)+(\pu{B}\cF^\rho)(\xx,\uu)\,u^B_\nu=\Dx{\nu}\cF^\rho.
+\]
+This is always possible for a flow since
+\[
+\bigl(\cF_{(\varepsilon)}(\xx,\uu),G_{(\varepsilon)}(\xx,\uu)\bigr)\big|_{\varepsilon=0}=(\xx,\uu),
+\]
+\corr{so that $\Xi$ is the unit matrix at $\varepsilon=0$, and a matrix over $\JA\ps{\varepsilon}$ with this property is invertible. For a vertically consistent map $\Xi^\rho_\nu=\px{\nu}\cF^\rho(\xx)$ is the
+Jacobian matrix of a diffeomorphism, which is invertible by the chain rule. The resulting coefficients are symmetric in their differentiation indices, because on every field they are the derivatives of the
+transformed field.} $\square$
+
+In terms of the total derivatives $\Dx{\nu}=\px{\nu}+u^B_{\nu\us}\,\pus{B}{\us}$ and of the homomorphism $\Hs\colon\JA\to\JA$ (respectively, $\JA\to\JA\ps{\varepsilon}$ for a flow),
+\[
+\Hs x^\mu=\cF^\mu,\qquad\Hs u^A_{\um}=G^A_{\um},
+\]
+the identity in the box is the \emph{chain rule for the total derivatives}
+\[
+\Dx{\nu}(\Hs f)=(\Dx{\nu}\cF^\rho)\;\Hs(\Dx{\rho}f)\qquad(f\in\JA).
+\]
+The prolongations respect the compositions.
+
+Let us calculate the vector field
+\[
+Z^{(n)}=X^\mu(\xx,\uu)\,\px{\mu}+\sum_{k=0}^{n}\ \sum_{|\us|=k}\Ytt^A_{\us}(\xx,u^{(k)})\,\pus{A}{\us}
+\]
+(we use an explicit notation for the sum in $\us$ because of the restriction $|\us|\leqslant n$) that generates the prolonged flow
+\[
+\bigl(\cF_{(\varepsilon)}(\xx,\uu),G^{(n)}_{(\varepsilon)}(\xx,u^{(n)})\bigr)
+\]
+of a vector field $Z=X^\mu(\xx,\uu)\,\px{\mu}+Y^A(\xx,\uu)\,\pu{A}$, where
+\[
+\Ytt^A_{\um}(\xx,u^{(k)})=\frac{\partial}{\partial\varepsilon}\bigl(G_{(\varepsilon)}\bigr)^A_{\um}(\xx,u^{(k)})\Big|_{\varepsilon=0}\qquad(k=|\um|\leqslant n).
+\]
+Differentiating in $\varepsilon$ the equation in the box at $\varepsilon=0$ we obtain the following recursive identity,
+\begin{align*}
+&\Ytt^A_{\um\nu}(\xx,u^{(n+1)})+u^A_{\um\rho}\,\px{\nu}X^\rho(\xx,\uu)+u^A_{\um\rho}\,u^B_\nu\,\pu{B}X^\rho(\xx,\uu)\\
+&\qquad=\px{\nu}\Ytt^A_{\um}(\xx,u^{(n)})+u^B_{\nu\us}\,\pus{B}{\us}\Ytt^A_{\um}(\xx,u^{(n)}),
+\end{align*}
+i.e.,
+\[
+\Ytt^A_{\um\nu}=\Dx{\nu}\Ytt^A_{\um}-u^A_{\um\rho}\,\Dx{\nu}X^\rho,\qquad\Ytt^A=Y^A.
+\]
+\corr{Together the fields $Z^{(n)}$ define the vector field $Z^{(\infty)}$ on $\JA$, and the recursive identity means that $Z^{(\infty)}$ is the unique extension of $Z$ which satisfies}
+\[
+\hlm{[Z^{(\infty)},\Dx{\nu}]=-(\Dx{\nu}X^\rho)\,\Dx{\rho}\qquad(\nu=1,\ldots,D).}
+\]
+The prolonged flow is $e^{\varepsilon Z^{(\infty)}}$.
+
+\corr{In the first order $(\mathrm{pr}_2)$ says how all the derivatives of a field change under the infinitesimal transformation $\delta_Z\psi^A=Y^A(\xx,\psi)-X^\mu(\xx,\psi)\,\px{\mu}\psi^A$:} for every $f\in\JA^{(n)}$
+\begin{align*}
+&f\bigl(\xx,(\psi+\varepsilon\,\delta_Z\psi)^{(n)}(\xx)\bigr)=f\bigl(\xx,\psi^{(n)}(\xx)\bigr)\\
+&\quad{}+\varepsilon\Bigl[(Z^{(\infty)}f)\bigl(\xx,\psi^{(n)}(\xx)\bigr)-X^{(\psi)}\bigl(f(\xx,\psi^{(n)}(\xx))\bigr)\Bigr]\quad(\varepsilon^2=0),
+\end{align*}
+where $X^{(\psi)}=X^\mu(\xx,\psi(\xx))\,\px{\mu}$. This formula holds in any characteristic, and in characteristic zero it determines $Z^{(\infty)}$ uniquely.
+
+\section*{6. Total derivatives and generalized vector fields}
+
+\textbf{Summation convention.} In this article a summation is understood over every index, or multi-index, which is repeated in a term once as an upper and once as a lower one: over
+$\mu,\nu,\rho=1,\dots,D$, over $A,B=1,\dots,N$ and over all symmetric multi-indices $\us$. The sums over multi-indices are finite on every element of the jet algebra $\JA$.
+
+\textbf{a) Generalized vector fields.} A \emph{generalized vector field} is a formal series of the form
+\[
+\tZ=\Xt^\mu\,\px{\mu}+\Yt^A_{\us}\,\pus{A}{\us},
+\]
+where all $\Xt^\mu$ and $\Yt^A_{\us}$ belong to $\JA$, i.e., each $\Xt^\mu$ and $\Yt^A_{\us}$ depends on $\xx$ and on finitely many $u^B_{\um}$. The above introduced
+\[
+\Dx{\nu}=\px{\nu}+u^B_{\nu\us}\,\pus{B}{\us}
+\]
+is our first example of a generalized vector field. It is called a \emph{total derivative} (with respect to $x^\nu$).
+
+Note that although $\tZ$ contains an infinite sum in $\us$, it has a well-defined action
+\[
+\tZ(f):=\Xt^\mu\,\px{\mu}f+\Yt^A_{\us}\,\pus{A}{\us}f
+\]
+for every $f\in\JA$, since $f$ depends on finitely many $u^B_{\um}$. However, if $f\in\JA^{(n)}\subseteq\JA$, then $\tZ(f)\in\JA^{(m)}$ and it is possible that $m>n$. An example is provided by the total
+derivatives.
+
+Note that every generalized vector field $\tZ$ acts as a derivation of $\JA$, i.e.,
+\[
+\tZ(f_1f_2)=\tZ(f_1)f_2+f_1\tZ(f_2).
+\]
+\corr{Conversely, every derivation of $\JA$ is given by a unique generalized vector field, with $\Xt^\mu=\tZ(x^\mu)$ and $\Yt^A_{\us}=\tZ(u^A_{\us})$.} Hence, if
+\[
+\tZ_j=\Xt^\mu_j\,\px{\mu}+\Yt^A_{j,\us}\,\pus{A}{\us}\qquad(j=1,2)
+\]
+are two generalized vector fields, then their commutator on functions
+\[
+\tZ(f):=\tZ_1\tZ_2(f)-\tZ_2\tZ_1(f)
+\]
+is again a derivation provided by a unique generalized vector field $\tZ=\Xt^\mu\,\px{\mu}+\Yt^A_{\us}\,\pus{A}{\us}$, where
+\[
+\Xt^\mu=\tZ_1(\Xt^\mu_2)-\tZ_2(\Xt^\mu_1),\qquad\Yt^A_{\us}=\tZ_1(\Yt^A_{2,\us})-\tZ_2(\Yt^A_{1,\us}).
+\]
+This defines the commutator of two generalized vector fields, $\tZ=[\tZ_1,\tZ_2]$.
+
+\textbf{b) The total derivatives.} The total derivatives $\Dx{\nu}$ satisfy
+\[
+f\in\JA^{(n)}\ \Longrightarrow\ \Dx{\nu}(f)\in\JA^{(n+1)}.
+\]
+In fact, $\Dx{\nu}(f)$ has the following meaning,
+\[
+\px{\nu}\bigl(f(\xx,\psi^{(n)}(\xx))\bigr)=(\Dx{\nu}f)\bigl(\xx,\psi^{(n+1)}(\xx)\bigr)
+\]
+for every field $\psi$, which justifies the name total derivative. Other useful formulas are
+\[
+\Dx{\nu}u^A_{\um}=u^A_{\nu\um}\equiv u^A_{\um\nu},\qquad u^A_{\um}=\cD_{\um}u^A,
+\]
+if we set $\cD_{\um}:=\Dx{\mu_1}\cdots\Dx{\mu_n}$ for $\um=(\mu_1,\ldots,\mu_n)$.
+
+As an example, one can calculate
+\[
+[\Dx{\alpha},\Dx{\beta}]=0.
+\]
+Indeed, if $[\Dx{\alpha},\Dx{\beta}]=\Xt^\mu\,\px{\mu}+\Yt^A_{\us}\,\pus{A}{\us}$, then
+\begin{align*}
+\Xt^\mu&=\Dx{\alpha}(\delta^\mu_\beta)-\Dx{\beta}(\delta^\mu_\alpha)=0,\\
+\Yt^A_{\us}&=\underbrace{\Dx{\alpha}(u^A_{\beta\us})}_{u^A_{\alpha\beta\us}}-\underbrace{\Dx{\beta}(u^A_{\alpha\us})}_{u^A_{\beta\alpha\us}}=0.
+\end{align*}
+
+\textbf{Corollary.} \emph{The component $\Ytt^A_{\us}(\xx,u^{(k)})$ of the prolonged vector field $Z^{(n)}$ of $Z=X^\mu(\xx,\uu)\,\px{\mu}+Y^A(\xx,\uu)\,\pu{A}$, which is recursively determined by
+$\Ytt^A_{\us\nu}=\Dx{\nu}\Ytt^A_{\us}-u^A_{\us\rho}\Dx{\nu}X^\rho$, is given by}
+\begin{align*}
+\Ytt^A_{\us}(\xx,u^{(k)})&=\cD_{\us}\bigl(Y^A(\xx,\uu)-u^A_\mu X^\mu(\xx,\uu)\bigr)\\
+&\quad{}+u^A_{\us\mu}X^\mu(\xx,\uu)\qquad(|\us|=k).
+\end{align*}
+
+\emph{Proof.} We follow an induction in $k$. For $k=0$ the formula reads $\Ytt^A=Y^A$. For $k=1$ it gives directly the result
+\begin{align*}
+\Ytt^A_\nu(\xx,u^{(1)})&=\Dx{\nu}Y^A(\xx,\uu)-u^A_\rho\,\Dx{\nu}X^\rho(\xx,\uu)\\
+&=\Dx{\nu}\bigl(Y^A(\xx,\uu)-u^A_\mu X^\mu(\xx,\uu)\bigr)+u^A_{\nu\mu}X^\mu(\xx,\uu).
+\end{align*}
+Then, by induction,
+\begin{align*}
+\Ytt^A_{\us\nu}(\xx,u^{(k+1)})&=\Dx{\nu}\Ytt^A_{\us}(\xx,u^{(k)})-u^A_{\us\rho}\,\Dx{\nu}X^\rho(\xx,\uu)\\
+&=\underbrace{\Dx{\nu}\cD_{\us}}_{\cD_{\nu\us}}\bigl(Y^A(\xx,\uu)-u^A_\mu X^\mu(\xx,\uu)\bigr)\\
+&\quad{}+\underbrace{\Dx{\nu}\bigl(u^A_{\us\mu}X^\mu(\xx,\uu)\bigr)-u^A_{\us\rho}\,\Dx{\nu}X^\rho(\xx,\uu)}_{u^A_{\us\nu\mu}X^\mu(\xx,\uu)}.\quad\square
+\end{align*}
+
+\textbf{c) ``Tempered'' generalized vector fields and flows.} A generalized vector field
+\[
+\tZ=\Xt^\mu\,\px{\mu}+\Yt^A_{\us}\,\pus{A}{\us}
+\]
+is called \emph{tempered} iff there exists $n_0\in\N$ such that
+\[
+\tZ\bigl(\JA^{(n)}\bigr)\subseteq\JA^{(n)}\qquad\text{for all }n\geqslant n_0,
+\]
+i.e., iff
+\[
+\hlm{\Xt^\mu,\ \Yt^A_{\us}\in\JA^{(n)}\qquad(|\us|\leqslant n,\ n\geqslant n_0).}
+\]
+Thus, every tempered generalized vector field $\tZ$ can be restricted to a derivation of each $\JA^{(n)}$ when $n\geqslant n_0$, and hence, it induces a flow $e^{\varepsilon\tZ}$ on $\JA^{(n)}$.
+The commutator of two tempered generalized vector fields is tempered. \emph{Note.} The total derivatives $\Dx{\mu}$ are not tempered.
+
+\section*{7. Vertical--horizontal decomposition and evolutionary vector fields}
+
+\textbf{Summation convention.} In this article a summation is understood over every index, or multi-index, which is repeated in a term once as an upper and once as a lower one: over
+$\mu,\nu=1,\dots,D$, over $A,B=1,\dots,N$ and over all symmetric multi-indices $\us$. The sums over multi-indices are finite on every element of the jet algebra $\JA$.
+
+Let us call the generalized vector fields $\Dx{\nu}$ \emph{basic horizontal fields} and the vector fields $\pus{A}{\us}$ \emph{basic vertical vector fields}. Since
+\[
+\px{\nu}=\Dx{\nu}-u^B_{\nu\us}\,\pus{B}{\us},
+\]
+one can expand a generalized vector field in both ways,
+\[
+\tZ=\Xt^\mu\,\px{\mu}+\Yt^A_{\us}\,\pus{A}{\us}=\Xt^\mu\,\Dx{\mu}+\Vt^A_{\us}\,\pus{A}{\us},
+\]
+where all $\Xt^\mu,\Yt^A_{\us},\Vt^A_{\us}\in\JA$ and
+\[
+\Yt^A_{\us}=\Vt^A_{\us}+u^A_{\us\mu}\,\Xt^\mu.
+\]
+The second equality above is also called a \emph{horizontal--vertical decomposition} of $\tZ$,
+\[
+\tZ=\tZ^{(\mathrm{hor})}+\tZ^{(\mathrm{ver})},
+\]
+where $\tZ^{(\mathrm{hor})}=\Xt^\mu\,\Dx{\mu}$ is called the \emph{horizontal part} of $\tZ$ and $\tZ^{(\mathrm{ver})}=\Vt^A_{\us}\,\pus{A}{\us}$ is called the \emph{vertical part} of $\tZ$. We call $\tZ$ \emph{vertical} iff
+$\tZ=\tZ^{(\mathrm{ver})}$, i.e., iff $\Xt^\mu=0$.
+
+As an important example of such a decomposition let us consider the decomposition of the so-called infinite jet prolongation of a vector field
+\[
+Z=X^\mu(\xx,\uu)\,\px{\mu}+Y^A(\xx,\uu)\,\pu{A},
+\]
+defined as
+\begin{gather*}
+\overset{\infty}{Z}\equiv Z^{(\infty)}:=X^\mu(\xx,\uu)\,\px{\mu}+\Ytt^A_{\us}\,\pus{A}{\us},\\
+\Ytt^A_{\us}=\cD_{\us}\bigl(Y^A-u^A_\mu X^\mu\bigr)+u^A_{\us\mu}X^\mu.
+\end{gather*}
+Then we obtain
+\[
+\overset{\infty}{Z}=\underbrace{X^\mu(\xx,\uu)\,\Dx{\mu}}_{\overset{\infty}{Z}{}^{(\mathrm{hor})}}+\underbrace{\bigl(\cD_{\us}\Vt^A\bigr)\,\pus{A}{\us}}_{\overset{\infty}{Z}{}^{(\mathrm{ver})}},
+\]
+where
+\[
+\Vt^A:=Y^A(\xx,\uu)-u^A_\mu X^\mu(\xx,\uu)
+\]
+is called the \emph{characteristic} of $Z$ (note that here $\Vt^A\in\JA^{(1)}$). \corr{Its value on a field $\psi$ is the infinitesimal transformation of the field,} $\hlm{\Vt^A(\xx,\psi^{(1)}(\xx))=\delta_Z\psi^A(\xx)}$.
+
+\emph{Note.} $\overset{\infty}{Z}\equiv Z^{(\infty)}$ is a tempered generalized vector field. In fact, the infinite jet prolongation $Z^{(\infty)}$ keeps invariant each subalgebra $\JA^{(n)}\subseteq\JA$, i.e.,
+\[
+Z^{(\infty)}\bigl(\JA^{(n)}\bigr)\subseteq\JA^{(n)},\qquad\text{and in fact,}\qquad Z^{(\infty)}\big|_{\JA^{(n)}}=Z^{(n)}.
+\]
+However, \corr{in general}, neither $\overset{\infty}{Z}{}^{(\mathrm{hor})}$ nor $\overset{\infty}{Z}{}^{(\mathrm{ver})}$ keeps any of the $\JA^{(n)}$ invariant. One has instead
+\[
+\overset{\infty}{Z}{}^{(\mathrm{hor})}\bigl(\JA^{(n)}\bigr)\subseteq\JA^{(n+1)},\qquad\overset{\infty}{Z}{}^{(\mathrm{ver})}\bigl(\JA^{(n)}\bigr)\subseteq\JA^{(n+1)}.
+\]
+
+\textbf{Theorem.} \emph{Consider a vertical generalized vector field}
+\[
+\tV:=\Vt^A_{\us}\,\pus{A}{\us}.
+\]
+\emph{Then the necessary and sufficient condition to have}
+\[
+[\Dx{\mu},\tV]=0\qquad(\forall\,\mu=1,\ldots,D)
+\]
+\emph{is that}
+\[
+\Vt^A_{\us}=\cD_{\us}\Vt^A\qquad(\forall\,A,\us)
+\]
+\emph{for some $\Vt^A\in\JA$.}
+
+\emph{Proof.} This follows by the observation that the identities $[\Dx{\mu},\tV]=0$ are equivalent to the recursive identities
+\[
+\Vt^A_{\us\mu}=\Dx{\mu}\bigl(\Vt^A_{\us}\bigr).\qquad\square
+\]
+
+Vertical generalized vector fields satisfying the conditions of this theorem will be called \emph{horizontally constant}. They are also called \emph{evolutionary vector fields}.
+In particular, the vertical part of an infinite jet prolongation is an evolutionary vector field.
+
+The reason for this terminology is the following. According to the previous theorem such an evolutionary vector field is determined by the coefficients
+\[
+\Vt^A=\Vt^A(\xx,u^{(n)}),\qquad A=1,\ldots,N.
+\]
+The latter system determines a system of ``evolutionary'' partial differential equations,
+\[
+\frac{\partial}{\partial t}\psi^A(\xx;t)=\Vt^A\bigl(\xx,\psi^{(n)}(\xx;t)\bigr).
+\]
+Furthermore, since
+\[
+\psi^A_{\um}(\xx;t)=\partial_{\um}\psi^A(\xx;t)\qquad\text{and}\qquad\Vt^A_{\um}=\cD_{\um}\Vt^A,
+\]
+we have
+\[
+\frac{\partial}{\partial t}\psi^A_{\um}(\xx;t)=\Vt^A_{\um}\bigl(\xx,\psi^{(n+m)}(\xx;t)\bigr)\qquad(m=|\um|).
+\]
+In this way, $\psi(\xx;t)$ can be regarded as a ``flow'' (of course, in a generalized sense) for the evolutionary vector field $\tV$. \corr{In the algebraic setting this is the following statement. Let $\K$ have characteristic
+zero. For every field $\psi\in\OO^{\times N}$ the above system has a unique solution $\psi(\xx;t)\in\OO\ps{t}^{\times N}$ with $\psi(\xx;0)=\psi(\xx)$, and for every $f\in\JA$}
+\begin{gather*}
+\hlm{f\bigl(\xx,\psi^{(\infty)}(\xx;t)\bigr)=\bigl(e^{t\tV}f\bigr)\bigl(\xx,\psi^{(\infty)}(\xx)\bigr);}\\
+\hlm{\text{in particular,}\quad\psi^A(\xx;t)=\bigl(e^{t\tV}u^A\bigr)\bigl(\xx,\psi^{(\infty)}(\xx)\bigr).}
+\end{gather*}
+
+Another consequence of the last theorem is the following. \textbf{Corollary.} \emph{The commutator of two evolutionary vector fields is again an evolutionary vector field.}
+
+\emph{Indeed}, if
+\[
+[\Dx{\mu},\tV]=0=[\Dx{\mu},\widetilde W],
+\]
+then by the Jacobi identity
+\[
+[\Dx{\mu},[\tV,\widetilde W]]=0.
+\]
+\corr{Moreover, $[\tV,\widetilde W]$ is vertical because both vector fields annihilate each $x^\mu$.}
+
+\section*{8. The variational bicomplex}
+
+\textbf{Summation convention.} In this article a summation is understood over every index, or multi-index, which is repeated in a term once as an upper and once as a lower one: over
+$\mu,\nu=1,\dots,D$, over $A,B=1,\dots,N$ and over all symmetric multi-indices $\us$. In $\pus{A}{\us}$ the index $A$ is a lower one and the multi-index $\us$ is an upper one. The sums over multi-indices
+are finite on every differential form over the jet algebra $\JA$.
+
+\textbf{a) Differential forms over the jet algebra.} Let us introduce the graded commutative algebra
+\[
+\Omega^\bullet(\JA):=\JA\otimes\Lambda^\bullet\bigl[dx^\mu,du^A_{\us}\,:\,\forall\,\mu,\us,A\bigr],
+\]
+generated, as an algebra, by the elements of $\JA$ and by the $1$-forms
+\[
+dx^\mu,\quad du^A_{\us}.
+\]
+Similarly to $\JA$, it is a union
+\begin{gather*}
+\Omega^\bullet(\JA)=\bigcup_{n=0}^{\infty}\Omega^\bullet(\JA^{(n)}),\\
+\Omega^\bullet(\JA^{(n)})=\JA^{(n)}\otimes\Lambda^\bullet\bigl[dx^\mu,du^A_{\us}\,:\,|\us|\leqslant n\bigr]\subseteq\Omega^\bullet(\JA^{(n+1)}).
+\end{gather*}
+Under the above decomposition
+\[
+d=\px{\mu}\otimes dx^\mu+\pus{A}{\us}\otimes du^A_{\us}
+\]
+is the exterior differential
+\[
+d\colon\Omega^\bullet(\JA)\longrightarrow\Omega^{\bullet+1}(\JA),
+\]
+which is, as before, a graded derivation of $\Omega^\bullet(\JA)$ of degree $1$, with $d^2=0$.
+
+\textbf{b) The horizontal differential.} We shall define a new graded derivation of $\Omega^\bullet(\JA)$ of degree $1$,
+\[
+d^h\colon\Omega^\bullet(\JA)\longrightarrow\Omega^{\bullet+1}(\JA),
+\]
+with the following properties $(d^h\text{-}1)$, $(d^h\text{-}2)$ and $(d^h\text{-}3)$,
+\begin{align*}
+d^hf&=\Dx{\mu}f\,dx^\mu\qquad(f\in\JA),\tag{$d^h$-1}\\
+(d^h)^2&=0,\tag{$d^h$-2}\\
+d^hd&=-d\,d^h.\tag{$d^h$-3}
+\end{align*}
+
+\textbf{Theorem.} \emph{There exists a unique derivation $d^h$ with these properties.}
+
+\emph{Proof.} Let us show that $d^h$ is uniquely determined on all the generators of the algebra $\Omega^\bullet(\JA)$. By $(d^h\text{-}3)$ and $(d^h\text{-}1)$,
+\[
+\hlm{d^h(dx^\mu)=-d(d^hx^\mu)=-d(dx^\mu)=0.}
+\]
+It remains to calculate it on $du^A_{\us}$. We have
+\begin{align*}
+d^h(du^A_{\us})&=-d\,d^hu^A_{\us}=-d\bigl(\Dx{\mu}u^A_{\us}\,dx^\mu\bigr)\\
+&=-d\bigl(u^A_{\us\mu}\,dx^\mu\bigr)=-du^A_{\us\mu}\,dx^\mu.
+\end{align*}
+In this way, $d^h$ is extended to a unique graded derivation of $\Omega^\bullet(\JA)$ of degree $1$.
+
+Still, it remains to confirm the properties $(d^h\text{-}2)$ and $(d^h\text{-}3)$. However, they are of the form of vanishing graded commutators, i.e.,
+\[
+[d^h,d^h]=2(d^h)^2=0,\qquad[d^h,d]=d^hd+d\,d^h=0.
+\]
+But these graded commutators are again graded derivations. Hence, it is enough to check that they vanish on the generators of the algebra $\Omega^\bullet(\JA)$, i.e., on the elements $f\in\JA$ and on all $dx^\mu$
+and $du^A_{\us}$. The latter is done by a straightforward computation. \corr{For functions, $(d^h)^2f=\Dx{\nu}\Dx{\mu}f\,dx^\nu dx^\mu=0$ by symmetry, and $[d^h,d]f=0$ by the chain rule. The latter commutator
+commutes with $d$, up to a sign, since $d^2=0$, so it vanishes on $dx^\mu$ and $du^A_{\us}$ as well. Hence, $(d^h)^2d=d\,(d^h)^2$, which proves the other identity on these generators.} $\square$
+
+\textbf{c) The vertical differential.} It is defined as $d^v:=d-d^h$. Since
+\[
+[d^h,d^h]\equiv2(d^h)^2=0=[d^h,d]=[d,d]\equiv2d^2,
+\]
+it follows that $(d^v)^2=0$ and
+\[
+d^vd^h=-d^hd^v,\qquad d^vd=-d\,d^v.
+\]
+Let us calculate
+\begin{align*}
+d^vu^A_{\us}\equiv d^v(u^A_{\us})&=du^A_{\us}-d^h(u^A_{\us})=du^A_{\us}-u^A_{\us\mu}\,dx^\mu,\\
+d^vf&=df-d^hf\\
+&=\px{\mu}f\,dx^\mu+\pus{A}{\us}f\,du^A_{\us}-\bigl(\px{\mu}+u^A_{\us\mu}\,\pus{A}{\us}\bigr)f\,dx^\mu\\
+&=\pus{A}{\us}f\,\bigl(du^A_{\us}-u^A_{\us\mu}\,dx^\mu\bigr)=\pus{A}{\us}f\;d^vu^A_{\us}.
+\end{align*}
+In particular, $d^vx^\mu=0$, and
+\begin{align*}
+d^vdu^A_{\us}&=-d\,d^vu^A_{\us}=-d\bigl(du^A_{\us}-u^A_{\us\mu}\,dx^\mu\bigr)=du^A_{\us\mu}\,dx^\mu,\\
+d^vdx^\mu&=-d\,\hlm{d^v}x^\mu=0.
+\end{align*}
+
+Note that $\Omega^\bullet(\JA)$ can be equally generated by $\JA$ and all $dx^\mu$ and $d^vu^A_{\us}$, i.e.,
+\begin{align*}
+\Omega^\bullet(\JA)&\cong\JA\otimes\Lambda^\bullet\bigl[dx^\mu,du^A_{\us}\,:\,\forall\,\mu,\us,A\bigr]\\
+&\cong\JA\otimes\Lambda^\bullet\bigl[dx^\mu,d^vu^A_{\us}\,:\,\forall\,\mu,\us,A\bigr].
+\end{align*}
+Then, under the second isomorphism one has
+\[
+d^v=\pus{A}{\us}\otimes d^vu^A_{\us}.
+\]
+However, $d^h$ does not act in a simple way in this representation as
+\begin{align*}
+d^hd^vu^A_{\us}&=-d^vd^hu^A_{\us}=-d^v\bigl(u^A_{\us\mu}\,dx^\mu\bigr)=-\hlm{d^v}u^A_{\us\mu}\,dx^\mu\\
+&=dx^\mu\,d^vu^A_{\us\mu}=dx^\mu\,du^A_{\us\mu}=d^hdu^A_{\us}.
+\end{align*}
+\corr{In the penultimate equality the additional term drops out because $u^A_{\us\mu\nu}\,dx^\mu dx^\nu=0$.} Thus, $d^h$ has a nonzero action on $du^A_{\us}$ as well as on $d^vu^A_{\us}$.
+
+\textbf{d) The horizontal--vertical bigrading.} Let us set $\Omega^{(p,q)}(\JA^{(n)})$ equal to the span of all forms
+\[
+f\,dx^{\mu_1}\cdots dx^{\mu_p}\,d^vu^{A_1}_{\us_1}\cdots d^vu^{A_q}_{\us_q}
+\]
+with $\hlm{f\in\JA^{(n)}}$ and $|\us_1|,\ldots,|\us_q|\hlm{{}<n}$. \corr{The strict bound is needed because $d^vu^A_{\us}=du^A_{\us}-u^A_{\us\mu}\,dx^\mu$ involves variables of order $|\us|+1$.} Also,
+\[
+\Omega^{(p,q)}(\JA):=\bigcup_{n=1}^{\infty}\Omega^{(p,q)}(\JA^{(n)})
+\]
+is the span of all such forms with no further restrictions. One has
+\[
+\hlm{\Omega^\bullet(\JA)=\bigoplus_{p,q}\Omega^{(p,q)}(\JA)}
+\]
+\corr{($\K$ of characteristic zero), and $\Omega^{(p,q)}(\JA)=0$ for $p>D$.} \emph{Note.}
+\begin{align*}
+d^h\colon\Omega^{(p,q)}(\JA^{(n)})&\longrightarrow\Omega^{(p+1,q)}(\JA^{(n+1)}),\\
+d^v\colon\Omega^{(p,q)}(\JA^{(n)})&\longrightarrow\Omega^{(p,q+1)}(\JA^{(n+1)}).
+\end{align*}
+
+\textbf{e) Useful formulas.} We define for every generalized vector field
+\[
+\tZ=\Xt^\mu\,\px{\mu}+\Yt^A_{\us}\,\pus{A}{\us}
+\]
+the graded derivation $\iota_{\tZ}\colon\Omega^\bullet(\JA)\to\Omega^{\bullet-1}(\JA)$ of degree $-1$ by
+\[
+\iota_{\tZ}f=0\quad(\forall\,f\in\JA),\qquad\iota_{\tZ}dx^\mu=\Xt^\mu\quad\text{and}\quad\iota_{\tZ}du^A_{\us}=\Yt^A_{\us}.
+\]
+We also set
+\[
+L_{\tZ}:=d\,\iota_{\tZ}+\iota_{\tZ}d,
+\]
+which is a derivation of $\Omega^\bullet(\JA)$ of degree $0$.
+
+\textbf{Theorem A.}
+\[
+d^v\iota_{\Dx{\mu}}=-\iota_{\Dx{\mu}}d^v\qquad(\forall\,\mu).
+\]
+
+\emph{Proof.} We have that
+\[
+\iota_{\Dx{\mu}}d^vu^A_{\us}=\iota_{\Dx{\mu}}\bigl(du^A_{\us}-u^A_{\us\hlm{\nu}}\,dx^{\hlm{\nu}}\bigr)=u^A_{\us\mu}-u^A_{\us\mu}=0.
+\]
+It follows that
+\begin{align*}
+d^v\iota_{\Dx{\mu}}f&=0=-\iota_{\Dx{\mu}}d^vf\qquad(\forall\,f\in\JA),\\
+d^v\iota_{\Dx{\mu}}(dx^\nu)&=0=-\iota_{\Dx{\mu}}d^v(dx^\nu),\\
+d^v\iota_{\Dx{\mu}}(d^vu^A_{\us})&=0=-\iota_{\Dx{\mu}}d^v(d^vu^A_{\us}).
+\end{align*}
+Hence, the graded derivation $d^v\iota_{\Dx{\mu}}+\iota_{\Dx{\mu}}d^v$ of $\Omega^\bullet(\JA)$ (of degree $0$) is equal to $0$. $\square$
+
+\textbf{Corollary A.}
+\[
+d^vL_{\Dx{\mu}}\hlm{{}=L_{\Dx{\mu}}d^v}\qquad(\forall\,\mu),\qquad\hlm{L_{\Dx{\mu}}=d^h\iota_{\Dx{\mu}}+\iota_{\Dx{\mu}}d^h.}
+\]
+The first identity holds since $L_{\Dx{\mu}}=[d,\iota_{\Dx{\mu}}]$ and $[d^v,\iota_{\Dx{\mu}}]=0=[d^v,d]$ (graded commutators), and then by the graded Jacobi identity one gets
+\[
+[d^v,L_{\Dx{\mu}}]=[d^v,[d,\iota_{\Dx{\mu}}]]=[[d^v,d],\iota_{\Dx{\mu}}]-[d,[d^v,\iota_{\Dx{\mu}}]]=0.
+\]
+The second one follows from $d=d^h+d^v$ and Theorem A. $\square$
+
+\textbf{Theorem B.} \emph{Let $\tV:=\Vt^A_{\us}\,\pus{A}{\us}$ be a vertical generalized vector field. The following conditions are equivalent.}
+\begin{itemize}
+\item[(a)] \emph{$\tV$ is horizontally constant, i.e., $[\Dx{\mu},\tV]=0$ $(\forall\,\mu=1,\ldots,D)$ (or, $\tV$ is an evolutionary vector field).}
+\item[(b)] $d^h\iota_{\tV}=-\iota_{\tV}d^h$.
+\item[(c)] $d^hL_{\tV}=L_{\tV}d^h$.
+\end{itemize}
+
+\emph{Proof.} Recall that $\tV$ is horizontally constant iff $\Dx{\mu}\bigl(\Vt^A_{\us}\bigr)-\Vt^A_{\us\mu}=0$ for all $A,\mu,\us$. To prove that (a) $\Rightarrow$ (b) note that both terms $d^h\iota_{\tV}$ and
+$\iota_{\tV}d^h$ vanish on $f\in\JA$ as well as on all $dx^\mu$. Vanishing of $[d^h,\iota_{\tV}]$ on $du^A_{\us}$ follows from the first identity below,
+\begin{align*}
+(d^h\iota_{\tV}+\iota_{\tV}d^h)(du^A_{\us})&=\bigl(\Dx{\mu}(\Vt^A_{\us})-\Vt^A_{\us\mu}\bigr)\,dx^\mu\\
+&=(d^hL_{\tV}-L_{\tV}d^h)(u^A_{\us}).
+\end{align*}
+It also implies (b) $\Rightarrow$ (a), and the second identity above implies that (c) $\Rightarrow$ (a). Finally, (b) $\Rightarrow$ (c) follows from the graded Jacobi identity, as in the previous corollary. $\square$
+
+Let us introduce for a vertical generalized vector field $\tV:=\Vt^A_{\us}\,\pus{A}{\us}$ its \emph{vertical Lie derivative}
+\[
+L^v_{\tV}:=[d^v,\iota_{\tV}]\equiv d^v\iota_{\tV}+\iota_{\tV}d^v.
+\]
+
+\textbf{Corollary B.} \emph{If $\tV:=\Vt^A_{\us}\,\pus{A}{\us}$ is horizontally constant, then}
+\[
+L^v_{\tV}\equiv L_{\tV}.
+\]
+To \emph{prove} this recall that $d=d^h+d^v$ and $L_{\tV}:=[d,\iota_{\tV}]$. On the other hand, $[d^h,\iota_{\tV}]=0$ (by Theorem B).
+
+Note that
+\begin{align*}
+L^v_{\pus{A}{\us}}d^vu^B_{\urh}&=\bigl(d^v\iota_{\pus{A}{\us}}+\iota_{\pus{A}{\us}}d^v\bigr)d^vu^B_{\urh}\\
+&=d^v\iota_{\pus{A}{\us}}d^vu^B_{\urh}=d^v\bigl(\delta^B_A\,\delta^{\us}_{\urh}\bigr)=0.
+\end{align*}
+However, $L_{\pus{A}{\us}}d^vu^B_{\urh}\ne0$ in some cases. Also,
+\[
+L^v_{\pus{A}{\us}}dx^\mu=\bigl(d^v\iota_{\pus{A}{\us}}+\iota_{\pus{A}{\us}}d^v\bigr)dx^\mu=0,\qquad L^v_{\pus{A}{\us}}f=\pus{A}{\us}f.
+\]
+
+It follows that
+\[
+d^v=L^v_{\pus{A}{\us}}\circ d^vu^A_{\us}=d^vu^A_{\us}\circ L^v_{\pus{A}{\us}},
+\]
+where $d^vu^A_{\us}$ are considered as operators of multiplication by $d^vu^A_{\us}$ on $\Omega^\bullet(\JA)$. Indeed, one first verifies that the right hand sides are graded derivations of $\Omega^\bullet(\JA)$ of degree $1$ and
+then evaluates both sides on the generators $f\in\JA$, $dx^\mu$ and $d^vu^A_{\us}$. Note that on an element $\gamma\in\Omega^\bullet(\JA)$ the above identity reads as
+\[
+d^v\gamma=L^v_{\pus{A}{\us}}\bigl((d^vu^A_{\us})\,\gamma\bigr)=(d^vu^A_{\us})\,L^v_{\pus{A}{\us}}\gamma.
+\]
+
+\textbf{f) Coordinate independence.} Note that the exterior differential on $\Omega^\bullet(\OO[\uu])$, as well as on $\Omega^\bullet(\JA)$, is invariant under any diffeomorphism (or a flow, or a map): if $\Hs$ is
+the corresponding homomorphism of algebras, extended to the forms as the pullback, then
+\[
+\Hs\circ d=d\circ\Hs
+\]
+(this means, in particular, an independence of $d$ from any coordinate transformation). However, $d^h$ and $d^v$ are not invariant under arbitrary maps, as they keep track of the distinction between the independent
+variables $\xx$ and the field variables $\uu$, i.e., of the subalgebra $\OO\subseteq\OO[\uu]$. The maps that respect \corr{this} structure are the vertically consistent maps.
+
+One needs, however, some precaution. Since $d^h$ and $d^v$ are defined over the jet algebra, i.e., on $\Omega^\bullet(\JA)$, one needs to extend $\Hs$ to $\Omega^\bullet(\JA)$ according to its
+prolongations,
+\[
+\Hs f(\xx,u^{(n)})=f\bigl(\cF(\xx),G^{(n)}(\xx,u^{(n)})\bigr)\qquad\text{for }f\in\JA^{(n)},
+\]
+where $G^{(n)}$ is the $n$-th prolongation, and
+\[
+\Hs dx^\mu=d\cF^\mu(\xx),\qquad\Hs du^A_{\us}=dG^A_{\us}(\xx,u^{(s)}),\quad s=|\us|.
+\]
+
+\textbf{Theorem C.} \emph{Let $\cH=(\cF,G)$ be a vertically consistent map such that $\cF$ is a diffeomorphism. Then}
+\[
+\Hs\circ d^h=d^h\circ\Hs,\qquad\Hs\circ d^v=d^v\circ\Hs.
+\]
+
+\emph{Proof.} It is enough to prove one of the above identities as $\Hs$ always commutes with $d$ and $d=d^h+d^v$. Note next that $A:=\Hs\circ d^h$ and $B:=d^h\circ\Hs$ are graded $\Hs$-derivations in the sense
+\begin{align*}
+A(\alpha\beta)&=A(\alpha)\,\Hs(\beta)+(-1)^{|\alpha|}\,\Hs(\alpha)\,A(\beta),\\
+B(\alpha\beta)&=B(\alpha)\,\Hs(\beta)+(-1)^{|\alpha|}\,\Hs(\alpha)\,B(\beta).
+\end{align*}
+Hence, in order to prove that $A=B$ one needs to check this only on the generators of the algebra $\Omega^\bullet(\JA)$, i.e., on $f$ and $df$ for $f\in\JA$. Furthermore, it is even enough to check it for $f\in\JA$ as then
+\begin{align*}
+\Hs d^hdf&=-\Hs d\,d^hf=-d\,\Hs d^hf=-d\,d^h\Hs f\\
+&=d^hd\,\Hs f=d^h\Hs df.
+\end{align*}
+Now,
+\begin{align*}
+\Hs d^hf&=\Hs(\Dx{\mu}f\,dx^\mu)=\Hs(\Dx{\mu}f)\,\Hs(dx^\mu)\\
+&=(\Dx{\mu}f)\bigl(\cF(\xx),G^{\hlm{(n+1)}}(\xx,u^{\hlm{(n+1)}})\bigr)\,\frac{\partial\cF^\mu(\xx)}{\partial x^\nu}\,dx^\nu,
+\end{align*}
+and on the other hand
+\[
+d^h\Hs f=\Dx{\nu}(\Hs f)\,dx^\nu=\Dx{\nu}\bigl(f(\cF(\xx),G^{(n)}(\xx,u^{(n)}))\bigr)\,dx^\nu.
+\]
+Hence, the proof is completed by noticing the chain rule for the total derivatives
+\begin{align*}
+&\Dx{\nu}\bigl(f(\cF(\xx),G^{(n)}(\xx,u^{(n)}))\bigr)\\
+&\quad=\frac{\partial\cF^\mu(\xx)}{\partial x^\nu}\,(\Dx{\mu}f)\bigl(\cF(\xx),G^{\hlm{(n+1)}}(\xx,u^{\hlm{(n+1)}})\bigr).
+\end{align*}
+\corr{Here $f$ has order at most $n$, so its total derivative may have order $n+1$.} $\square$
+
+Similarly to the previous theorem one proves \textbf{Corollary.} \emph{For every field $\psi$ let $(\hp^{(\infty)})^*\colon\Omega^\bullet(\JA)\to\Omega^\bullet(\OO)$ be the pullback which extends the
+homomorphism $(\hp^{(\infty)})^*\colon\JA\to\OO$. Then}
+\[
+(\hp^{(\infty)})^*\circ d^h=d\circ(\hp^{(\infty)})^*,\qquad\hlm{(\hp^{(\infty)})^*\circ d^v=0.}
+\]
+The latter identities have a simple meaning. On every field, i.e., after the substitution $u^A_{\us}=\partial_{\us}\psi^A(\xx)$, any horizontal differential $d^h\gamma$ becomes the ordinary differential in the independent variables $\xx$,
+and the vertical differential is always zero.
+\corr{The pullbacks by the fields are compatible with the transformations of the fields: if $\cH=(\cF,G)$ is as in Theorem C and $\psi'$ is the transform of $\psi$, then}
+\[
+\hlm{(\hp^{(\infty)})^*\circ\Hs=\cF^*\circ(\hp'^{(\infty)})^*\quad\text{on }\Omega^\bullet(\JA),}
+\]
+\corr{which extends the property $(\mathrm{pr}_2)$ of the prolongation to the differential forms.}
+
+\section*{9. The main identity of variational calculus}
+
+\textbf{Summation convention.} In this article a summation is understood over every index, or multi-index, which is repeated in a term once as an upper and once as a lower one: over
+$\mu,\nu=1,\dots,D$, over $A,B=1,\dots,N$ and over all symmetric multi-indices $\us$, or, equivalently, over all non-symmetric multi-indices $\ur,\uss,\ut$. The sums over multi-indices are finite on every
+differential form over the jet algebra $\JA$. The formulas in which a multi-index occurs also in a binomial coefficient are written with the summation sign.
+
+\textbf{a) The main identity.} Let us denote by $\Omega_0^{(p,q)}(\JA^{(n)})$ the span of all forms
+\[
+f\,dx^{\mu_1}\cdots dx^{\mu_p}\,\underbrace{d^vu^{A_1}\cdots d^vu^{A_q}}_{\text{no jet multi-indices!}}\,,\qquad f\in\JA^{(n)}.
+\]
+In particular, $\Omega_0^{(p,0)}(\JA^{(n)})\equiv\Omega^{(p,0)}(\JA^{(n)})$.
+
+\textbf{Theorem.} \emph{There exist linear maps
+\begin{align*}
+\delta&\colon\hlm{\Omega^{(D,q)}(\JA)}\longrightarrow\hlm{\Omega^{(D,q+1)}(\JA)},\\
+\cN&\colon\hlm{\Omega^{(D,q)}(\JA)}\longrightarrow\Omega^{(D-1,q+1)}(\JA)
+\end{align*}
+defined for every $q=0,1,\ldots$, with the property that for all $\gamma\in\Omega^{(D,q)}(\JA)$}
+\[
+\boxed{\quad d\gamma\equiv d^v\gamma=\delta\gamma+d^h\cN\gamma\quad}
+\]
+Note that $D$ is the top horizontal degree. In fact, \corr{for $n\geqslant1$,}
+\begin{align*}
+\delta&\colon\Omega^{(D,q)}(\JA^{(n)})\longrightarrow\hlm{\Omega^{(D,q+1)}(\JA^{(2n)})},\\
+\cN&\colon\Omega^{(D,q)}(\JA^{(n)})\longrightarrow\hlm{\Omega^{(D-1,q+1)}(\JA^{(2n-1)}).}
+\end{align*}
+The map $\delta$ is \corr{unique modulo $d^h$-exact terms.} \corr{For $q=0$ the form $\delta\gamma$ belongs to $\Omega_0^{(D,1)}(\JA)$, and it is the unique representative with this property. For $q>0$ it is, in general, not possible to require that}
+$\hlm{\delta\gamma\in\Omega_0^{(D,q+1)}(\JA)}$.
+
+\corr{For example, let $D=N=1$ and let us write $u_1,u_2,\ldots$ for the derivatives of $u$. For}
+\[
+\hlm{\gamma=u_1\,dx\,d^vu\in\Omega_0^{(1,1)}(\JA)}
+\]
+\corr{one has $d^v\gamma=d^vu_1\,dx\,d^vu\ne0$, whereas $\Omega_0^{(1,2)}(\JA)=0$. If $d^v\gamma=d^h\gamma_1$, then every operator which annihilates the image of $d^h$ would annihilate $d^v\gamma$. But the operator $F$ from the proof of
+the lemma below does not:} $\hlm{F(d^v\gamma)=-2\,dx\,d^vu_1}$.
+
+\emph{Proof.} The uniqueness \corr{of a representative in $\Omega_0$, if it exists,} follows from the following \textbf{Lemma.} \emph{Let $\K$ have characteristic zero and let $\gamma_0,\gamma_0'\in\Omega_0^{(p,q+1)}(\JA)$ be such that}
+\[
+\gamma_0+d^h\gamma_1=\gamma_0'+d^h\gamma_1'.
+\]
+\emph{Then $\gamma_0=\gamma_0'$.}
+
+To \emph{prove} the lemma we need to show that if $\gamma_0-\gamma_0'\in\Omega_0^{(p,q+1)}(\JA)$ and
+\[
+\gamma_0-\gamma_0'=d^h(\gamma_1'-\gamma_1)
+\]
+then $\gamma_0-\gamma_0'=0$. Indeed, we observe that if $d^h(\gamma_1'-\gamma_1)\ne0$, then it will necessarily contain a term with $d^vu^A_{\us}$ for $|\us|\geqslant1$ and there is no way to create only $d^vu^A$, since
+\[
+d^hd^vu^A_{\us}=dx^\mu\,d^vu^A_{\us\mu}.
+\]
+\corr{To rule out cancellations one uses the operators}
+\begin{gather*}
+\hlm{F_A:=(-L_{\cD})_{\us}\;\iota_{\pus{A}{\us}}\,,}\\
+\hlm{(-L_{\cD})_{\us}:=(-L_{\Dx{\sigma_1}})\cdots(-L_{\Dx{\sigma_k}})\quad\text{for }\us=(\sigma_1,\ldots,\sigma_k).}
+\end{gather*}
+\corr{They annihilate every horizontally exact form, $F_A\,d^h=0$, since}
+\[
+\hlm{[\iota_{\pus{A}{\us}},d^h]\ \text{is equal to}\ -dx^\mu\,\iota_{\pus{A}{\us\setminus\mu}}\quad\text{and}\quad d^h=dx^\mu\,L_{\Dx{\mu}}.}
+\]
+\corr{On the other hand, on a form $\gamma_0\in\Omega_0^{(p,q+1)}(\JA)$ only the term with $|\us|=0$ survives, i.e., $F_A\gamma_0=\iota_{\pu{A}}\gamma_0$, and $d^vu^A\,\iota_{\pu{A}}\gamma_0=(q+1)\,\gamma_0$. Hence, $\gamma_0=d^h\gamma$ implies that
+$(q+1)\,\gamma_0=d^vu^A\,F_A\,d^h\gamma=0$.} $\square$
+
+We continue with the existence in the theorem and we start with the identity for $\gamma\in\Omega^{(D,q)}(\JA)$
+\[
+d^v\gamma=(d^vu^A_{\us})\,L^v_{\pus{A}{\us}}\gamma=(L_{\cD})_{\us}(d^vu^A)\;L^v_{\pus{A}{\us}}\gamma,
+\]
+where
+\[
+(L_{\cD})_{\us}:=L_{\Dx{\sigma_1}}\cdots L_{\Dx{\sigma_k}}.
+\]
+We shall show that
+\[
+\delta\gamma=(d^vu^A)\,\bigl((-L_{\cD})_{\us}\,L^v_{\pus{A}{\us}}\gamma\bigr).
+\]
+To this end we pass to non-symmetric multi-indices $\ur\equiv\us$ and use the formula for \emph{integration by parts} from the article on multi-indices,
+\begin{gather*}
+d^v\gamma=\sum_{\ur}(L_{\cD})_{\ur}(d^vu^A)\;L^v_{\pus{A}{\ur}}\gamma,\\
+(L_{\cD})_{\ur}:=(L_{\Dx{1}})^{r_1}\cdots(L_{\Dx{D}})^{r_D},
+\end{gather*}
+where we passed to an explicit notation for the summation in $\ur$ and continue to keep the convention for summation for the repeating index $A$. Then
+\begin{align*}
+d^v\gamma&=\sum_{\ur}(L_{\cD})_{\ur}(d^vu^A)\;L^v_{\pus{A}{\ur}}\gamma\\
+&=\sum_{\ur\geqslant0}\ \sum_{0\leqslant\uss\leqslant\ur}\binom{\ur}{\uss}\,(L_{\cD})_{\uss}\Bigl((d^vu^A)\,(-L_{\cD})_{\ur-\uss}\,L^v_{\pus{A}{\ur}}\gamma\Bigr)\\
+&=\sum_{\uss\geqslant0}\ \sum_{\ut\geqslant0}\binom{\uss+\ut}{\uss}\,(L_{\cD})_{\uss}\Bigl((d^vu^A)\,(-L_{\cD})_{\ut}\,L^v_{\pus{A}{\uss+\ut}}\gamma\Bigr).
+\end{align*}
+The leading term in the above sum, at $\uss=0$, gives the expression for the $\delta$-operator,
+\[
+\boxed{\;\delta\gamma=(d^vu^A)\,(-L_{\cD})_{\ut}\,L^v_{\pus{A}{\ut}}\gamma\;}
+\]
+(where $\sum_{\ut\geqslant0}$ is assumed).
+
+It remains to prove that
+\[
+d^v\gamma-\delta\gamma=\sum_{\substack{\uss\geqslant0\\\uss\ne0}}\ \sum_{\ut\geqslant0}\binom{\uss+\ut}{\uss}\,(L_{\cD})_{\uss}\Bigl((d^vu^A)\,(-L_{\cD})_{\ut}\,L^v_{\pus{A}{\uss+\ut}}\gamma\Bigr)
+\]
+has the form $d^h\gamma'$ for some $\gamma'=\cN\gamma$ linearly depending on $\gamma$. This is because of the following.
+
+1) The expression after the sums in the above equations, as well as the expression after $(L_{\cD})_{\uss}$, belong to $\Omega^{(D,q+1)}(\JA)$. This follows by the fact that $L_{\Dx{\mu}}$ as well as $L^v_{\pus{A}{\ur}}$ do not
+decrease the horizontal degree.
+
+2) Since on each term in the above sum one has applied a product $(L_{\cD})_{\uss}$ that includes at least one $L_{\Dx{\mu}}$ (as $\uss\geqslant0$, $\uss\ne0$) on the one hand, and on the other hand,
+\[
+L_{\Dx{\mu}}=d\,\iota_{\Dx{\mu}}+\iota_{\Dx{\mu}}d=d^h\iota_{\Dx{\mu}}+\iota_{\Dx{\mu}}d^h
+\]
+(because of Theorem A and $d=d^h+d^v$), then by 1) it follows that only the term $d^h\iota_{\Dx{\mu}}$ will survive (as $\iota_{\Dx{\mu}}d^h$ will act on a form with a maximal horizontal degree).
+
+Thus, the expression for $d^v\gamma-\delta\gamma$ is indeed of the form $d^h\gamma'$. Using the above observations one can also find an expression for $\gamma'$, which linearly depends on $\gamma$. \corr{Explicitly, in each summand choose the least
+$\mu$ with $s_\mu>0$ and replace $(L_{\cD})_{\uss}$ by $\iota_{\Dx{\mu}}(L_{\cD})_{\uss-\ue_\mu}$. This gives}
+\begin{gather*}
+\hlm{\begin{aligned}\cN\gamma=\sum_{\uss\ne0}\ \sum_{\ut\geqslant0}\binom{\uss+\ut}{\uss}\,&\iota_{\Dx{\mu(\uss)}}\,(L_{\cD})_{\uss-\ue_{\mu(\uss)}}\\
+&\Bigl((d^vu^A)\,(-L_{\cD})_{\ut}\,L^v_{\pus{A}{\uss+\ut}}\gamma\Bigr),\end{aligned}}\\
+\hlm{\mu(\uss):=\min\{\mu\mid s_\mu>0\}.}
+\end{gather*}
+\corr{For $\gamma$ of order $n$ only the terms with $|\uss+\ut|\leqslant n$ occur, which gives the above orders. At $q=0$ only the factor $d^vu^A$ carries a vertical degree, and hence, $\delta\gamma\in\Omega_0^{(D,1)}(\JA)$.} $\square$
+
+\textbf{b) The variational differential and the pre-Noether current.} We call the operators $\delta$ and $\cN$ constructed by the above theorem \emph{variational differential} and \emph{pre-Noether current}. For a form of the
+vertical degree zero
+\[
+\Lambda=\cL\,d^D\xx,\qquad\cL\in\JA,\quad d^D\xx:=dx^1\cdots dx^D,
+\]
+one gets
+\[
+\delta\Lambda=\cE_A(\cL)\,d^vu^A\,d^D\xx,\qquad\cE_A(\cL)=(-\cD)_{\us}\,\pus{A}{\us}\cL,
+\]
+where $(-\cD)_{\us}:=(-\Dx{\sigma_1})\cdots(-\Dx{\sigma_k})$. The operator $\cE_A$ is called the \emph{Euler--Lagrange operator}. \corr{It annihilates the total divergences, $\cE_A(\Dx{\mu}\Gamma^\mu)=0$.}
+
+\corr{Since $\delta$ is uniquely fixed modulo $d^h$-exact forms by the main identity of the variational calculus,}
+\[
+d\gamma=d^v\gamma=\delta\gamma+d^h\cN\gamma,
+\]
+\corr{it induces on the quotient}
+\[
+\hlm{\mathcal V^q:=\Omega^{(D,q)}(\JA)\big/d^h\Omega^{(D-1,q)}(\JA)}
+\]
+\corr{the map $\bar\delta[\gamma]:=[\delta\gamma]=[d^v\gamma]$, which is well defined since $d^vd^h=-d^hd^v$.}
+
+\textbf{Corollary.} a) $\hlm{\bar\delta^{\,2}=0}$.
+
+b) \emph{If $\cH=(\cF,G)$ is a vertically consistent map as in Theorem C, then}
+\[
+\Hs\circ\hlm{\bar\delta}=\hlm{\bar\delta}\circ\Hs.
+\]
+\corr{For forms $\gamma$ of the vertical degree zero one has $\Hs\delta\gamma=\delta\Hs\gamma$ as forms.}
+
+\emph{Proof.} a) Let $\gamma_1=d\gamma$. We have
+\[
+0=d\gamma_1=\delta\gamma_1+d^h\cN\gamma_1,\qquad\gamma_1=\delta\gamma+d^h\cN\gamma.
+\]
+Hence
+\begin{align*}
+0&=\underbrace{d\delta\gamma}_{\delta^2\gamma+d^h\cN\delta\gamma}+\underbrace{dd^h\cN\gamma}_{-d^hd\cN\gamma}\\
+&=\delta^2\gamma+d^h\cN\delta\gamma-d^hd\cN\gamma=\delta^2\gamma+d^h\gamma_2.
+\end{align*}
+By the uniqueness \corr{of the class}, $\hlm{\bar\delta^{\,2}[\gamma]=0}$.
+
+b) One has
+\[
+d\,\Hs\gamma=\delta\,\Hs\gamma+d^h\gamma',\qquad\Hs d\gamma=\Hs\delta\gamma+\underbrace{\Hs d^h}_{d^h\Hs}\gamma''.
+\]
+Thus, $\Hs\delta\gamma-\delta\Hs\gamma=d^h\gamma'''$. \corr{This proves the equality on the quotient. For $\gamma\in\Omega^{(D,0)}(\JA)$ the second term on the left is in $\Omega_0^{(D,1)}(\JA)$ by construction. The first is there as well, as the
+following calculation shows. Thus, $d^h\gamma'''=0$ in this case by the lemma.}
+
+Why does $\Hs$ map $\Omega^{(D,0)}(\JA)$ to itself? Because
+\[
+\Hs dx^\mu=\frac{\partial\cF^\mu}{\partial x^\nu}\,dx^\nu+\underbrace{\frac{\partial\cF^\mu}{\partial u^A}}_{\substack{0\text{ by vertical}\\\text{consistency}}}\,du^A.
+\]
+Hence, $\Hs$ does not decrease the horizontal degree, but in $\Omega^{(D,0)}(\JA)$ it is maximal. \corr{Furthermore,}
+\[
+\hlm{\Hs d^vu^A=d^vG^A(\xx,\uu)=(\pu{B}G^A)\,d^vu^B,}
+\]
+\corr{so no jet multi-indices occur in the transformed vertical factor either.} $\square$
+
+\section*{10. The variational principle}
+
+\textbf{Summation convention.} In this article a summation is understood over every index, or multi-index, which is repeated in a term once as an upper and once as a lower one: over
+$\mu,\nu=1,\dots,D$, over $A,B=1,\dots,N$ and over all symmetric multi-indices $\us$. The sums over multi-indices are finite on every element of the jet algebra $\JA$.
+
+\textbf{a) Local actions.} Let $\Lambda\in\Omega^{(D,0)}(\JA^{(n)})$, i.e.,
+\[
+\Lambda=\cL(\xx,u^{(n)})\,\underbrace{d^D\xx}_{dx^1\cdots dx^D}\,,\qquad\cL\in\JA^{(n)}.
+\]
+$\Lambda$ is called \emph{Lagrangian form} and $\cL$ is called \emph{Lagrangian}. For a field $\psi=(\psi^A)$, $\psi^A\in\OO$, set
+\[
+S\{\psi\}:=(\hp^{(n)})^*\Lambda=\cL\bigl(\xx,\psi^{(n)}(\xx)\bigr)\,d^D\xx\in\Omega^D(\OO),
+\]
+where we remind that
+\[
+\psi^{(n)}(\xx)=\bigl(\psi(\xx),\px{\mu}\psi(\xx),\ldots,\px{\mu_1}\cdots\px{\mu_n}\psi(\xx)\bigr).
+\]
+Here $S$ is called \emph{local action}, \corr{written as a form, i.e., before an integration.}
+
+\emph{Note.} \corr{In the algebraic setting there is no integral which could turn $S\{\psi\}$ into a number. Indeed, let $\K$ have characteristic zero. Every polynomial and every formal power series $f(\xx)$ is a partial derivative, $f=\px{\mu}g$, for
+every $\mu$. Hence, every form of degree $D\geqslant1$ is exact, and a linear functional on $\OO$ which vanishes on all derivatives $\px{\mu}g$ is zero. Therefore, the requirement that the action is stationary, which usually means that the first variation of
+the integral of $S\{\psi\}$ is zero for all variations vanishing near the boundary, has to be read in another way. We give two readings, (A) and (B), and we shall see that they are equivalent.}
+
+\textbf{b) The first variation.} Let $\psi_{(\varepsilon)}$ be a variation of $\psi$, i.e., a one-parameter family with $\psi_{(\varepsilon=0)}=\psi$, and let
+\[
+\eta^A(\xx):=\frac{\partial}{\partial\varepsilon}\,\psi^A_{(\varepsilon)}(\xx)\Big|_{\varepsilon=0}\in\OO.
+\]
+To the first order in $\varepsilon$ the variation is generated by the vertical vector field $V=\eta^A(\xx)\,\pu{A}$. Let
+\[
+\tV=\bigl(\cD_{\us}\eta^A\bigr)\,\pus{A}{\us}=\bigl(\partial_{\us}\eta^A\bigr)\,\pus{A}{\us}
+\]
+be its infinite jet prolongation. Then for every $f\in\JA^{(n)}$
+\[
+\frac{\partial}{\partial\varepsilon}\,f\bigl(\xx,\psi^{(n)}_{(\varepsilon)}(\xx)\bigr)\Big|_{\varepsilon=0}=(\tV f)\bigl(\xx,\psi^{(n)}(\xx)\bigr),
+\]
+and hence,
+\[
+\frac{\partial}{\partial\varepsilon}\,S\{\psi_{(\varepsilon)}\}\Big|_{\varepsilon=0}=(\hp^{(n)})^*L_{\tV}\Lambda.
+\]
+
+For every evolutionary vector field $\tV$, and in particular for the prolongation of $V$, one has, with $\Lambda_1=\cN\Lambda$,
+\begin{align*}
+L_{\tV}\Lambda&=\iota_{\tV}d\Lambda+d\underbrace{\iota_{\tV}\Lambda}_{0}=\iota_{\tV}(\delta\Lambda+d^h\Lambda_1)\\
+&=\iota_{\tV}\delta\Lambda\hlm{{}-{}}d^h\iota_{\tV}\Lambda_1.
+\end{align*}
+\corr{The sign follows from $\iota_{\tV}d^h=-d^h\iota_{\tV}$ (Theorem B). In the first term only the components $\Vt^A$ of $\tV$ enter:} since
+\[
+\delta\Lambda=\cE_A(\cL)\,d^vu^A\,d^D\xx,\qquad\text{one has}\qquad\iota_{\tV}\delta\Lambda=\Vt^A\,\cE_A(\cL)\,d^D\xx.
+\]
+On a field $\psi$ and for the prolongation of $V=\eta^A(\xx)\,\pu{A}$ this gives
+\begin{align*}
+\frac{\partial}{\partial\varepsilon}\,S\{\psi_{(\varepsilon)}\}\Big|_{\varepsilon=0}
+&=\eta^A(\xx)\,\cE_A(\cL)\bigl(\xx,\psi^{(2n)}(\xx)\bigr)\,d^D\xx\\
+&\quad\hlm{{}-{}}d\,\bigl((\hp^{(\infty)})^*\iota_{\tV}\cN\Lambda\bigr).
+\end{align*}
+The last term is the \emph{boundary term}.
+
+\textbf{c) The variational problem.} We look for fields $\psi$ which make the \emph{action stationary} in the following sense.
+
+(A) \corr{\emph{Up to the boundary term:} for every variation $\psi_{(\varepsilon)}$ of $\psi$ the first variation is equal to the boundary term,}
+\[
+\hlm{\frac{\partial}{\partial\varepsilon}\,S\{\psi_{(\varepsilon)}\}\Big|_{\varepsilon=0}=-d\,\bigl((\hp^{(\infty)})^*\iota_{\tV}\cN\Lambda\bigr).}
+\]
+(It would not be enough to require that the first variation is exact, since every form of degree $D$ is exact.)
+
+(B) \corr{\emph{With test functionals:} let $\varphi=(\varphi^A)$ be a system of linear functionals $\varphi^A\colon\OO\to\K$ and let $\px{\mu}\varphi^A$ be defined by}
+\[
+\hlm{(\px{\mu}\varphi^A)(g):=-\varphi^A(\px{\mu}g)\qquad(g\in\OO).}
+\]
+\corr{In this way the integration by parts without boundary terms is a definition. We require that for all $\varphi$}
+\[
+\hlm{\delta S_\psi(\varphi):=\bigl(\partial_{\us}\varphi^A\bigr)\Bigl((\pus{A}{\us}\cL)(\xx,\psi^{(n)}(\xx))\Bigr)=0.}
+\]
+Here $\varphi^A(g)$ plays the role of the integral of $\eta^A(\xx)\,g(\xx)$ with a function $\eta^A$ which vanishes near the boundary.
+
+\textbf{d) The Euler--Lagrange equations.} \textbf{Theorem.} \emph{Let $\Lambda=\cL\,d^D\xx$ be a Lagrangian form. A field $\psi$ makes the action stationary, in the sense (A) or, equivalently, in the sense (B), if and only if it satisfies}
+\[
+\cE_A(\cL)\bigl(\xx,\psi^{(2n)}(\xx)\bigr)=0\qquad(A=1,\ldots,N).
+\]
+These are the \emph{Euler--Lagrange equations}. In a short form they are written as $\delta\Lambda(\xx,\psi^{(2n)}(\xx))=0$, \corr{where the equality is for the coefficients $\cE_A(\cL)$ of $\delta\Lambda$.}
+
+\emph{Proof.} (A) By the formula for the first variation, the field $\psi$ is stationary iff
+\[
+\eta^A(\xx)\,\cE_A(\cL)\bigl(\xx,\psi^{(2n)}(\xx)\bigr)=0
+\]
+for all $\eta^1,\ldots,\eta^N\in\OO$. It is enough to take $\eta^A=1$ for one $A$ and $\eta^B=0$ for the others. (B) By the definition of $\partial_{\us}\varphi^A$ and by $\px{\mu}\circ(\hp^{(\infty)})^*=(\hp^{(\infty)})^*\circ\Dx{\mu}$,
+\begin{align*}
+\delta S_\psi(\varphi)&=\varphi^A\Bigl(\bigl((-\cD)_{\us}\,\pus{A}{\us}\cL\bigr)(\xx,\psi^{(2n)}(\xx))\Bigr)\\
+&=\varphi^A\Bigl(\cE_A(\cL)(\xx,\psi^{(2n)}(\xx))\Bigr),
+\end{align*}
+and an element of $\OO$ on which all linear functionals vanish is zero. $\square$
+
+\corr{Two Lagrangians which differ by a total divergence have the same Euler--Lagrange equations, as $\cE_A(\cL+\Dx{\mu}\Gamma^\mu)=\cE_A(\cL)$. If $\K$ has characteristic zero, then every field is a solution of the Euler--Lagrange equations if
+and only if $\cE_A(\cL)=0$ in $\JA$ for all $A$, since the fields separate the elements of the jet algebra.}
+
+\textbf{Example: Lagrangians of the first order.} If $\cL=\cL(\xx,\uu,u^{(1)})$ is of the first order, then
+\[
+\cE_A(\cL)=\pu{A}\cL-\Dx{\mu}\bigl(\partial_{u^A_\mu}\cL\bigr).
+\]
+For one field $u$ and for the quadratic Lagrangian
+\[
+\cL=\tfrac12\,g^{\mu\nu}\,u_\mu\,u_\nu-\tfrac12\,m\,u^2,\qquad g^{\mu\nu}=g^{\nu\mu}\in\K,\ m\in\K,
+\]
+one gets $\cE(\cL)=-g^{\mu\nu}\,u_{\mu\nu}-m\,u$, i.e., the Euler--Lagrange equation is
+\[
+g^{\mu\nu}\,\px{\mu}\px{\nu}\psi+m\,\psi=0.
+\]
+
+\section*{11. The first Noether theorem}
+
+\textbf{Summation convention.} In this article a summation is understood over every index, or multi-index, which is repeated in a term once as an upper and once as a lower one: over
+$\mu,\nu=1,\dots,D$, over $A=1,\dots,N$ and over all symmetric multi-indices $\us$. The sums over multi-indices are finite on every element of the jet algebra $\JA$.
+
+\textbf{a) The strongest notion of invariance of a local action and its infinitesimal expression.} The most popular version of the first Noether theorem is formulated under the most restricted conditions. Let
+\[
+\cH_{(\varepsilon)}\colon(\xx,\uu)\longmapsto\bigl(\cF_{(\varepsilon)}(\xx),G_{(\varepsilon)}(\xx,\uu)\bigr)
+\]
+be a vertically consistent flow generated by a vector field
+\[
+Z=X^\mu(\xx)\,\px{\mu}+Y^A(\xx,\uu)\,\pu{A}.
+\]
+Let $\psi$ be a field (system) and let $\psi_{(\varepsilon)}$ be the transformed fields. We say that the local action determined by the Lagrangian form $\Lambda=\cL\,d^D\xx$ is invariant under the flow $\cH_{(\varepsilon)}$ iff
+\[
+\cF^*_{(\varepsilon)}\,S\{\psi_{(\varepsilon)}\}=S\{\psi\}\qquad\text{for all fields }\psi,
+\]
+where $S\{\psi\}=(\hp^{(n)})^*\Lambda$. \corr{This is an equality of forms from $\Omega^D(\OO)$, i.e., it is required before any integration.}
+
+\emph{Example.} Let $D=N=1$, $\Lambda=(u_1^2-u^2)\,dx$, i.e.,
+\[
+S\{\psi\}=\bigl((\partial_x\psi(x))^2-\psi(x)^2\bigr)\,dx.
+\]
+Now if $Z=\partial_x$, then
+\[
+\cF_{(\varepsilon)}(x)=x+\varepsilon,\qquad G_{(\varepsilon)}(x,u)=u,\qquad\psi_{(\varepsilon)}(x)=\psi(x-\varepsilon),
+\]
+and the invariance condition reads $\ell_{(\varepsilon)}(x+\varepsilon)=\ell(x)$ for $\ell(x):=(\partial_x\psi(x))^2-\psi(x)^2$ and $\ell_{(\varepsilon)}(x)=\ell(x-\varepsilon)$.
+
+Note that, by the property $(\mathrm{pr}_2)$ of the jet prolongations,
+\[
+\cF^*_{(\varepsilon)}\,S\{\psi_{(\varepsilon)}\}=\cF^*_{(\varepsilon)}\,(\hp^{(n)}_{(\varepsilon)})^*\Lambda=(\hp^{(n)})^*\bigl(\cH^{(n)}_{(\varepsilon)}\bigr)^*\Lambda=(\hp^{(n)})^*e^{\varepsilon L_{\tZ}}\Lambda,
+\]
+where $\tZ$ is the jet prolongation of $Z$. Hence, the above invariance condition means that $(\hp^{(n)})^*e^{\varepsilon L_{\tZ}}\Lambda=(\hp^{(n)})^*\Lambda$ for all fields $\psi$. Since the fields separate the elements of the jet algebra, we finally get the following equivalent
+infinitesimal condition
+\[
+L_{\tZ}\Lambda=0.
+\]
+\corr{Here $L_{\tZ}\Lambda$ is a multiple of $d^D\xx$ because $X^\mu$ depends only on $\xx$.}
+
+\textbf{b) The Noether theorem in the weakest form.} \textbf{Theorem.} \emph{Assume that the local action determined by $\Lambda$ is invariant under a flow generated by a vertically consistent vector field}
+\[
+Z=X^\mu(\xx)\,\px{\mu}+Y^A(\xx,\uu)\,\pu{A}.
+\]
+\emph{Then, for every solution $\psi$ of the Euler--Lagrange equations we have a closed $(D-1)$-form}
+\[
+j=(\hp^{(2n-1)})^*\cJ\in\Omega^{D-1}(\OO),\qquad dj=0,
+\]
+\emph{where $\cJ\in\Omega^{(D-1,0)}(\JA^{(2n-1)})$ is defined by}
+\[
+\cJ:=\iota_{\tZ^v}\cN\hlm{\Lambda}-\iota_{\tZ^h}\Lambda
+\]
+\emph{and $\tZ$ is the jet prolongation of $Z$ with its horizontal--vertical decomposition $\tZ=\tZ^h+\tZ^v$.}
+
+\textbf{Lemma.} \emph{The infinitesimal invariance law $L_{\tZ}\Lambda=0$ is equivalent to}
+\[
+L_{\tZ^v}\Lambda=-d^h\iota_{\tZ^h}\Lambda.
+\]
+
+\emph{Proof.} $L_{\tZ}=L_{\tZ^h}+L_{\tZ^v}$. Next, since $\tZ^h=X^\mu(\xx)\,\Dx{\mu}$, then
+\begin{align*}
+L_{\tZ^h}&=X^\mu(\xx)\,L_{\Dx{\mu}}+(dX^\mu(\xx))\,\iota_{\Dx{\mu}}\\
+&=X^\mu(\xx)\bigl(d\,\iota_{\Dx{\mu}}+\iota_{\Dx{\mu}}d\bigr)+(d^hX^\mu(\xx))\,\iota_{\Dx{\mu}}\\
+&=X^\mu(\xx)\bigl(d^h\iota_{\Dx{\mu}}+\iota_{\Dx{\mu}}d^h\bigr)+(d^hX^\mu(\xx))\,\iota_{\Dx{\mu}}\\
+&=d^h\iota_{\tZ^h}+\iota_{\tZ^h}d^h.
+\end{align*}
+Then, since $d^h\Lambda=0$ we obtain
+\[
+L_{\tZ}\Lambda=L_{\tZ^v}\Lambda+d^h\iota_{\tZ^h}\Lambda.\qquad\square
+\]
+
+We continue with the \emph{proof} of the theorem.
+\begin{align*}
+0&=L_{\tZ^v}\Lambda+d^h\iota_{\tZ^h}\Lambda\\
+&=\underbrace{d\,\iota_{\tZ^v}\Lambda}_{0}+\iota_{\tZ^v}d\Lambda+d^h\iota_{\tZ^h}\Lambda\\
+&=\iota_{\tZ^v}\delta\Lambda+\underbrace{\iota_{\tZ^v}d^h}_{-d^h\iota_{\tZ^v}}\cN\Lambda+d^h\iota_{\tZ^h}\Lambda.
+\end{align*}
+Here $\Lambda$ has vertical degree zero and $\tZ^v$ is \corr{horizontally constant.} Thus, $d^h\cJ=\iota_{\tZ^v}\delta\Lambda$ and hence, for every field $\psi$,
+\begin{align*}
+d\,(\hp^{(2n-1)})^*\cJ&=(\hp^{(2n)})^*d^h\cJ=(\hp^{(2n)})^*\iota_{\tZ^v}\delta\Lambda\\
+&=\Vt^A\bigl(\xx,\psi^{(1)}(\xx)\bigr)\underbrace{\cE_A(\cL)\bigl(\xx,\psi^{(2n)}(\xx)\bigr)}_{\text{Euler--Lagrange equations}}\,d^D\xx,
+\end{align*}
+where
+\[
+\Vt^A:=Y^A(\xx,\uu)-u^A_\mu X^\mu(\xx)
+\]
+is the characteristic of $Z$. $\square$
+
+\textbf{c) Generalizations.} The presented proof of Noether's theorem suggests an immediate generalization. Suppose we have an evolutionary vector field
+\[
+\tV:=\Vt^A_{\us}\,\pus{A}{\us},
+\]
+i.e., such that $\Vt^A_{\us}=\cD_{\us}(\Vt^A)$. We call $\tV$ a \emph{generalized symmetry field} of the local action determined by $\Lambda$ iff
+\[
+L_{\tV}\Lambda=d^h\gamma
+\]
+for some $\gamma\in\Omega^{(D-1,0)}(\JA)$. We shall also call the pair $(\tV,\gamma)$ a \emph{symmetry pair} for $\Lambda$.
+
+\textbf{Theorem.} \emph{Let $(\tV,\gamma)$ be a symmetry pair for $\Lambda$. Then for every solution $\psi$ of the Euler--Lagrange equations we have a closed $(D-1)$-form}
+\[
+j=(\hp^{(\infty)})^*\cJ,\qquad dj=0,
+\]
+\emph{where $\cJ\in\Omega^{(D-1,0)}(\JA)$ is defined by}
+\[
+\cJ:=\iota_{\tV}\cN\hlm{\Lambda}+\gamma.
+\]
+
+\emph{Proof.} We start again by the symmetry condition
+\begin{align*}
+0&=L_{\tV}\Lambda-d^h\gamma=\underbrace{d\,\iota_{\tV}\Lambda}_{0}+\iota_{\tV}d\Lambda-d^h\gamma\\
+&=\iota_{\tV}\delta\Lambda+\underbrace{\iota_{\tV}d^h}_{-d^h\iota_{\tV}}\cN\Lambda-d^h\gamma
+\end{align*}
+and proceed as before, since $\Lambda$ has vertical degree zero and \corr{$\tV$ is horizontally constant:}
+\[
+\hlm{d^h\cJ=\iota_{\tV}\delta\Lambda,\qquad dj=(\hp^{(\infty)})^*\iota_{\tV}\delta\Lambda=0.}\qquad\square
+\]
+
+\textbf{d) The symmetry Lie algebra.} \textbf{Theorem.} \emph{Let $(\tV,\gamma)$ and $(\tV',\gamma')$ be two symmetry pairs for $\Lambda$. Then}
+\[
+\bigl([\tV,\tV'],\,L_{\tV}\gamma'-L_{\tV'}\gamma\bigr)
+\]
+\emph{is again a symmetry pair of $\Lambda$.}
+
+The \emph{proof} is straightforward,
+\begin{align*}
+L_{[\tV,\tV']}\Lambda&=L_{\tV}L_{\tV'}\Lambda-L_{\tV'}L_{\tV}\Lambda=L_{\tV}d^h\gamma'-L_{\tV'}d^h\gamma\\
+&=d^h\bigl(L_{\tV}\gamma'-L_{\tV'}\gamma\bigr).
+\end{align*}
+\corr{The commutator is evolutionary by the Jacobi identity, and both Lie derivatives commute with $d^h$ by Theorem B.} $\square$
+
+\textbf{Corollary.} \emph{The commutator of two generalized symmetry fields is also a generalized symmetry field.}
+
+\textbf{e) The coordinate expression of the symmetry condition.} Let
+\begin{align*}
+\Lambda&=\cL(\xx,u^{(n)})\,\underbrace{d^D\xx}_{dx^1\cdots dx^D},\\
+\gamma&=\Gamma^\mu(\xx,u^{(m)})\,\underbrace{d^{D-1}_\mu\xx}_{(-1)^{\mu+1}dx^1\cdots\widehat{dx^\mu}\cdots dx^D},\\
+\delta\Lambda&=\cE_A(\cL)\,d^vu^A\,d^D\xx,\qquad\cE_A(\cL)(\xx,u^{(2n)})=(-\cD)_{\us}\,\pus{A}{\us}\cL.
+\end{align*}
+Then
+\begin{align*}
+&L_{\tV}\Lambda=d^h\gamma\\
+&\quad\Longleftrightarrow\quad\Vt^A(\xx,u^{(k)})\,\cE_A(\cL)(\xx,u^{(2n)})=\Dx{\mu}\bigl(\Gamma^\mu(\xx,u^{(m)})\hlm{{}+B^\mu}\bigr),
+\end{align*}
+\corr{where} $\hlm{\iota_{\tV}\cN\Lambda=B^\mu\,d^{D-1}_\mu\xx}$. \corr{The divergence here is that of the full current $\cJ=\iota_{\tV}\cN\Lambda+\gamma$. Indeed, $L_{\tV}\Lambda=\iota_{\tV}\delta\Lambda-d^h\iota_{\tV}\cN\Lambda$.}
+
+\textbf{Example: translations.} \corr{Let $\cL=\cL(\uu,u^{(1)})$ be a Lagrangian of the first order which does not depend explicitly on $\xx$. Then}
+\[
+\hlm{\cN\Lambda=-d^vu^A\,\bigl(\partial_{u^A_\mu}\cL\bigr)\,d^{D-1}_\mu\xx,}
+\]
+\corr{and $\Lambda=\cL\,d^D\xx$ is invariant under the translations, generated by $Z=c^\mu\,\px{\mu}$ with constant $c^\mu$. The Noether current is}
+\[
+\hlm{\cJ=c^\nu\,T^\mu_\nu\,d^{D-1}_\mu\xx,\qquad T^\mu_\nu=u^A_\nu\,\partial_{u^A_\mu}\cL-\delta^\mu_\nu\,\cL,}
+\]
+\corr{where $T^\mu_\nu$ is the energy--momentum tensor.}
+
+\textbf{Example: the oscillator.} \corr{For the above example $\Lambda=(u_1^2-u^2)\,dx$ the Euler--Lagrange equation is $\psi''+\psi=0$. Over $\K\ps{x}$, where $\K$ has characteristic zero, it has a solution for every initial values $\psi(0)$ and
+$\psi'(0)$. The Lagrangian is invariant under the translations in $x$, and the Noether current is the energy}
+\[
+\hlm{\cJ=u_1^2+u^2.}
+\]
+\corr{Hence, $(\psi')^2+\psi^2$ is a constant for every solution $\psi$.}
+
+\end{document}

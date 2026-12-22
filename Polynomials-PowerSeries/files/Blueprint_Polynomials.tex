@@ -126,7 +126,9 @@ arbitrary additive abelian group. $\vx=(x_1,\dots,x_N)$ are the formal variables
 $\{0,\dots,N-1\}$ (the type \texttt{Fin N}), so the variable $x_j$ of the manuscript is \texttt{X K N (j-1)}.
 \item A multi-index is a family $\alpha=(\alpha_1,\dots,\alpha_N)\in\N^N$ (in Lean a finitely supported function
 $\texttt{Fin N}\to_0\N$); $\alpha+\beta$ is taken componentwise and $0$ is the zero multi-index. A family $(v_\alpha)_{\alpha\in\N^N}$
-is \emph{finite} if only finitely many $v_\alpha$ are nonzero.
+is \emph{finite} if only finitely many $v_\alpha$ are nonzero. The calculus of multi-indices ($|\alpha|$, $\alpha!$, the binomial
+coefficients, $\partial^\alpha$, Taylor's formula, the binomial Leibniz rule, the symmetric multi-indices) is common to all main
+sections; it is developed in the blueprint of the author's notes on the variational calculus (JET.21--JET.24).
 \item ``$\Gamma$-graded vector space'', ``$\Gamma$-graded algebra'' (general: neither associativity nor a unit is
 assumed), the parity $[\cdot]_2\colon\Gamma\to\Z_2$ with the sign $(-1)^{[\gamma]_2[\gamma']_2}$, ``graded commutative''
 and ``module over an associative unital algebra'' are the notions 1)--4) of \cite{NMN} (ALG.11--ALG.14); the

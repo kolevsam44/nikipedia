@@ -123,7 +123,10 @@ corresponds to point $n$ of the synopsis. Each item has four lines:
 
 \begin{itemize}[leftmargin=1.2em]
 \item $\K$ is a field. Further hypotheses are stated in the items: $\charop\K=0$ in \S12 and in parts of \S13;
-$\K=\R$ in \S8~\bg{д)}; $\R$ and $\CC$ in \S9~\bg{д)}, \bg{е)}. Repeated upper and lower indices are summed, as in the synopsis.
+$\K=\R$ in \S8~\bg{д)}; $\R$ and $\CC$ in \S9~\bg{д)}, \bg{е)}. 
+\item \textbf{Summation convention.} Over an index which is repeated in a term, once as an upper and once as a lower
+index, a summation over all its values is understood (Einstein's rule), as in the synopsis; e.g.\
+$v^\mu e_\mu:=\sum_\mu v^\mu e_\mu$. The items which use the convention say so. In Lean all these sums are written explicitly.
 \item ``Proved'' means that Lean has checked the proof completely: there is no \texttt{sorry}, and the proof uses only
 the three standard axioms of Lean (propositional extensionality, choice, quotient soundness).
 \item ``Definition taken from Mathlib'' means that the formalization uses the Mathlib notion (allowed by the author for
@@ -274,7 +277,7 @@ $\R^{\N}\cong\R[t]^*$ (a sequence $(a_n)$ $\leftrightarrow$ the functional $t^n\
 \begin{definition}[\cid{ALA.12}; matrix of a linear map]\label{def:mat}
 Let $\{e_\mu\}$, $\{f_\nu\}$ be finite bases of $V$, $W$ and $A\colon V\to W$ linear. The matrix $A^\nu_\mu$ is
 defined by $Ae_\mu=:A^\nu_\mu f_\nu$. If $v=v^\mu e_\mu$ and $w=Av=w^\nu f_\nu$, then $w^\nu=A^\nu_\mu v^\mu$
-(summation over repeated indices).
+(summation over the repeated upper and lower indices $\mu$ and $\nu$).
 \src{\cite[\S3 \bg{г)}]{NN}.}
 \uses{\cidref{ALA.09}, \cidref{ALA.03}}
 \lean{mat, mat\_\allowbreak{}apply, apply\_\allowbreak{}basis\_\allowbreak{}eq\_\allowbreak{}sum, coord\_\allowbreak{}apply}
@@ -345,7 +348,7 @@ from the identity functor to the functor $V\mapsto V^{**}$ on the category of ve
 
 \begin{definition}[\cid{ALA.17}]\label{def:trB}
 $\End(V):=\Hom_\K(V,V)$. For a finite basis $\{e_\mu\}$ of $V$ and $A\in\End(V)$:
-$\tr_e(A):=e^\mu(Ae_\mu)$ $(=A^\mu_\mu)$.
+$\tr_e(A):=e^\mu(Ae_\mu)$ $(=A^\mu_\mu)$, with summation over the repeated index $\mu$.
 \src{\cite[\S5, the displayed definition]{NN}.}
 \uses{\cidref{ALA.12}, \cidref{ALA.13}}
 \lean{trB, trB\_\allowbreak{}eq\_\allowbreak{}matrix\_\allowbreak{}trace}
@@ -497,7 +500,7 @@ $\check{\hat g}=g$ and $\hat{\check G}=G$; hence $\BiLin(V,V;\K)\cong\Hom_\K(V,V
 \item $(\hat g^*\circ j_V)(v)(w)=g(w,v)$; hence $g$ is symmetric $\iff\hat g^*\circ j_V=\hat g$, and antisymmetric
 $\iff\hat g^*\circ j_V=-\hat g$ (for every $V$).
 \item If $\dim V<\infty$: $g$ is nondegenerate $\iff$ $\hat g$ is invertible.
-\item In coordinates $\hat g$ lowers the index: $(\hat gv)_\nu=g_{\mu\nu}v^\mu$, $g_{\mu\nu}:=g(e_\mu,e_\nu)$.
+\item In coordinates $\hat g$ lowers the index: $(\hat gv)_\nu=g_{\mu\nu}v^\mu$ (summation over the repeated index $\mu$), $g_{\mu\nu}:=g(e_\mu,e_\nu)$.
 \end{enumerate}
 \src{\cite[\S8 \bg{в)} (the equalities written with $j_V$)]{NN}.}
 \uses{\cidref{ALA.24}, \cidref{ALA.07}}
@@ -678,7 +681,7 @@ The following isomorphisms exist, with the stated formulas on generators:
 \item $(V\otimes W)\otimes L\cong V\otimes(W\otimes L)$, $(v\otimes w)\otimes l\mapsto v\otimes(w\otimes l)$;
 \item $\tau_{V,W}\colon V\otimes W\cong W\otimes V$, $v\otimes w\mapsto w\otimes v$;
 \item ($\dim V<\infty$) $\Hom(V,W)\cong V^*\otimes W$, with $\varphi\otimes w\mapsto M_{\varphi,w}$, $M_{\varphi,w}(v):=\varphi(v)\,w$;
-in a finite basis $1_V\leftrightarrow e^\mu\otimes e_\mu$ and $A\leftrightarrow A^\mu_\nu\,e^\nu\otimes e_\mu$;
+in a finite basis $1_V\leftrightarrow e^\mu\otimes e_\mu$ and $A\leftrightarrow A^\mu_\nu\,e^\nu\otimes e_\mu$ (summation over the repeated indices $\mu$ and $\nu$);
 \item ($\dim V,\dim W<\infty$) $V^*\otimes W^*\cong(V\otimes W)^*$, $\varphi\otimes\psi\mapsto\varphi\opr\psi$ (followed by
 $\K\otimes\K\cong\K$); $(V\oplus W)^*\cong V^*\oplus W^*$, $\varphi\mapsto(\varphi\circ i_V,\varphi\circ i_W)$;
 ($\dim V_1,\dim V_2<\infty$) $\Hom(V_1,W_1)\otimes\Hom(V_2,W_2)\cong\Hom(V_1\otimes V_2,W_1\otimes W_2)$, $A_1\otimes A_2\mapsto A_1\opr A_2$;
@@ -1207,7 +1210,7 @@ i.e.\ the number $A^{\wedge r}$ is the determinant of $A$.
 \end{theorem}
 
 \begin{exercise}[\cid{ALA.59}]\label{ex:minors}
-Let $\charop\K=0$, $\{e_\mu\}_{\mu=1}^N$ a basis of $V$ and $Ae_\mu=A^\nu_\mu e_\nu$. In the basis
+Let $\charop\K=0$, $\{e_\mu\}_{\mu=1}^N$ a basis of $V$ and $Ae_\mu=A^\nu_\mu e_\nu$ (summation over the repeated index $\nu$). In the basis
 $e_{\mu_1}\wedge\cdots\wedge e_{\mu_r}$ ($\mu_1<\dots<\mu_r$) of $\Lambda^r(V)$ the matrix of $A^{\wedge r}$ consists of the minors of
 $(A^\nu_\mu)$: the coefficient of $e_{\nu_1}\wedge\cdots\wedge e_{\nu_r}$ in $A^{\wedge r}(e_{\mu_1}\wedge\cdots\wedge e_{\mu_r})$ is
 $\det\big(A^{\nu_i}_{\mu_k}\big)_{i,k=1}^r$.
@@ -1471,7 +1474,7 @@ ID & Concept & Source & Items & Uses & Mathlib\\\midrule\endhead
 \conceptrow{ALA.15}{canonical map $j_V\colon V\to V^{**}$; an isomorphism if $\dim V<\infty$}{\cite[\S4~\bg{б)}]{NN}}{\citem{4.3}, \citem{4.4}}{\cidref{ALA.07}}{\texttt{Module.\allowbreak{}Dual.\allowbreak{}eval}, \texttt{Module.\allowbreak{}eval\allowbreak{}Equiv}}
 \conceptrow{ALA.16}{naturality of $j$ (the functor ${}^{**}$, a natural transformation)}{\cite[\S4~\bg{б)}]{NN}}{\citem{4.4}}{\cidref{ALA.14}, \cidref{ALA.15}}{\texttt{Category\allowbreak{}Theory.\allowbreak{}Nat\allowbreak{}Trans}, \texttt{ModuleCat}}
 \conceptgroup{5}{Trace of endomorphisms of finite-dimensional spaces}
-\conceptrow{ALA.17}{trace $\tr(A):=e^\mu(Ae_\mu)=A^\mu_\mu$; it does not depend on the basis}{\cite[\S5]{NN}}{\citem{5.1}, \citem{5.2}, \citem{5.3}}{\cidref{ALA.12}, \cidref{ALA.13}}{\texttt{Linear\allowbreak{}Map.\allowbreak{}trace} (tool)}
+\conceptrow{ALA.17}{trace $\tr(A):=e^\mu(Ae_\mu)=A^\mu_\mu$ (summation over $\mu$); it does not depend on the basis}{\cite[\S5]{NN}}{\citem{5.1}, \citem{5.2}, \citem{5.3}}{\cidref{ALA.12}, \cidref{ALA.13}}{\texttt{Linear\allowbreak{}Map.\allowbreak{}trace} (tool)}
 \conceptrow{ALA.18}{$\tr(AB)=\tr(BA)$, $\tr(1_V)=\dim V$, $\tr_W(AB)=\tr_V(BA)$}{\cite[\S5]{NN}}{\citem{5.4}}{\cidref{ALA.17}}{tool}
 \conceptgroup{6}{Quotient space}
 \conceptrow{ALA.19}{quotient space $V/L$ (classes of equivalence)}{\cite[\S6~\bg{а)}]{NN}}{\citem{6.1}}{\cidref{ALA.02}}{\texttt{Submodule.\allowbreak{}Quotient}, \texttt{Submodule.\allowbreak{}mk\allowbreak{}Q}}
