@@ -2,16 +2,16 @@
 
 Petko Nikolov Lectures: Characteristic Classes.
 
-Every item of the blueprint was read beside the printed types of the Lean declarations which its “Lean” line names, and beside the bodies of the definitions: 264 items, 1152 declarations. The comparison was made by the same program which wrote the formalization; it is not a translation back into mathematical language by an independent reader. Declarations are cited without the namespace `PersonalBasicMath.PNC`.
+Every item of the blueprint was read beside the printed types of the Lean declarations which its “Lean” line names, and beside the bodies of the definitions: 264 items, 1174 declarations. The comparison was made by the same program which wrote the formalization; it is not a translation back into mathematical language by an independent reader. Declarations are cited without the namespace `PersonalBasicMath.PNC`.
 
 ## Result
 
 1. **Agreement.** The definitions and the statements about the cohomology of de Rham and the charges α, β (§§1–3), the complexes and the cohomology of a covering (§§4–8), the singular homology and cohomology with their products (§§9–18), the manifolds of Grassmann and the universal bundles (§§19, 20), the axioms of the classes of Chern (§§21–23), the homomorphism of Chern–Weil and the form of Chern–Simons (§§24–27), the character of Chern, the classes of Pontryagin and Todd, the L-genus, the multiplicative sequences and the numbers of Bernoulli (§§28–32) have the meaning of the text, with the conventions given at the beginning.
 2. **Lean says less than the text.** The chain of divisors and the uniqueness in the structure theorem of the abelian groups (Theorem 11.2); the incidence coefficients as degrees (Definition 15.6); the intersection numbers as numbers of intersection points and the forms of the surfaces (Definition 16.10, Example 16.11); the classes of f*(ξ) over another manifold, where only the curvature is treated (Proposition 25.5); the transgression formula for an arbitrary invariant polynomial, which is proved for tr (Fᵐ) (Lemma 26.6, Corollary 26.7); the existence of a connection which preserves a Hermitian metric, and of one with tr F^∇=0 for the structure group SU(n) (Propositions 27.2 and 27.3); the additive bases of the symmetric polynomials (Definitions 31.2 and 31.3).
 3. **Lean uses another form.** The groups of de Rham of all degrees are considered together (Definition 2.3). The structure theorem of the abelian groups is given with cyclic groups of prime power order. The classes of Chern–Weil are defined through the traces of the powers of the curvature and the identities of Newton, and lie in the even cohomology of the complex-valued forms. The isomorphism ξ̄≅ξ* is used in the proof of Theorem 27.7.
-4. **Hypotheses which Lean makes explicit.** The cell spaces have a finite number of cells in every dimension (Lemma 15.2, Theorem 15.5). The rings of ℂ Pⁿ and ℝ Pⁿ are stated for finite n (Theorems 16.1 and 16.2). The classes of Chern–Weil are treated over a compact base. The statements about closed four-dimensional manifolds have the vanishing of H₁(M,ℤ) and the duality of Poincaré as hypotheses (Example 18.8). The extension of a formula from the sums of line bundles to all bundles has a splitting map as a hypothesis (Theorems 22.4 and 28.3).
-5. **Added to the code after the comparison.** The universality of γₙ over a base which is not compact (Theorem 20.4) and the homotopy classification of the vector bundles (Theorem 20.5), for which the lectures give the idea of the proof; hence the classes f*(uᵢ) do not depend on the choice of f (Definitions 20.9 and 20.10). The space H⁰(M) and the number of the components of M (Proposition 2.4). The relative homology of the skeletons of a cell space (Lemma 15.2), by the scheme of the lectures, and hence the basic result Hₙ(𝓔)≅ Hₙ(M) for the cell spaces (Theorem 15.5). The normal form of Jordan (Theorem 24.2). The cohomology with values in a fine sheaf is the same for all open coverings, and the statement about the contractible coverings (Lemma 6.10).
-6. **Theorems which are stated but not proved here.** The lectures accept or cite them without a proof, or with a scheme of the proof: the independence of Hᵖ(M,𝓕) of the contractible covering for the sheaves of locally constant functions (Lemma 6.10); the fundamental class (Theorem 14.9); the rings of ℂ Pⁿ, ℝ Pⁿ and U(n) (Theorems 16.1, 16.2, 16.3); the duality of Poincaré (Theorem 16.8); the theorems of Künneth and Hurewicz (Theorems 18.5 and 18.6); the theorem of Freedman, the classification of the unimodular forms and the uniqueness of E₈ (Theorems 18.10 and 18.12, Proposition 18.14, Example 18.13); the cohomology rings of ℂ Gₙ∞ and ℝ Gₙ∞ (Theorem 20.7, Definition 20.10); the splitting principle and the existence of the classes of Chern in H*(M,ℤ) (Theorems 22.4 and 22.5); the integrality of the classes of Chern–Weil (Theorem 25.4); the theorem of Hirzebruch (Theorem 30.6). Where another item uses one of them, it stands there as an explicit hypothesis.
+4. **Hypotheses which Lean makes explicit.** The cell spaces have a finite number of cells in every dimension (Lemma 15.2, Theorem 15.5). The rings of ℂ Pⁿ and ℝ Pⁿ are treated for finite n (Theorems 16.1 and 16.2). The fundamental class is treated for smooth σ-compact manifolds, an orientation being an atlas with positive Jacobians (Theorem 14.9). The classes of Chern–Weil are treated over a compact base.
+5. **Added to the code after the comparison.** The universality of γₙ over a base which is not compact (Theorem 20.4) and the homotopy classification of the vector bundles (Theorem 20.5), for which the lectures give the idea of the proof; hence the classes f*(uᵢ) do not depend on the choice of f (Definitions 20.9 and 20.10). The space H⁰(M) and the number of the components of M (Proposition 2.4). The relative homology of the skeletons of a cell space (Lemma 15.2), by the scheme of the lectures, and hence the basic result Hₙ(𝓔)≅ Hₙ(M) for the cell spaces (Theorem 15.5). The normal form of Jordan (Theorem 24.2). The cohomology with values in a fine sheaf is the same for all open coverings, and the statement about the contractible coverings (Lemma 6.10). Proofs of the theorems which the lectures accept or cite without a proof: the independence of Hᵖ(M,𝓕) of the contractible covering for the sheaves of locally constant functions (Lemma 6.10); the fundamental class (Theorem 14.9); the rings of ℂ Pⁿ, ℝ Pⁿ and U(n) (Theorems 16.1, 16.2, 16.3); the duality of Poincaré (Theorem 16.8); the theorems of Künneth and Hurewicz (Theorems 18.5 and 18.6), and hence the statements about closed simply connected four-dimensional manifolds without further hypotheses (Example 18.8); the classification of the indefinite unimodular forms, the divisibility of the signature of an even form by 8, the finite number of classes of definite forms of every rank (Theorem 18.12) and the uniqueness of E₈ (Proposition 18.14); the cohomology rings of ℂ Gₙ∞ and ℝ Gₙ∞ (Theorem 20.7, Definition 20.10); the splitting principle over an arbitrary base, and hence the natural classes without a further hypothesis (Theorems 22.4 and 28.3); the existence of the classes of Chern in H*(M,ℤ) (Theorem 22.5).
+6. **Theorems which are stated but not proved here.** The lectures cite them without a proof: the theorem of Freedman (Theorem 18.10); the numbers of the even positively definite forms in ℤ²⁴ and in ℤ⁴⁰ (Theorem 18.12); that S²× S², ℂ P² and the surface of Kummer realize their forms (Example 18.13); the integrality of the classes of Chern–Weil (Theorem 25.4); the theorem of Hirzebruch (Theorem 30.6). Where another item uses one of them, it stands there as an explicit hypothesis.
 
 ## Items
 
@@ -90,7 +90,7 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 | Proposition 6.7 | `face_sum_zero`, `cechD_cechD`, `cech` | agrees |
 | Definition 6.8 | `refMor`, `refMor_apply` | agrees |
 | Lemma 6.9 | `prism_sum`, `refHom`, `refHom_identity`, `refHomot`, `refine_indep` | agrees |
-| Lemma 6.10 | `GoodCover`, `constSh`, `fine_any_cover`, `GoodCoverThm` | proved for the fine sheaves (for arbitrary open coverings); for the sheaves of locally constant functions stated, not proved here (accepted in the lectures without a proof) |
+| Lemma 6.10 | `GoodCover`, `constSh`, `fine_any_cover`, `GoodCoverThm`, `goodCover` | proved: for the fine sheaves for arbitrary open coverings, and for the sheaves of locally constant functions for the contractible coverings |
 
 ### 7. Fine sheaves and the exact sequence of sheaves
 
@@ -187,7 +187,7 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 | Proposition 14.6 | `bd_discrete`, `point_vanish`, `pointH0`, `discrete_vanish` | agrees |
 | Proposition 14.7 | `twoPointsH0`, `twoPoints_vanish`, `twoPoints_aug`, `twoPoints_red`, `s0_bool`, `s0_homology` | agrees |
 | Theorem 14.8 | `sphere_step`, `sphere_step_one`, `sn_step`, `sn_step_one`, `sn_path`, `sphere_homology`, `sphere_H0`, `sphereTop` | agrees |
-| Theorem 14.9 | `FundClass` | stated, not proved here (stated in the lectures as facts) |
+| Theorem 14.9 | `FundClass`, `fundClass` | proved for smooth σ-compact manifolds; an orientation is an atlas with positive Jacobians |
 | Definition 14.10 | `deg`, `deg_spec`, `deg_comp`, `deg_homotopic`, `deg_indep`, `deg_id`, `exists_angle`, `wnd`, `WndH`, `loopH_ne`, `circleH1`, `deg_pow` | agrees |
 
 ### 15. The homology of cell complexes
@@ -209,14 +209,14 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 
 | Item | Lean | Result |
 |---|---|---|
-| Theorem 16.1 | `CPn`, `powH`, `TruncPoly`, `CPnRing` | stated, not proved here (stated in the lectures as facts); in Lean n is finite |
-| Theorem 16.2 | `RPnHomology`, `RPnRing` | stated, not proved here (stated in the lectures as facts); in Lean n is finite |
-| Theorem 16.3 | `prodH`, `UnRing` | stated, not proved here (stated in the lectures as facts) |
+| Theorem 16.1 | `CPn`, `powH`, `TruncPoly`, `CPnRing`, `cpnRing` | proved; in Lean n is finite |
+| Theorem 16.2 | `RPnHomology`, `RPnRing`, `rpnHomology`, `rpnRing` | proved; in Lean n is finite |
+| Theorem 16.3 | `prodH`, `UnRing`, `unRing` | agrees |
 | Definition 16.4 | `cap`, `cap_single`, `cap_adj`, `cap_unique`, `chain_ext` | agrees |
 | Lemma 16.5 | `cap_assoc` | agrees |
 | Lemma 16.6 | `cap_leibniz` | agrees |
 | Theorem 16.7 | `cap_Z`, `cap_B_left`, `cap_B_right`, `capH`, `capH_assoc`, `augH_cap` | agrees |
-| Theorem 16.8 | `IsFund`, `IsClosedMan`, `IsOrientable`, `PoincareDuality`, `pdE` | stated, not proved here (accepted in the lectures without a proof) |
+| Theorem 16.8 | `IsFund`, `IsClosedMan`, `IsOrientable`, `PoincareDuality`, `pdE`, `poincareDuality` | agrees |
 | Definition 16.9 | `homProd`, `homProd_D` | definitions; proved for every class [M] for which D is an isomorphism |
 | Definition 16.10 | `interForm`, `interForm_eq`, `interForm_symm` | definitions; proved: the formula, bilinearity and symmetry. The description by intersection points is not formalized |
 | Example 16.11 | `torusForm`, `genus2Form`, `surface_forms` | proved: the matrices are antisymmetric with determinant 1; that they are the intersection forms of the surfaces is not formalized |
@@ -247,16 +247,16 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 | Lemma 18.2 | `five_short` | agrees |
 | Theorem 18.3 | `exists_retr`, `Z_rT_inj`, `inclB`, `homRes`, `exists_rho`, `exists_Phi`, `uct`, `uct_end`, `HsB`, `uct_space`, `rp2_mod2` | agrees |
 | Theorem 18.4 | `mem_dual_Z`, `mem_dual_B`, `kap_section`, `exists_Psi`, `uct_co`, `uct_coco`, `kap_zero_bijective`, `kap_bijective_of_projective`, `uct_space_co` | agrees |
-| Theorem 18.5 | `KunA`, `KunT`, `KunnethThm` | stated, not proved here (given in the lectures as information) |
-| Theorem 18.6 | `HurewiczThm` | stated, not proved here (given in the lectures as information) |
+| Theorem 18.5 | `KunA`, `KunT`, `KunnethThm`, `kunneth` | agrees |
+| Theorem 18.6 | `HurewiczThm`, `hurewicz` | agrees |
 | Corollary 18.7 | `uct_field` | proved: the formula for a field; the first formula is the case B=ℤ of the previous theorem; the splitting into the free part and the torsion is not formalized separately |
-| Example 18.8 | `omega4`, `omega4_cap`, `omega4_symm`, `four_manifold`, `four_top`, `four_free`, `det_of_perfect` | proved from the hypotheses H₁(M,ℤ)=0 and that D is an isomorphism; the theorems of Hurewicz and Poincaré, which give them, are not proved here |
+| Example 18.8 | `omega4`, `omega4_cap`, `omega4_symm`, `four_manifold`, `four_top`, `four_free`, `det_of_perfect`, `H1_vanish`, `four_manifold_sc` | proved; the hypotheses H₁(M,ℤ)=0 and that D is an isomorphism are given by the theorems of Hurewicz and Poincaré |
 | Proposition 18.9 | `IsUni`, `unimodular_iff` | agrees |
 | Theorem 18.10 | `Realizes`, `FreedmanThm` | stated, not proved here (cited in the lectures) |
 | Definition 18.11 | `qf`, `IsEvenForm`, `even_iff`, `HasSig`, `EquivForm`, `EquivForm.even`, `Hyp`, `hyp_real`, `hyp_not_equiv` | agrees |
-| Theorem 18.12 | `IsPosForm`, `Dg`, `hyp_sig`, `hyp_not_equiv`, `IndefiniteClassification`, `EvenSignature`, `DefiniteForms` | stated, not proved here (cited in the lectures); the example is proved |
+| Theorem 18.12 | `IsPosForm`, `Dg`, `hyp_sig`, `hyp_not_equiv`, `IndefiniteClassification`, `EvenSignature`, `DefiniteForms`, `indefiniteClassification`, `evenSignature`, `definiteFinite` | proved: the classification of the indefinite forms, the divisibility of the signature of an even form by 8, and the finite number of classes of definite forms of every rank; the numbers of the even forms in ℤ²⁴ and ℤ⁴⁰ are stated, not proved here |
 | Example 18.13 | `s4_H2`, `uni_rank_one`, `E8`, `K3form`, `K3_uni`, `Kummer`, `FourExamples` | proved: the algebraic statements for S⁴, for the forms of rank 1 and for the matrix of the surface of Kummer; that the three manifolds realize the forms is stated, not proved here |
-| Proposition 18.14 | `E8L`, `E8_pos`, `E8_uni`, `E8Unique` | proved: E₈ is positively definite, even and unimodular; the uniqueness is stated, not proved here (cited in the lectures) |
+| Proposition 18.14 | `E8L`, `E8_pos`, `E8_uni`, `E8Unique`, `e8Unique` | agrees |
 
 ### 19. Grassmann manifolds and the tautological bundles
 
@@ -284,10 +284,10 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 | Theorem 20.4 | `universal_compact`, `GrInf.continuousAt_of_frame`, `UniversalNoncompact`, `universal_noncompact` | agrees |
 | Theorem 20.5 | `TautIso`, `prG`, `continuous_prG`, `stage_local`, `local_basis`, `shiftGr`, `id_homotopic_shift`, `homotopic_of_tautIso`, `tautIso_of_operator`, `tautIso_of_homotopic`, `HomotopyClassification`, `homotopy_classification` | agrees |
 | Remark 20.6 | `universal_noncompact`, `homotopy_classification`, `charCl_homotopic` | proved: every bundle is f*(γₙ), f is unique up to a homotopy, and the classes f*(uᵢ) depend only on the homotopy class of f |
-| Theorem 20.7 | `mlist`, `IsPolyRing`, `HCGn` | stated, not proved here (stated in the lectures as facts) |
+| Theorem 20.7 | `mlist`, `IsPolyRing`, `HCGn`, `hCGn` | agrees |
 | Proposition 20.8 | `pullH_prodH`, `ring_map_determined`, `not_homotopic_of_ne` | agrees |
 | Definition 20.9 | `charCl`, `charCl_natural`, `chern_well_defined`, `chern_unique_of_iso` | definitions; proved: the naturality, and the independence of the choice of f |
-| Definition 20.10 | `HRGn`, `sw_unique_of_iso` | definition; proved: the independence of the choice of f; the cohomology ring is stated, not proved here |
+| Definition 20.10 | `HRGn`, `sw_unique_of_iso`, `hRGn` | definition; proved: the independence of the choice of f, and the cohomology ring |
 
 ### 21. The characteristic classes of Chern: axioms and corollaries
 
@@ -309,8 +309,8 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 | Proposition 22.1 | `Chern.c_line`, `Chern.c1`, `Chern.c_line_unique` | agrees |
 | Proposition 22.2 | `LI`, `CBun.sumL`, `Chern.c_sumL`, `Chern.c_sumL_esymm`, `Chern.prod_mem_deg`, `Chern.c_sumL_component` | agrees |
 | Definition 22.3 | `sg`, `sg_gen`, `sg_perm`, `sg_smul`, `vieta` | agrees |
-| Theorem 22.4 | `SplitData`, `chern_unique`, `SplittingPrinciple`, `chern_unique_manifold`, `evMap_injective` | proved: the uniqueness of the classes for every bundle which has a splitting map; the splitting principle itself is stated, not proved here (cited in the lectures as a theorem) |
-| Theorem 22.5 | `ChernExistence` | stated, not proved here (the lectures state it as the basic result) |
+| Theorem 22.4 | `SplitData`, `chern_unique`, `SplittingPrinciple`, `chern_unique_manifold`, `evMap_injective`, `splittingPrinciple`, `splitData_all`, `chern_unique_all` | proved; in Lean the base can be an arbitrary topological space |
+| Theorem 22.5 | `ChernExistence`, `chernExistence` | agrees |
 
 ### 23. Symmetric polynomials
 
@@ -380,7 +380,7 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 |---|---|---|
 | Definition 28.1 | `chK`, `ch_roots` | definitions by the curvature, Chₖ(ξ)=1/(k!)[tr ((i)/(2π)F^∇)ᵏ]; the formula with the roots is proved |
 | Proposition 28.2 | `cau`, `pw`, `pw_unique`, `pw_cau`, `lin`, `pw_lin`, `pw_sg`, `newtE_pw`, `pw_newtE`, `S_eq_pw`, `S_by_c`, `ch_by_c`, `ch_low` | agrees |
-| Theorem 28.3 | `natural_principle`, `cEv`, `natural_class` | proved for every bundle which has a splitting map; the splitting principle, which gives such a map for every bundle, is not proved here |
+| Theorem 28.3 | `natural_principle`, `cEv`, `natural_class`, `natural_class_all`, `splitData_all` | agrees |
 | Theorem 28.4 | `ch_sum`, `S_zero`, `chK_sum` | agrees |
 | Theorem 28.5 | `DualSys.tens`, `tl`, `tau_tens`, `comm_tens`, `S_tens`, `ch_tens`, `chK_tens` | agrees |
 | Proposition 28.6 | `F_tens`, `c1_tens` | agrees |

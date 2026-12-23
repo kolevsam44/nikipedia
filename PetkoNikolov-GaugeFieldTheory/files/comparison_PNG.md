@@ -2,7 +2,7 @@
 
 Petko Nikolov Lectures: Gauge Field Theory.
 
-Every item of the blueprint was read beside the printed types of the Lean declarations which its “Lean” line names, and beside the bodies of the definitions: 371 items, 1490 declarations. The comparison was made by the same program which wrote the formalization; it is not a translation back into mathematical language by an independent reader. Declarations are cited without the namespace `PersonalBasicMath.PNG`.
+Every item of the blueprint was read beside the printed types of the Lean declarations which its “Lean” line names, and beside the bodies of the definitions: 371 items, 1495 declarations. The comparison was made by the same program which wrote the formalization; it is not a translation back into mathematical language by an independent reader. Declarations are cited without the namespace `PersonalBasicMath.PNG`.
 
 ## Result
 
@@ -10,8 +10,8 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 2. **Lean says less than the text.** The dimension l+m-1 of the set of the decomposable elements (Proposition 3.5); the Young diagrams (Proposition 5.14); the conclusion that 𝓕 is a differential operator of the first order (Example 18.4); the gluing of two intervals to a circle (Example 14.13); the classification of the invariant differential operators (Definition 21.9); the finite dimensionality of Hᵏ(M) for a compact M, which the lectures only mention (Proposition 21.10).
 3. **Lean uses another form.** The homogeneous polynomials of degree k correspond in Lean to the symmetric multilinear maps, not to the elements of Sᵏ(L*)⊗ M (Theorem 5.16). The lemma of Poincaré is proved for the differential forms of Mathlib on an open star-shaped set (Theorem 21.6). The criterion with the ideal Σ is proved over a domain with a basis of vector fields adapted to σ (Proposition 22.14). In the theorem of Stokes N is a compact domain with a smooth boundary in an oriented manifold of the same dimension, mapped smoothly into M (Theorem 23.4). The parallel transport is constructed in a local trivialization (Definition 27.1). The canonical transformations and the form of Liouville are treated in a coordinate neighbourhood (Definition 25.14, Propositions 25.15 and 25.16).
 4. **Hypotheses which Lean makes explicit.** The absence of a natural isomorphism L→ L* needs an element c≠0 of the field with c²≠1 (Definition 2.1). The commuting flows and the derivative along a flow are proved for global flows (Lemma 22.7, Theorem 22.8). The Yang–Mills–Higgs equations are derived for dim (M)≥2 (Theorem 32.3).
-5. **Added to the code after the comparison.** The functions Ψₓ of an antisymmetric Ψ are antisymmetric (Proposition 18.5); the group of the smooth automorphisms of a bundle and its normal subgroup of the vertical ones (Example 16.6); the fields X and gX have the same paths (Proposition 22.3); for every field X there is a positive function g for which gX is complete (Theorem 22.2, only quoted in the lectures); the Lie derivative of Y₁⊗⋯⊗ Yₖ (Proposition 24.6); a manifold with a form of the highest degree without zeros is orientable (Theorem 25.17); the second half of the statement about foliations (Theorem 22.16). Proofs of three theorems which the lectures give without a proof: the linear independence in the theorem of Poincaré–Birkhoff–Witt (Theorem 10.3), the sufficiency in the theorem of Frobenius (Theorem 22.13), and the theorem about the invariant tori, for a compact connected manifold with commuting independent fields (Definition 25.13).
-6. **Theorems which are stated but not proved here.** The lectures give them without a proof: the isomorphism of the proper orthochronous Lorentz group with SO(3,ℂ) (Theorem 9.14); the theorem of Whitney for manifolds which are not compact (Example 14.13); the non-triviality of T(S²) (Example 17.11); the theorem about foliations (Theorem 22.16); the lemma of Darboux (Theorem 25.2). No other item uses them.
+5. **Added to the code after the comparison.** The functions Ψₓ of an antisymmetric Ψ are antisymmetric (Proposition 18.5); the group of the smooth automorphisms of a bundle and its normal subgroup of the vertical ones (Example 16.6); the fields X and gX have the same paths (Proposition 22.3); for every field X there is a positive function g for which gX is complete (Theorem 22.2, only quoted in the lectures); the Lie derivative of Y₁⊗⋯⊗ Yₖ (Proposition 24.6); a manifold with a form of the highest degree without zeros is orientable (Theorem 25.17); the second half of the statement about foliations (Theorem 22.16). Proofs of three theorems which the lectures give without a proof: the linear independence in the theorem of Poincaré–Birkhoff–Witt (Theorem 10.3), the sufficiency in the theorem of Frobenius (Theorem 22.13), and the theorem about the invariant tori, for a compact connected manifold with commuting independent fields (Definition 25.13). Proofs of the five theorems which the lectures state or cite without a proof: the isomorphism of the proper orthochronous Lorentz group with SO(3,ℂ) (Theorem 9.14); the theorem of Whitney for manifolds which are not compact (Example 14.13); the non-triviality of T(S²) (Example 17.11); the theorem about foliations (Theorem 22.16); the lemma of Darboux (Theorem 25.2).
+6. **Theorems which are stated but not proved here.** None.
 
 ## Items
 
@@ -169,7 +169,7 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 | Proposition 9.11 | `hodge_prop1`, `hodge_prop2`, `hodge_prop3`, `hodge_prop4`, `prod_eps_eq` | agrees |
 | Theorem 9.12 | `etaM`, `w`, `star_w`, `star_table`, `fE`, `fB`, `star_f`, `normg_w`, `f_orthonormal`, `Fld`, `star_Fld`, `star_star_Fld`, `normg_Fld` | agrees |
 | Theorem 9.13 | `extMap`, `hodge_natural`, `F_sq`, `F_wedge_F` | agrees |
-| Theorem 9.14 | `complex_form`, `Fld_bijective`, `ActsBy`, `lorentz_orthogonal`, `orth_iff`, `orth_block`, `LorentzIso` | proved in part: that A(Λ) is a complex orthogonal matrix is proved; the isomorphism of the groups (stated in the lectures without a proof) is only stated |
+| Theorem 9.14 | `complex_form`, `Fld_bijective`, `ActsBy`, `lorentz_orthogonal`, `orth_iff`, `orth_block`, `LorentzIso`, `lorentzIso` | agrees |
 | Exercise 9.15 | `e3`, `dot3`, `vec1`, `wedge2`, `star2_comp`, `cross_eq_star`, `star_star_cross` | agrees |
 
 ### 10. Universal enveloping algebras and Clifford algebras
@@ -261,7 +261,7 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 | Example 14.10 | `stN`, `stNinv`, `st_inverse`, `st_transition`, `sphereGluing` | agrees |
 | Example 14.11 | `rpChart`, `rpChart_smul`, `rpIns`, `rpIns_chart`, `rpChart_ins`, `rpIns_contDiff`, `rp_cover`, `rp_transition`, `rp1_transition`, `rpGluing`, `rp_points` | agrees |
 | Example 14.12 | `rowSp`, `rowSp_eq_iff`, `exists_rowSp`, `grass_chart`, `grass_chart_indep`, `grass_dim`, `grass_cover` | agrees |
-| Example 14.13 | `idGluing`, `nonhausdorff_intervals`, `sphere_not_open`, `compact_not_open`, `whitney_compact`, `Whitney` | definitions; proved in part: that the gluing of two intervals with reversed ends gives S¹ is not formalized, and the theorem of Whitney is proved for compact manifolds and only stated in the general case |
+| Example 14.13 | `idGluing`, `nonhausdorff_intervals`, `sphere_not_open`, `compact_not_open`, `whitney_compact`, `Whitney`, `whitney` | definitions; proved in part: that the gluing of two intervals with reversed ends gives S¹ is not formalized; the theorem of Whitney is proved, also for manifolds which are not compact |
 
 ### 15. Vector bundles
 
@@ -302,7 +302,7 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 | Lemma 17.8 | `pullback_sum`, `pullback_tens`, `pullback_comp` | agrees |
 | Definition 17.9 | `SmRep`, `Cocycle.bijective`, `Cocycle.assoc`, `detRep`, `tensRep` | agrees |
 | Definition 17.10 | `hullAtlas`, `hull_subbundle`, `pullback_trivial` | agrees |
-| Example 17.11 | `sphere_sum`, `HairyBall` | proved: the decomposition; the non-triviality of T(S²) (cited in the lectures) is only stated |
+| Example 17.11 | `sphere_sum`, `HairyBall`, `hairyBall` | proved: the decomposition and the non-triviality of T(S²) (in Lean: every continuous tangent vector field on S² has a zero) |
 | Example 17.12 | `taut_transition`, `taut_cocycle` | agrees |
 | Proposition 17.13 | `HomFun`, `SecFam`, `homFun_sections`, `homFun_has_zero` | agrees |
 | Definition 17.14 | `transF_contDiffOn`, `tangentCocycle`, `tangent_inverse` | agrees |
@@ -393,7 +393,7 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 | Theorem 22.13 | `Distr.exists_restrict`, `Distr.frobenius_necessary`, `Distr.Frobenius`, `one_dim_invol`, `frobenius_analytic`, `normalized_frame`, `Distr.frobenius_sufficient`, `Distr.frobenius` | agrees |
 | Proposition 22.14 | `invol_iff_d`, `InSig`, `wed_vanish`, `inSig_iff`, `ideal_closed_iff` | definitions; proved over a domain with a basis of vector fields adapted to σ |
 | Definition 22.15 | `IsFoliation`, `product_foliation` | agrees |
-| Theorem 22.16 | `FoliationThm` | stated, not proved here (stated in the lectures without a proof); in Lean M has a countable base |
+| Theorem 22.16 | `FoliationThm`, `Fol.foliationThm` | proved; in Lean M has a countable base |
 
 ### 23. Integration of forms. The Stokes theorem
 
@@ -433,7 +433,7 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 | Item | Lean | Result |
 |---|---|---|
 | Definition 25.1 | `IsSymplF`, `SymplM`, `atB`, `atB_val`, `SymplM.even`, `symplM_iff` | agrees |
-| Theorem 25.2 | `Darboux` | stated, not proved here (cited in the lectures without a proof) |
+| Theorem 25.2 | `Darboux`, `darboux` | agrees |
 | Proposition 25.3 | `Som`, `Som_apply`, `IsSymplF.iso`, `smooth_solution`, `SymplM.smooth_solution` | agrees |
 | Definition 25.4 | — | definition; used in the statements below |
 | Definition 25.5 | `IsSymplF.Xh`, `IsSymplF.Xh_apply`, `IsSymplF.eq_Xh_iff`, `IsSymplF.ins_Xh` | agrees |

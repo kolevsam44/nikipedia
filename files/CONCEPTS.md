@@ -508,7 +508,7 @@ nikipedia: Jet Calculus; блупринт `Blueprint_JET`. Правило за �
 
 ## Понятия — PNG
 
-**Състояние на PNG (2026-12-23):** 74 файла в `PersonalBasicMath/PNGaugeFieldTheory` (пространство `PersonalBasicMath.PNG`), 2200 декларации; **0 `sorry`**; само аксиомите `propext`,
+**Състояние на PNG (2026-12-23):** 82 файла в `PersonalBasicMath/PNGaugeFieldTheory` (пространство `PersonalBasicMath.PNG`), 2414 декларации; **0 `sorry`**; само аксиомите `propext`,
 `Classical.choice`, `Quot.sound`. Източник: лекциите на Петко Николов (набор и ръкопис в `sources/PetkoNikolov`). Главен раздел в nikipedia: Petko Nikolov Lectures: Gauge Field Theory; блупринт `Blueprint_PNG`.
 Разделът е самостоятелен: няма връзки с другите формализации, затова понятията тук не са включени в регистъра на базисните понятия (W28) и могат да съвпадат по
 съдържание с понятия от другите текстове. Статус „само формулирано“: лекциите дават теоремата без доказателство и в Lean е точното ѝ твърдение; „отчасти“: виж реда „Status“ в
@@ -569,7 +569,7 @@ nikipedia: Jet Calculus; блупринт `Blueprint_JET`. Правило за �
 | PNG.51 | операторът на Ходж в произволен репер | the Hodge operator in an arbitrary frame | [PNG, Article 9.10] | PNG.49 | `raised`, `raised_eq`, `eps_sum`, `hodge_components` | — | готово |
 | PNG.52 | операторът на Ходж в пространството на Минковски | the Hodge operator in the Minkowski space | [PNG, Article 9.12] | PNG.50, PNG.34 | `etaM`, `w`, `star_w`, `star_table`, `fE`, `fB`, `star_f`, `normg_w`, `f_orthonormal`, `Fld`, `star_Fld`, `star_star_Fld`, … | — | готово |
 | PNG.53 | двата инварианта на полето | the two invariants of the field | [PNG, Article 9.13] | PNG.52 | `extMap`, `hodge_natural`, `F_sq`, `F_wedge_F` | — | готово |
-| PNG.54 | групата на Лоренц и `SO(3,ℂ)` | the Lorentz group and SO(3,C) | [PNG, Article 9.14] | PNG.53 | `complex_form`, `Fld_bijective`, `ActsBy`, `lorentz_orthogonal`, `orth_iff`, `orth_block`, `LorentzIso` | — | отчасти |
+| PNG.54 | групата на Лоренц и `SO(3,ℂ)` | the Lorentz group and SO(3,C) | [PNG, Article 9.14] | PNG.53 | `complex_form`, `Fld_bijective`, `ActsBy`, `lorentz_orthogonal`, `orth_iff`, `orth_block`, `LorentzIso`, `lorentzIso` | — | готово |
 | PNG.55 | универсална обвиваща алгебра | the universal enveloping algebra | [PNG, Article 10.2] | PNG.19 | `AlgQuot`, `qmk`, `qmk_eq_zero`, `qmk_surjective`, `relU`, `Ug`, `Ug_equiv_mathlib` | `UniversalEnvelopingAlgebra` | готово |
 | PNG.56 | теорема на Поанкаре–Биркхоф–Вит | the theorem of Poincaré, Birkhoff and Witt | [PNG, Article 10.3] | PNG.55 | `mon`, `mon_perm`, `ordered_span`, `pbw_span`, `PBW`, `rho`, `rh_rec`, `rR`, `rR_comm`, `pbw` | — | готово |
 | PNG.57 | универсално свойство на `U(𝔤)` | the universal property of U(g) | [PNG, Article 10.5] | PNG.20 | `qmk_universal`, `Ug_universal`, `Ug_rep` | `UniversalEnvelopingAlgebra.lift` | готово |
@@ -630,7 +630,7 @@ nikipedia: Jet Calculus; блупринт `Blueprint_JET`. Правило за �
 | PNG.112 | интегрални подмногообразия | integral submanifolds | [PNG, Article 22.10] | PNG.111, PNG.93 | `Distr.IsIntSub` | — | готово |
 | PNG.113 | теорема на Фробениус | the Frobenius theorem | [PNG, Article 22.13] | — | `Distr.exists_restrict`, `Distr.frobenius_necessary`, `Distr.Frobenius`, `one_dim_invol`, `frobenius_analytic`, `normalized_frame`, `Distr.frobenius_sufficient`, `Distr.frobenius` | — | готово |
 | PNG.114 | слоения | foliations | [PNG, Article 22.15] | PNG.112 | `IsFoliation`, `product_foliation` | — | готово |
-| PNG.115 | системи и слоения | systems and foliations | [PNG, Article 22.16] | PNG.114, PNG.113 | `FoliationThm` | — | само формулирано |
+| PNG.115 | системи и слоения | systems and foliations | [PNG, Article 22.16] | PNG.114, PNG.113 | `FoliationThm`, `Fol.foliationThm` | — | готово |
 | PNG.116 | интеграл на форма | the integral of a form | [PNG, Article 23.1] | PNG.98, PNG.46 | `OrCh`, `cmp`, `intC`, `IsPart`, `exists_part_nonneg`, `exists_part`, `intP`, `integ`, `integ_chart`, `integ_add`, `integ_smul`, `integ_nonneg` | `MeasureTheory.integral` | готово |
 | PNG.117 | независимост от картата | independence of the chart | [PNG, Article 23.2] | PNG.116 | `top_det`, `cmp_change`, `intC_indep`, `intP_indep`, `integ_eq` | `MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul` | готово |
 | PNG.118 | интегриране върху подмногообразия | integration over submanifolds | [PNG, Article 23.3] | PNG.116 | `integSub` | — | готово |
@@ -639,7 +639,7 @@ nikipedia: Jet Calculus; блупринт `Blueprint_JET`. Правило за �
 | PNG.121 | формула на Картан | the Cartan formula | [PNG, Article 24.10] | PNG.100, PNG.64 | `ins_dn`, `lie_form` | — | готово |
 | PNG.122 | полета на Килинг | Killing fields | [PNG, Article 24.13] | PNG.91 | `lie_zero_iff`, `killing_coord` | — | готово |
 | PNG.123 | симплектична структура | a symplectic structure | [PNG, Article 25.1] | PNG.31, PNG.100 | `IsSymplF`, `SymplM`, `atB`, `atB_val`, `SymplM.even`, `symplM_iff` | — | готово |
-| PNG.124 | лема на Дарбу | the Darboux lemma | [PNG, Article 25.2] | PNG.123 | `Darboux` | — | само формулирано |
+| PNG.124 | лема на Дарбу | the Darboux lemma | [PNG, Article 25.2] | PNG.123 | `Darboux`, `darboux` | — | готово |
 | PNG.125 | канонични преобразувания | canonical transformations | [PNG, Article 25.4] | PNG.123, PNG.70 | — | — | готово |
 | PNG.126 | хамилтонови полета | Hamiltonian fields | [PNG, Article 25.5] | — | `IsSymplF.Xh`, `IsSymplF.Xh_apply`, `IsSymplF.eq_Xh_iff`, `IsSymplF.ins_Xh` | — | готово |
 | PNG.127 | скобка на Поасон | the Poisson bracket | [PNG, Article 25.8] | PNG.126 | `IsSymplF.pois`, `IsSymplF.pois_eq`, `IsSymplF.pois_canonical` | — | готово |
@@ -677,7 +677,7 @@ nikipedia: Jet Calculus; блупринт `Blueprint_JET`. Правило за �
 
 ## Понятия — PNC
 
-**Състояние на PNC (2026-12-23):** 87 файла в `PersonalBasicMath/PNCharacteristicClasses` (пространство `PersonalBasicMath.PNC`), 2549 декларации; **0 `sorry`**; само аксиомите `propext`,
+**Състояние на PNC (2026-12-23):** 128 файла в `PersonalBasicMath/PNCharacteristicClasses` (пространство `PersonalBasicMath.PNC`), 4265 декларации; **0 `sorry`**; само аксиомите `propext`,
 `Classical.choice`, `Quot.sound`. Източник: лекциите на Петко Николов (набор и ръкопис в `sources/PetkoNikolov`). Главен раздел в nikipedia: Petko Nikolov Lectures: Characteristic Classes; блупринт `Blueprint_PNC`.
 Разделът е самостоятелен: няма връзки с другите формализации, затова понятията тук не са включени в регистъра на базисните понятия (W28) и могат да съвпадат по
 съдържание с понятия от другите текстове. Статус „само формулирано“: лекциите дават теоремата без доказателство и в Lean е точното ѝ твърдение; „отчасти“: виж реда „Status“ в
@@ -740,18 +740,18 @@ nikipedia: Jet Calculus; блупринт `Blueprint_JET`. Правило за �
 | PNC.53 | двойка на Борсук | the pair of Borsuk | [PNC, Article 14.2] | PNC.01 | `IsBorsuk`, `Col`, `colq`, `colq_embedding` | — | готово |
 | PNC.54 | относителни хомологии и факторпространство | relative homology and the quotient space | [PNC, Article 14.3] | PNC.53, PNC.44, PNC.52 | `SdL`, `TL`, `dL_TL`, `SdL_near`, `SdS`, `TS`, `sd`, `sdHomot`, `exists_iter`, `IsBorsuk.deform`, `Defo`, `Defo.Phi_small`, … | — | готово |
 | PNC.55 | хомологии на сферите | the homology of the spheres | [PNC, Article 14.8] | PNC.44 | `sphere_step`, `sphere_step_one`, `sn_step`, `sn_step_one`, `sn_path`, `sphere_homology`, `sphere_H0`, `sphereTop` | — | готово |
-| PNC.56 | фундаментален клас | the fundamental class | [PNC, Article 14.9] | PNC.33 | `FundClass` | — | само формулирано |
+| PNC.56 | фундаментален клас | the fundamental class | [PNC, Article 14.9] | PNC.33 | `FundClass`, `fundClass` | — | готово |
 | PNC.57 | степен на изображение | the degree of a map | [PNC, Article 14.10] | PNC.56, PNC.55 | `deg`, `deg_spec`, `deg_comp`, `deg_homotopic`, `deg_indep`, `deg_id`, `exists_angle`, `wnd`, `WndH`, `loopH_ne`, `circleH1`, `deg_pow` | — | готово |
 | PNC.58 | клетъчни пространства | cell spaces | [PNC, Article 15.1] | PNC.01, PNC.43 | `CellSpace`, `CellSpace.skel` | `Topology.CWComplex` | готово |
 | PNC.59 | клетъчен комплекс | the cell complex | [PNC, Article 15.3] | PNC.44 | `HrelJ`, `cellE`, `cellΔ`, `cellJ`, `cellD`, `cellCx`, `empty_vanish` | — | готово |
 | PNC.60 | клетъчни и сингулярни хомологии | cell homology and singular homology | [PNC, Article 15.5] | PNC.59, PNC.16 | `skel_vanish`, `skel_iso`, `cellJ_injective`, `mem_cell_Z`, `cellMain`, `cellMain_skel`, `H_equiv`, `compact_in_skel`, `cellularCx`, `cell_chain`, `skel_total`, `cell_homology` | — | готово |
 | PNC.61 | коефициенти на инцидентност | the incidence coefficients | [PNC, Article 15.6] | PNC.59, PNC.57 | `cellN`, `matD`, `matCx`, `matH0`, `matH1`, `matH2`, `matH3` | — | отчасти |
-| PNC.62 | комплексни проективни пространства | the complex projective spaces | [PNC, Article 16.1] | PNC.50 | `CPn`, `powH`, `TruncPoly`, `CPnRing` | — | само формулирано |
-| PNC.63 | реални проективни пространства | the real projective spaces | [PNC, Article 16.2] | PNC.50 | `RPnHomology`, `RPnRing` | — | само формулирано |
-| PNC.64 | унитарни групи | the unitary groups | [PNC, Article 16.3] | PNC.50 | `prodH`, `UnRing` | — | само формулирано |
+| PNC.62 | комплексни проективни пространства | the complex projective spaces | [PNC, Article 16.1] | PNC.50 | `CPn`, `powH`, `TruncPoly`, `CPnRing`, `cpnRing` | — | готово |
+| PNC.63 | реални проективни пространства | the real projective spaces | [PNC, Article 16.2] | PNC.50 | `RPnHomology`, `RPnRing`, `rpnHomology`, `rpnRing` | — | готово |
+| PNC.64 | унитарни групи | the unitary groups | [PNC, Article 16.3] | PNC.50 | `prodH`, `UnRing`, `unRing` | — | готово |
 | PNC.65 | произведение на коверига и верига | the product of a cochain and a chain | [PNC, Article 16.4] | PNC.49 | `cap`, `cap_single`, `cap_adj`, `cap_unique`, `chain_ext` | — | готово |
 | PNC.66 | произведение на кохомологичен и хомологичен клас | the product of a cohomology and a homology class | [PNC, Article 16.7] | — | `cap_Z`, `cap_B_left`, `cap_B_right`, `capH`, `capH_assoc`, `augH_cap` | — | готово |
-| PNC.67 | изоморфизъм на Поанкаре | the isomorphism of Poincaré | [PNC, Article 16.8] | PNC.66, PNC.56 | `IsFund`, `IsClosedMan`, `IsOrientable`, `PoincareDuality`, `pdE` | — | само формулирано |
+| PNC.67 | изоморфизъм на Поанкаре | the isomorphism of Poincaré | [PNC, Article 16.8] | PNC.66, PNC.56 | `IsFund`, `IsClosedMan`, `IsOrientable`, `PoincareDuality`, `pdE`, `poincareDuality` | — | готово |
 | PNC.68 | умножение в хомологиите | the multiplication in the homology | [PNC, Article 16.9] | PNC.67 | `homProd`, `homProd_D` | — | готово |
 | PNC.69 | форма на пресичанията | the intersection form | [PNC, Article 16.10] | PNC.68, PNC.51 | `interForm`, `interForm_eq`, `interForm_symm` | — | отчасти |
 | PNC.70 | тензорно произведение на абелеви групи | the tensor product | [PNC, Article 17.1] | — | `tensor_rules`, `zTensor` | `TensorProduct` | готово |
@@ -760,11 +760,11 @@ nikipedia: Jet Calculus; блупринт `Blueprint_JET`. Правило за �
 | PNC.73 | точна редица на коефициентите | the exact sequence of the coefficients | [PNC, Article 18.1] | PNC.16 | `coef_shortEx`, `coef_exact` | — | готово |
 | PNC.74 | универсални коефициенти за хомологиите | the universal coefficients for the homology | [PNC, Article 18.3] | PNC.73, PNC.71 | `exists_retr`, `Z_rT_inj`, `inclB`, `homRes`, `exists_rho`, `exists_Phi`, `uct`, `uct_end`, `HsB`, `uct_space`, `rp2_mod2` | — | готово |
 | PNC.75 | универсални коефициенти за кохомологиите | the universal coefficients for the cohomology | [PNC, Article 18.4] | PNC.74, PNC.72 | `mem_dual_Z`, `mem_dual_B`, `kap_section`, `exists_Psi`, `uct_co`, `uct_coco`, `kap_zero_bijective`, `kap_bijective_of_projective`, `uct_space_co` | — | готово |
-| PNC.76 | теорема на Кюнет | the theorem of Künneth | [PNC, Article 18.5] | PNC.71, PNC.33 | `KunA`, `KunT`, `KunnethThm` | — | само формулирано |
-| PNC.77 | първата хомология и фундаменталната група | the first homology and the fundamental group | [PNC, Article 18.6] | PNC.33 | `HurewiczThm` | — | само формулирано |
+| PNC.76 | теорема на Кюнет | the theorem of Künneth | [PNC, Article 18.5] | PNC.71, PNC.33 | `KunA`, `KunT`, `KunnethThm`, `kunneth` | — | готово |
+| PNC.77 | първата хомология и фундаменталната група | the first homology and the fundamental group | [PNC, Article 18.6] | PNC.33 | `HurewiczThm`, `hurewicz` | — | готово |
 | PNC.78 | теорема на Фридман | the theorem of Freedman | [PNC, Article 18.10] | PNC.79 | `Realizes`, `FreedmanThm` | — | само формулирано |
 | PNC.79 | ранг, сигнатура, тип | rank, signature, type | [PNC, Article 18.11] | — | `qf`, `IsEvenForm`, `even_iff`, `HasSig`, `EquivForm`, `EquivForm.even`, `Hyp`, `hyp_real`, `hyp_not_equiv` | — | готово |
-| PNC.80 | неопределени и определени форми | indefinite and definite forms | [PNC, Article 18.12] | PNC.79 | `IsPosForm`, `Dg`, `hyp_sig`, `hyp_not_equiv`, `IndefiniteClassification`, `EvenSignature`, `DefiniteForms` | — | само формулирано |
+| PNC.80 | неопределени и определени форми | indefinite and definite forms | [PNC, Article 18.12] | PNC.79 | `IsPosForm`, `Dg`, `hyp_sig`, `hyp_not_equiv`, `IndefiniteClassification`, `EvenSignature`, `DefiniteForms`, `indefiniteClassification`, `evenSignature`, `definiteFinite` | — | отчасти |
 | PNC.81 | Грасманови многообразия | Grassmann manifolds | [PNC, Article 19.1] | PNC.02 | `Gr`, `rowSp`, `exists_rowSp` | — | готово |
 | PNC.82 | тавтологично разслоение | the tautological bundle | [PNC, Article 19.4] | PNC.81, PNC.08 | `tautPull` | — | готово |
 | PNC.83 | пространството `ℝ^∞` | the space ℝ∞ | [PNC, Article 19.7] | — | `KInf`, `KInf.co`, `embK`, `embK_of`, `KInf.exists_bound`, `KInf.isOpen_iff`, `KInf.tendsto_iff` | — | готово |
@@ -773,14 +773,14 @@ nikipedia: Jet Calculus; блупринт `Blueprint_JET`. Правило за �
 | PNC.86 | разслоения над компактна база | bundles over a compact base | [PNC, Article 20.3] | — | `classify_compact` | — | готово |
 | PNC.87 | универсално разслоение | the universal bundle | [PNC, Article 20.4] | PNC.86, PNC.84 | `universal_compact`, `GrInf.continuousAt_of_frame`, `UniversalNoncompact`, `universal_noncompact` | — | готово |
 | PNC.88 | хомотопна класификация | homotopy classification | [PNC, Article 20.5] | PNC.87, PNC.47 | `TautIso`, `prG`, `continuous_prG`, `stage_local`, `local_basis`, `shiftGr`, `id_homotopic_shift`, `homotopic_of_tautIso`, `tautIso_of_operator`, `tautIso_of_homotopic`, `HomotopyClassification`, `homotopy_classification` | — | готово |
-| PNC.89 | кохомологичен пръстен на Грасмановото многообразие | the cohomology ring of the Grassmann manifold | [PNC, Article 20.7] | PNC.84, PNC.50 | `mlist`, `IsPolyRing`, `HCGn` | — | само формулирано |
+| PNC.89 | кохомологичен пръстен на Грасмановото многообразие | the cohomology ring of the Grassmann manifold | [PNC, Article 20.7] | PNC.84, PNC.50 | `mlist`, `IsPolyRing`, `HCGn`, `hCGn` | — | готово |
 | PNC.90 | характеристични класове на Черн | the characteristic classes of Chern | [PNC, Article 20.9] | PNC.87 | `charCl`, `charCl_natural`, `chern_well_defined`, `chern_unique_of_iso` | — | готово |
-| PNC.91 | характеристични класове на Щифел–Уитни | the characteristic classes of Stiefel–Whitney | [PNC, Article 20.10] | PNC.90 | `HRGn`, `sw_unique_of_iso` | — | отчасти |
+| PNC.91 | характеристични класове на Щифел–Уитни | the characteristic classes of Stiefel–Whitney | [PNC, Article 20.10] | PNC.90 | `HRGn`, `sw_unique_of_iso`, `hRGn` | — | готово |
 | PNC.92 | аксиоми за класовете на Черн | the axioms for the classes of Chern | [PNC, Article 21.1] | PNC.90, PNC.50 | `H2`, `Hev`, `evOf`, `evMap`, `sig_cup`, `CBun`, `CIso`, `CBun.pull`, `CBun.sum`, `GrInf.mk`, `cA`, `co_embK_vecMul`, … | — | готово |
 | PNC.93 | стационарна еквивалентност | stationary equivalence | [PNC, Article 21.4] | PNC.92 | `Stable` | — | готово |
 | PNC.94 | елементарни симетрични полиноми | the elementary symmetric polynomials | [PNC, Article 22.3] | — | `sg`, `sg_gen`, `sg_perm`, `sg_smul`, `vieta` | `MvPolynomial.esymm` | готово |
-| PNC.95 | принцип на разцепването | the splitting principle | [PNC, Article 22.4] | — | `SplitData`, `chern_unique`, `SplittingPrinciple`, `chern_unique_manifold`, `evMap_injective` | — | отчасти |
-| PNC.96 | съществуване на класовете на Черн | the existence of the classes of Chern | [PNC, Article 22.5] | PNC.90, PNC.92 | `ChernExistence` | — | само формулирано |
+| PNC.95 | принцип на разцепването | the splitting principle | [PNC, Article 22.4] | — | `SplitData`, `chern_unique`, `SplittingPrinciple`, `chern_unique_manifold`, `evMap_injective`, `splittingPrinciple`, `splitData_all`, `chern_unique_all` | — | готово |
+| PNC.96 | съществуване на класовете на Черн | the existence of the classes of Chern | [PNC, Article 22.5] | PNC.90, PNC.92 | `ChernExistence`, `chernExistence` | — | готово |
 | PNC.97 | симетрични полиноми | symmetric polynomials | [PNC, Article 23.1] | PNC.94 | `sg_aeval`, `sg_perm` | `MvPolynomial.IsSymmetric` | готово |
 | PNC.98 | основна теорема за симетричните полиноми | the basic theorem on the symmetric polynomials | [PNC, Article 23.2] | PNC.97 | `symmetric_fundamental`, `symmetric_value` | `MvPolynomial.esymmAlgEquiv` | готово |
 | PNC.99 | формули на Нютон | the formulas of Newton | [PNC, Article 23.4] | — | `ak`, `root_eq`, `newton`, `newton_high` | `MvPolynomial.psum_eq_mul_esymm_sub_sum` | готово |
@@ -800,7 +800,7 @@ nikipedia: Jet Calculus; блупринт `Blueprint_JET`. Правило за �
 | PNC.113 | комплексно спрегнато разслоение | the complex conjugate bundle | [PNC, Article 27.6] | PNC.08 | `CjM`, `toCj`, `Cj`, `BAtlas.cj` | — | готово |
 | PNC.114 | класовете на спрегнатото разслоение | the classes of the conjugate bundle | [PNC, Article 27.7] | PNC.113, PNC.107 | `DualSys.P`, `DualSys.G`, `DualSys.psi`, `DualSys.psi_bijective`, `DualSys.hermIso`, `isUnit_of_ne`, `gram_det_ne`, `cjSec`, `dualCj`, `chernK_cj`, `chernK_odd`, `F_dual`, … | — | готово |
 | PNC.115 | характер на Черн | the character of Chern | [PNC, Article 28.1] | PNC.107, PNC.95 | `chK`, `ch_roots` | — | готово |
-| PNC.116 | естествени класове | natural classes | [PNC, Article 28.3] | PNC.95 | `natural_principle`, `cEv`, `natural_class` | — | отчасти |
+| PNC.116 | естествени класове | natural classes | [PNC, Article 28.3] | PNC.95 | `natural_principle`, `cEv`, `natural_class`, `natural_class_all`, `splitData_all` | — | готово |
 | PNC.117 | характер на пряка сума | the character of a direct sum | [PNC, Article 28.4] | PNC.115 | `ch_sum`, `S_zero`, `chK_sum` | — | готово |
 | PNC.118 | характер на тензорно произведение | the character of a tensor product | [PNC, Article 28.5] | PNC.115 | `DualSys.tens`, `tl`, `tau_tens`, `comm_tens`, `S_tens`, `ch_tens`, `chK_tens` | — | готово |
 | PNC.119 | комплексификация | complexification | [PNC, Article 29.2] | PNC.08 | `Cp`, `BAtlas.cp` | — | готово |
