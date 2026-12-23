@@ -376,8 +376,8 @@ Then $N=\mathcal N/I$ with $\theta(x,y)=[e_{(x,y)}]$ is a tensor product of $L$ 
 The elements $\vec x\otimes\vec y$ of $L\otimes M$ are called \emph{decomposable}. For $l,m\geq2$ they do not form a subspace: $\vec e_1\otimes\vec f_1+\vec e_2\otimes\vec f_2$ is not decomposable. Two pairs give one and the same decomposable element $\vec x\otimes\vec y=\vec x'\otimes\vec y'\neq0$ if and only if $\vec x'=a\vec x$, $\vec y'=a^{-1}\vec y$ for some $a\neq0$; hence the decomposable elements form a set of dimension $l+m-1$, while $\dim(L\otimes M)=lm$.
 \src{\cite[\S1.3, p.~20]{PN-GFT}}
 \uses{\cidref{PNG.10}}
-\lean{Is\allowbreak{}Decomposable, is\allowbreak{}Decomposable\_\allowbreak{}iff, decomposable\_\allowbreak{}minor, sum\_\allowbreak{}not\_\allowbreak{}decomposable, decomposable\_\allowbreak{}not\_\allowbreak{}subspace, one\_\allowbreak{}not\_\allowbreak{}decomposable, tmul\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}iff, tmul\_\allowbreak{}eq\_\allowbreak{}tmul\_\allowbreak{}iff}
-\status{definitions; proved; the dimension $l+m-1$ is not formalized, it is read from the last equivalence.}
+\lean{Is\allowbreak{}Decomposable, is\allowbreak{}Decomposable\_\allowbreak{}iff, decomposable\_\allowbreak{}minor, sum\_\allowbreak{}not\_\allowbreak{}decomposable, decomposable\_\allowbreak{}not\_\allowbreak{}subspace, one\_\allowbreak{}not\_\allowbreak{}decomposable, tmul\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}iff, tmul\_\allowbreak{}eq\_\allowbreak{}tmul\_\allowbreak{}iff, thetaD, thetaD\_\allowbreak{}ker, thetaD\_\allowbreak{}rank, decomposable\_\allowbreak{}dim}
+\status{definitions; proved.}
 \end{proposition}
 
 \begin{proposition}[the coordinate form]\label{png:prop:coord}
@@ -403,6 +403,12 @@ $(L_1\otimes L_2)\otimes L_3\approx L_1\otimes(L_2\otimes L_3)$ by the unique is
 \lean{assoc\_\allowbreak{}unique, trilinear\_\allowbreak{}left, trilinear\_\allowbreak{}right}
 \status{proved.}
 \end{proposition}
+
+\begin{bpremark}[auxiliary declarations of \S3]\label{png:aux:3}
+Auxiliary definitions and lemmas of the files \texttt{G03b\_\allowbreak{}Decomposable\allowbreak{}Dim}.
+\lean{thetaD\_\allowbreak{}apply, thetaD\_\allowbreak{}expand}
+\status{auxiliary; proved.}
+\end{bpremark}
 
 %======================================================================
 \section{Natural maps and isomorphisms}
@@ -1700,13 +1706,13 @@ Every $k$-dimensional subspace of $\mathbb{R}^n$ is the span of the rows of a $k
 (1) Two intervals $(0,1)$ glued along $(0,a)\cup(b,1)$ by the identity map give a smooth manifold which is not Hausdorff; if the direction is reversed, one obtains the circle $S^1$. (2) The sphere $S^2$ is not homeomorphic to an open set of $\mathbb{R}^2$. (3) Every Hausdorff manifold with a countable base is realized as a submanifold of $\mathbb{R}^n$ for a sufficiently large $n$ (the theorem of Whitney).
 \src{\cite[\S2.6, p.~92]{PN-GFT}}
 \uses{\cidref{PNG.75}}
-\lean{id\allowbreak{}Gluing, nonhausdorff\_\allowbreak{}intervals, sphere\_\allowbreak{}not\_\allowbreak{}open, compact\_\allowbreak{}not\_\allowbreak{}open, whitney\_\allowbreak{}compact, Whitney, whitney}
-\status{definitions; proved in part: that the gluing of two intervals with reversed ends gives $S^1$ is not formalized; the theorem of Whitney is proved, also for manifolds which are not compact.}
+\lean{id\allowbreak{}Gluing, nonhausdorff\_\allowbreak{}intervals, sphere\_\allowbreak{}not\_\allowbreak{}open, compact\_\allowbreak{}not\_\allowbreak{}open, whitney\_\allowbreak{}compact, Whitney, whitney, rev\allowbreak{}Gluing, reversed\_\allowbreak{}gluing\_\allowbreak{}circle}
+\status{definitions; proved.}
 \end{example}
 
 \begin{bpremark}[auxiliary declarations of \S14]\label{png:aux:14}
-Auxiliary definitions and lemmas of the files \texttt{G14a\_\allowbreak{}Gluing}, \texttt{G14c\_\allowbreak{}Projective\allowbreak{}Grassmann}, \texttt{G14d\_\allowbreak{}Whitney}.
-\lean{Gluing.\allowbreak{}setoid, Gluing.\allowbreak{}cls\_\allowbreak{}eq\_\allowbreak{}iff, Gluing.\allowbreak{}cls\_\allowbreak{}injective, Gluing.\allowbreak{}cls\_\allowbreak{}continuous, Gluing.\allowbreak{}cls\_\allowbreak{}open\allowbreak{}Embedding, Gluing.\allowbreak{}exists\_\allowbreak{}cls, Gluing.\allowbreak{}chart\_\allowbreak{}source, Gluing.\allowbreak{}chart\_\allowbreak{}target, Gluing.\allowbreak{}mem\_\allowbreak{}atlas, rp\allowbreak{}Ins\_\allowbreak{}self, rp\allowbreak{}Ins\_\allowbreak{}succ\allowbreak{}Above, rp\allowbreak{}Ins\_\allowbreak{}ne\_\allowbreak{}zero, stS, Wh.\allowbreak{}EmbK, Wh.\allowbreak{}EmbK.\allowbreak{}comp, Wh.\allowbreak{}bmp, Wh.\allowbreak{}bmp\_\allowbreak{}embK, Wh.\allowbreak{}exists\_\allowbreak{}embK, Wh.\allowbreak{}exists\_\allowbreak{}dir, Wh.\allowbreak{}embK\_\allowbreak{}step, Wh.\allowbreak{}exists\_\allowbreak{}embK', Wh.\allowbreak{}Data, Wh.\allowbreak{}exists\_\allowbreak{}data, Wh.\allowbreak{}Data.\allowbreak{}t, Wh.\allowbreak{}Data.\allowbreak{}e, Wh.\allowbreak{}Data.\allowbreak{}t\_\allowbreak{}ne, Wh.\allowbreak{}Data.\allowbreak{}disj, Wh.\allowbreak{}Data.\allowbreak{}e\_\allowbreak{}eq, Wh.\allowbreak{}Data.\allowbreak{}ring, Wh.\allowbreak{}Data.\allowbreak{}ring\_\allowbreak{}supp, Wh.\allowbreak{}Data.\allowbreak{}e\_\allowbreak{}inj, Wh.\allowbreak{}Data.\allowbreak{}t\_\allowbreak{}smooth, Wh.\allowbreak{}Data.\allowbreak{}e\_\allowbreak{}smooth, Wh.\allowbreak{}Data.\allowbreak{}e\_\allowbreak{}immersive, Wh.\allowbreak{}Data.\allowbreak{}e\_\allowbreak{}closed}
+Auxiliary definitions and lemmas of the files \texttt{G14a\_\allowbreak{}Gluing}, \texttt{G14c\_\allowbreak{}Projective\allowbreak{}Grassmann}, \texttt{G14d\_\allowbreak{}Whitney}, \texttt{G14e\_\allowbreak{}Circle\allowbreak{}Gluing}.
+\lean{Gluing.\allowbreak{}setoid, Gluing.\allowbreak{}cls\_\allowbreak{}eq\_\allowbreak{}iff, Gluing.\allowbreak{}cls\_\allowbreak{}injective, Gluing.\allowbreak{}cls\_\allowbreak{}continuous, Gluing.\allowbreak{}cls\_\allowbreak{}open\allowbreak{}Embedding, Gluing.\allowbreak{}exists\_\allowbreak{}cls, Gluing.\allowbreak{}chart\_\allowbreak{}source, Gluing.\allowbreak{}chart\_\allowbreak{}target, Gluing.\allowbreak{}mem\_\allowbreak{}atlas, rp\allowbreak{}Ins\_\allowbreak{}self, rp\allowbreak{}Ins\_\allowbreak{}succ\allowbreak{}Above, rp\allowbreak{}Ins\_\allowbreak{}ne\_\allowbreak{}zero, stS, Wh.\allowbreak{}EmbK, Wh.\allowbreak{}EmbK.\allowbreak{}comp, Wh.\allowbreak{}bmp, Wh.\allowbreak{}bmp\_\allowbreak{}embK, Wh.\allowbreak{}exists\_\allowbreak{}embK, Wh.\allowbreak{}exists\_\allowbreak{}dir, Wh.\allowbreak{}embK\_\allowbreak{}step, Wh.\allowbreak{}exists\_\allowbreak{}embK', Wh.\allowbreak{}Data, Wh.\allowbreak{}exists\_\allowbreak{}data, Wh.\allowbreak{}Data.\allowbreak{}t, Wh.\allowbreak{}Data.\allowbreak{}e, Wh.\allowbreak{}Data.\allowbreak{}t\_\allowbreak{}ne, Wh.\allowbreak{}Data.\allowbreak{}disj, Wh.\allowbreak{}Data.\allowbreak{}e\_\allowbreak{}eq, Wh.\allowbreak{}Data.\allowbreak{}ring, Wh.\allowbreak{}Data.\allowbreak{}ring\_\allowbreak{}supp, Wh.\allowbreak{}Data.\allowbreak{}e\_\allowbreak{}inj, Wh.\allowbreak{}Data.\allowbreak{}t\_\allowbreak{}smooth, Wh.\allowbreak{}Data.\allowbreak{}e\_\allowbreak{}smooth, Wh.\allowbreak{}Data.\allowbreak{}e\_\allowbreak{}immersive, Wh.\allowbreak{}Data.\allowbreak{}e\_\allowbreak{}closed, revG, revG\_\allowbreak{}mem, revG\_\allowbreak{}revG, revG\_\allowbreak{}smooth, thetaG, thetaG\_\allowbreak{}cont, circ\allowbreak{}Map, circ\_\allowbreak{}compat, thetaG\_\allowbreak{}strict\allowbreak{}Anti, thetaG\_\allowbreak{}mem, thetaG\_\allowbreak{}pos, thetaG\_\allowbreak{}lt, exp\_\allowbreak{}pi\_\allowbreak{}eq, int\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of, circ\allowbreak{}Map\_\allowbreak{}rel, circG, circG\_\allowbreak{}cls, circG\_\allowbreak{}cont, cross\_\allowbreak{}rel, circG\_\allowbreak{}injective, circG\_\allowbreak{}surjective, rev\allowbreak{}Gluing\_\allowbreak{}compact}
 \status{auxiliary; proved.}
 \end{bpremark}
 
@@ -2025,8 +2031,8 @@ If $\mathcal F\colon C^\infty(\xi)\to C^\infty(\eta)$ is $C^\infty(M)$-linear, t
 Let $\mathcal F\colon C^\infty(\xi)\to C^\infty(\eta)$ be $\mathbb{R}$-linear and let $\psi\mapsto\mathcal F(f\psi)-f\,\mathcal F(\psi)$ be $C^\infty(M)$-linear for every $f$. Then $\mathcal F$ is a linear differential operator of the first order. The main step: if $f(x_0)=g(x_0)=0$, then $\mathcal F(fg\psi)(x_0)=0$.
 \src{\cite[\S3.8, p.~115]{PN-GFT}}
 \uses{Proposition~\ref{png:prop:tensorial}}
-\lean{first\_\allowbreak{}order\_\allowbreak{}zero}
-\status{proved in part: the algebraic step is proved; the conclusion that $\mathcal F$ is a differential operator of the first order is not formalized.}
+\lean{first\_\allowbreak{}order\_\allowbreak{}zero, first\_\allowbreak{}order, first\_\allowbreak{}order\_\allowbreak{}jet}
+\status{proved.}
 \end{exercise}
 
 \begin{proposition}[multilinear functions of sections]\label{png:prop:multisect}
@@ -2072,8 +2078,8 @@ The $C^\infty(M)$-bilinear maps $B\colon C^\infty(\xi)\times C^\infty(\xi)\to C^
 \end{proposition}
 
 \begin{bpremark}[auxiliary declarations of \S18]\label{png:aux:18}
-Auxiliary definitions and lemmas of the files \texttt{G18a\_\allowbreak{}Tensoriality}, \texttt{G18b\_\allowbreak{}Bundle\allowbreak{}Metrics}.
-\lean{inst\allowbreak{}Sec\allowbreak{}Add\allowbreak{}Comm\allowbreak{}Group, inst\allowbreak{}Sec\allowbreak{}Module, inst\allowbreak{}SecSMul, inst\allowbreak{}Sec\allowbreak{}ModuleR, inst\allowbreak{}SecSMulR, sec\_\allowbreak{}smul\_\allowbreak{}apply, sec\_\allowbreak{}smulR\_\allowbreak{}apply, bilin\_\allowbreak{}expand}
+Auxiliary definitions and lemmas of the files \texttt{G18a\_\allowbreak{}Tensoriality}, \texttt{G18b\_\allowbreak{}Bundle\allowbreak{}Metrics}, \texttt{G19c\_\allowbreak{}First\allowbreak{}Order}.
+\lean{inst\allowbreak{}Sec\allowbreak{}Add\allowbreak{}Comm\allowbreak{}Group, inst\allowbreak{}Sec\allowbreak{}Module, inst\allowbreak{}SecSMul, inst\allowbreak{}Sec\allowbreak{}ModuleR, inst\allowbreak{}SecSMulR, sec\_\allowbreak{}smul\_\allowbreak{}apply, sec\_\allowbreak{}smulR\_\allowbreak{}apply, bilin\_\allowbreak{}expand, First\allowbreak{}Order\allowbreak{}Cond, comm\allowbreak{}Op, comm\allowbreak{}Op\_\allowbreak{}apply, first\_\allowbreak{}order\_\allowbreak{}local, first\_\allowbreak{}order\_\allowbreak{}hadamard, sec\allowbreak{}Coord}
 \status{auxiliary; proved.}
 \end{bpremark}
 

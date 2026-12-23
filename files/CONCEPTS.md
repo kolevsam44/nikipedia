@@ -508,7 +508,7 @@ nikipedia: Jet Calculus; блупринт `Blueprint_JET`. Правило за �
 
 ## Понятия — PNG
 
-**Състояние на PNG (2026-12-23):** 82 файла в `PersonalBasicMath/PNGaugeFieldTheory` (пространство `PersonalBasicMath.PNG`), 2414 декларации; **0 `sorry`**; само аксиомите `propext`,
+**Състояние на PNG (2026-12-23):** 85 файла в `PersonalBasicMath/PNGaugeFieldTheory` (пространство `PersonalBasicMath.PNG`), 2452 декларации; **0 `sorry`**; само аксиомите `propext`,
 `Classical.choice`, `Quot.sound`. Източник: лекциите на Петко Николов (набор и ръкопис в `sources/PetkoNikolov`). Главен раздел в nikipedia: Petko Nikolov Lectures: Gauge Field Theory; блупринт `Blueprint_PNG`.
 Разделът е самостоятелен: няма връзки с другите формализации, затова понятията тук не са включени в регистъра на базисните понятия (W28) и могат да съвпадат по
 съдържание с понятия от другите текстове. Статус „само формулирано“: лекциите дават теоремата без доказателство и в Lean е точното ѝ твърдение; „отчасти“: виж реда „Status“ в
@@ -677,7 +677,7 @@ nikipedia: Jet Calculus; блупринт `Blueprint_JET`. Правило за �
 
 ## Понятия — PNC
 
-**Състояние на PNC (2026-12-23):** 128 файла в `PersonalBasicMath/PNCharacteristicClasses` (пространство `PersonalBasicMath.PNC`), 4265 декларации; **0 `sorry`**; само аксиомите `propext`,
+**Състояние на PNC (2026-12-23):** 135 файла в `PersonalBasicMath/PNCharacteristicClasses` (пространство `PersonalBasicMath.PNC`), 4423 декларации; **0 `sorry`**; само аксиомите `propext`,
 `Classical.choice`, `Quot.sound`. Източник: лекциите на Петко Николов (набор и ръкопис в `sources/PetkoNikolov`). Главен раздел в nikipedia: Petko Nikolov Lectures: Characteristic Classes; блупринт `Blueprint_PNC`.
 Разделът е самостоятелен: няма връзки с другите формализации, затова понятията тук не са включени в регистъра на базисните понятия (W28) и могат да съвпадат по
 съдържание с понятия от другите текстове. Статус „само формулирано“: лекциите дават теоремата без доказателство и в Lean е точното ѝ твърдение; „отчасти“: виж реда „Status“ в
@@ -724,7 +724,7 @@ nikipedia: Jet Calculus; блупринт `Blueprint_JET`. Правило за �
 | PNC.37 | изображението между веригите | the map between the chains | [PNC, Article 10.5] | PNC.31 | `pushC`, `pushC_single` | `AlgebraicTopology.singularChainComplexFunctor` | готово |
 | PNC.38 | изображението между коверигите | the map between the cochains | [PNC, Article 10.8] | PNC.37, PNC.34 | `pull`, `pull_apply` | — | готово |
 | PNC.39 | крайно породени абелеви групи | finitely generated Abelian groups | [PNC, Article 11.1] | — | `fg_abelian` | `AddGroup.FG` | готово |
-| PNC.40 | теорема за класификация на абелевите групи | the classification theorem for Abelian groups | [PNC, Article 11.2] | PNC.39 | `fg_abelian`, `z2_z3`, `z2_z2_z4` | `AddCommGroup.equiv_free_prod_directSum_zmod` | отчасти |
+| PNC.40 | теорема за класификация на абелевите групи | the classification theorem for Abelian groups | [PNC, Article 11.2] | PNC.39 | `fg_abelian`, `z2_z3`, `z2_z2_z4`, `fg_abelian_invariant`, `fg_abelian_invariant_unique`, `invariant_numbers_unique`, `inv_factors_aux`, `kerCount_pi` | `AddCommGroup.equiv_free_prod_directSum_zmod` | готово |
 | PNC.41 | индекс на Кронекер | the Kronecker index | [PNC, Article 11.4] | PNC.36 | `kap_cl`, `kap_natural`, `kronecker_push`, `cocycle_B`, `coboundary_Z` | — | готово |
 | PNC.42 | морфизмът `κ` | the morphism κ | [PNC, Article 11.5] | PNC.41 | `kap`, `kap_bijective_of_projective`, `uct_space_co` | — | готово |
 | PNC.43 | относителни хомологии | relative homology | [PNC, Article 11.6] | PNC.33 | `Cx.coker`, `incl`, `retr`, `incl_injective`, `relCx`, `Hrel`, `relBasis`, `HrelUp`, `coRel` | — | готово |
@@ -811,7 +811,7 @@ nikipedia: Jet Calculus; блупринт `Blueprint_JET`. Правило за �
 | PNC.124 | `L`-род | the L-genus | [PNC, Article 30.4] | PNC.120 | `lamL`, `LS`, `L_roots`, `lK` | — | готово |
 | PNC.125 | теорема на Хирцебрух | the theorem of Hirzebruch | [PNC, Article 30.6] | PNC.69 | `IsSignature`, `signature_independent`, `tangentL`, `HirzebruchThm`, `hirzebruch_integer` | — | само формулирано |
 | PNC.126 | пръстен на симетричните полиноми | the ring of the symmetric polynomials | [PNC, Article 31.1] | PNC.94, PNC.98 | `symmetric_fundamental` | `MvPolynomial.symmetricSubalgebra` | готово |
-| PNC.127 | базис от суми по орбити | the basis of the orbit sums | [PNC, Article 31.2] | PNC.126 | `tpI`, `expI` | — | отчасти |
+| PNC.127 | базис от суми по орбити | the basis of the orbit sums | [PNC, Article 31.2] | PNC.126 | `tpI`, `expI`, `orbSum`, `symHom`, `orbSum_basis`, `orbSum_linearIndependent` | — | готово |
 | PNC.128 | базис от произведенията `σ_I` | the basis of the products σ_I | [PNC, Article 31.3] | PNC.126 | — | — | отчасти |
 | PNC.129 | полиномите `S_I` | the polynomials S_I | [PNC, Article 31.4] | PNC.127 | `SI` | `MvPolynomial.msymm` | готово |
 | PNC.130 | групата `Ã` | the group A | [PNC, Article 31.7] | — | `cau`, `cau_zero` | — | готово |

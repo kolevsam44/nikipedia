@@ -2,7 +2,7 @@
 
 Petko Nikolov Lectures: Gauge Field Theory.
 
-Every item of the blueprint was read beside the printed types of the Lean declarations which its “Lean” line names, and beside the bodies of the definitions: 371 items, 1495 declarations. The comparison was made by the same program which wrote the formalization; it is not a translation back into mathematical language by an independent reader. Declarations are cited without the namespace `PersonalBasicMath.PNG`.
+Every item of the blueprint was read beside the printed types of the Lean declarations which its “Lean” line names, and beside the bodies of the definitions: 371 items, 1503 declarations. The comparison was made by the same program which wrote the formalization; it is not a translation back into mathematical language by an independent reader. Declarations are cited without the namespace `PersonalBasicMath.PNG`.
 
 ## Result
 
@@ -59,7 +59,7 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 | Theorem 3.2 | `isTensorProd_of_basis`, `bilinEquiv` | agrees |
 | Definition 3.3 | `IsTensorProd`, `IsTensorProd.unique`, `IsTensorProd.basis`, `mathlib_isTensorProd` | agrees |
 | Theorem 3.4 | `eN`, `tensRel`, `TensQuot`, `cl`, `thetaQ`, `cl_left`, `cl_right`, `thetaQ_isTensorProd`, `thetaQ_basis`, `cl_expand` | agrees |
-| Proposition 3.5 | `IsDecomposable`, `isDecomposable_iff`, `decomposable_minor`, `sum_not_decomposable`, `decomposable_not_subspace`, `one_not_decomposable`, `tmul_eq_zero_iff`, `tmul_eq_tmul_iff` | definitions; proved; the dimension l+m-1 is not formalized, it is read from the last equivalence |
+| Proposition 3.5 | `IsDecomposable`, `isDecomposable_iff`, `decomposable_minor`, `sum_not_decomposable`, `decomposable_not_subspace`, `one_not_decomposable`, `tmul_eq_zero_iff`, `tmul_eq_tmul_iff`, `thetaD`, `thetaD_ker`, `thetaD_rank`, `decomposable_dim` | agrees |
 | Proposition 3.6 | `coordT`, `coordT_apply`, `coordT_tmul`, `coordT_sum`, `coordT_change` | agrees |
 | Proposition 3.7 | `multi_universal`, `multi_basis`, `multi_coord`, `multi_sum` | agrees |
 | Proposition 3.8 | `assoc_unique`, `trilinear_left`, `trilinear_right` | agrees |
@@ -261,7 +261,7 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 | Example 14.10 | `stN`, `stNinv`, `st_inverse`, `st_transition`, `sphereGluing` | agrees |
 | Example 14.11 | `rpChart`, `rpChart_smul`, `rpIns`, `rpIns_chart`, `rpChart_ins`, `rpIns_contDiff`, `rp_cover`, `rp_transition`, `rp1_transition`, `rpGluing`, `rp_points` | agrees |
 | Example 14.12 | `rowSp`, `rowSp_eq_iff`, `exists_rowSp`, `grass_chart`, `grass_chart_indep`, `grass_dim`, `grass_cover` | agrees |
-| Example 14.13 | `idGluing`, `nonhausdorff_intervals`, `sphere_not_open`, `compact_not_open`, `whitney_compact`, `Whitney`, `whitney` | definitions; proved in part: that the gluing of two intervals with reversed ends gives S¹ is not formalized; the theorem of Whitney is proved, also for manifolds which are not compact |
+| Example 14.13 | `idGluing`, `nonhausdorff_intervals`, `sphere_not_open`, `compact_not_open`, `whitney_compact`, `Whitney`, `whitney`, `revGluing`, `reversed_gluing_circle` | agrees |
 
 ### 15. Vector bundles
 
@@ -316,7 +316,7 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 | Proposition 18.1 | `sum_comm_iso`, `BAtlas.hom`, `vmor_iff_section`, `dualTens_iso_hom`, `vmor_real_iff` | agrees |
 | Proposition 18.2 | `VMor.op` | agrees |
 | Proposition 18.3 | `vanishing_decomp`, `tensorial_zero`, `tensorial_congr`, `tensorial` | agrees |
-| Exercise 18.4 | `first_order_zero` | proved in part: the algebraic step is proved; the conclusion that 𝓕 is a differential operator of the first order is not formalized |
+| Exercise 18.4 | `first_order_zero`, `first_order`, `first_order_jet` | agrees |
 | Proposition 18.5 | `multi_congr`, `multi_tensorial`, `tensorial_fun_zero`, `isSec_real`, `multi_alternating` | agrees |
 | Definition 18.6 | `SmForm`, `BMet`, `SmForm.apply` | agrees |
 | Proposition 18.7 | `locMet`, `locMet_spec`, `locMet_transform`, `locMet_components`, `metric_of_local`, `exists_metric_bundle` | definitions; proved; in the converse Lean gives the unique field g, whose smoothness is that of the given gα |

@@ -2,7 +2,7 @@
 
 Petko Nikolov Lectures: Characteristic Classes.
 
-Every item of the blueprint was read beside the printed types of the Lean declarations which its “Lean” line names, and beside the bodies of the definitions: 264 items, 1174 declarations. The comparison was made by the same program which wrote the formalization; it is not a translation back into mathematical language by an independent reader. Declarations are cited without the namespace `PersonalBasicMath.PNC`.
+Every item of the blueprint was read beside the printed types of the Lean declarations which its “Lean” line names, and beside the bodies of the definitions: 264 items, 1206 declarations. The comparison was made by the same program which wrote the formalization; it is not a translation back into mathematical language by an independent reader. Declarations are cited without the namespace `PersonalBasicMath.PNC`.
 
 ## Result
 
@@ -146,7 +146,7 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 | Item | Lean | Result |
 |---|---|---|
 | Definition 11.1 | `fg_abelian` | agrees |
-| Theorem 11.2 | `fg_abelian`, `z2_z3`, `z2_z2_z4` | proved in the equivalent form with cyclic groups of prime power order; the divisibility chain and the uniqueness of the numbers are not formalized |
+| Theorem 11.2 | `fg_abelian`, `z2_z3`, `z2_z2_z4`, `fg_abelian_invariant`, `fg_abelian_invariant_unique`, `invariant_numbers_unique`, `inv_factors_aux`, `kerCount_pi` | agrees |
 | Proposition 11.3 | `hom_zmod_int`, `kap_bijective_of_projective`, `uct_space_co` | agrees |
 | Definition 11.4 | `kap_cl`, `kap_natural`, `kronecker_push`, `cocycle_B`, `coboundary_Z` | agrees |
 | Theorem 11.5 | `kap`, `kap_bijective_of_projective`, `uct_space_co` | agrees |
@@ -249,7 +249,7 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 | Theorem 18.4 | `mem_dual_Z`, `mem_dual_B`, `kap_section`, `exists_Psi`, `uct_co`, `uct_coco`, `kap_zero_bijective`, `kap_bijective_of_projective`, `uct_space_co` | agrees |
 | Theorem 18.5 | `KunA`, `KunT`, `KunnethThm`, `kunneth` | agrees |
 | Theorem 18.6 | `HurewiczThm`, `hurewicz` | agrees |
-| Corollary 18.7 | `uct_field` | proved: the formula for a field; the first formula is the case B=ℤ of the previous theorem; the splitting into the free part and the torsion is not formalized separately |
+| Corollary 18.7 | `uct_field`, `uct_free_torsion`, `uct_free_torsion_zero`, `hom_int_free`, `ext_int_torsion`, `fg_split` | agrees |
 | Example 18.8 | `omega4`, `omega4_cap`, `omega4_symm`, `four_manifold`, `four_top`, `four_free`, `det_of_perfect`, `H1_vanish`, `four_manifold_sc` | proved; the hypotheses H₁(M,ℤ)=0 and that D is an isomorphism are given by the theorems of Hurewicz and Poincaré |
 | Proposition 18.9 | `IsUni`, `unimodular_iff` | agrees |
 | Theorem 18.10 | `Realizes`, `FreedmanThm` | stated, not proved here (cited in the lectures) |
@@ -298,7 +298,7 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 | Proposition 21.3 | `CMono`, `CMono.continuousOn_inv`, `CMono.exists_left_inverse`, `CMono.exists_compl`, `CMono.split`, `CSec`, `left_inv_of_li`, `CSec.mono`, `CSec.split`, `Chern.obstruction`, `Chern.sections`, `Chern.top_section`, `CIso.sum_comm` | agrees |
 | Definition 21.4 | `Stable` | agrees |
 | Proposition 21.5 | `Chern.c_stable` | agrees |
-| Example 21.6 | `sphere_split` | proved: the splitting at every point; the fact that T(S²) is not trivial is cited |
+| Example 21.6 | `sphere_split`, `TS2Frame`, `TS2_not_trivial`, `hairyBall` | agrees |
 | Proposition 21.7 | `Chern.c_inverse`, `Chern.complement`, `InvSys`, `InvSys.low`, `InvSys.unique`, `ev_mul_component`, `Chern.invSys` | agrees |
 | Example 21.8 | `invSys_42` | agrees |
 
@@ -357,8 +357,8 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 | Theorem 26.3 | `CurvedAlg`, `TraceOn`, `CurvedAlg.δ_pow`, `CurvedAlg.closed_pow`, `formDGA`, `adL`, `curv_til`, `curvedOf`, `trMul`, `traceOf`, `trace_closed`, `P_closed`, `DGA.cwF_closed` | agrees |
 | Lemma 26.4 | `d_prod`, `barBefore`, `d_Pf` | agrees |
 | Theorem 26.5 | `newtE`, `newtE_unique`, `newtE_add`, `newtE_scale`, `newtE_map`, `Phi_newtE`, `DGA.Zev`, `DGA.Bev`, `DGA.H`, `DGA.cls`, `TraceOn.S`, `TraceOn.c`, `TraceOn.ch`, `TraceOn.S_indep`, `TraceOn.c_indep`, `S_conn_indep`, `c_conn_indep`, `S_sys_indep`, `DGA.c_mat_indep`, `polyP`, `Pf_poly`, `inv_poly_general`, `P_class` | agrees |
-| Lemma 26.6 | `CurvedAlg.cwA`, `CurvedAlg.cw`, `CurvedAlg.brX`, `CurvedAlg.dt`, `CurvedAlg.Ft`, `CurvedAlg.dt_Ft`, `CurvedAlg.derivative_Ft`, `CurvedAlg.trace_dt`, `CurvedAlg.trace_even`, `CurvedAlg.trace_derivative_pow`, `CurvedAlg.transgression_coeff` | proved for the polynomials tr (Fᵐ), coefficient by coefficient in t; for an arbitrary P the formula itself is not formalized (every invariant polynomial is a polynomial of them) |
-| Corollary 26.7 | `CurvedAlg.ev1P`, `CurvedAlg.transgression`, `trace_transgression` | proved for the polynomials tr (Fᵐ); for an arbitrary P the formula itself is not formalized |
+| Lemma 26.6 | `CurvedAlg.cwA`, `CurvedAlg.cw`, `CurvedAlg.brX`, `CurvedAlg.dt`, `CurvedAlg.Ft`, `CurvedAlg.dt_Ft`, `CurvedAlg.derivative_Ft`, `CurvedAlg.trace_dt`, `CurvedAlg.trace_even`, `CurvedAlg.trace_derivative_pow`, `CurvedAlg.transgression_coeff`, `DGA.polyT`, `transgr_general`, `d_transgr_form`, `deriv_Pf`, `Pf_perm_even` | agrees |
+| Corollary 26.7 | `CurvedAlg.ev1P`, `CurvedAlg.transgression`, `trace_transgression`, `intT`, `intT_derivative`, `transgression_general` | agrees |
 | Proposition 26.8 | `DGA.matFlat`, `DGA.matTr`, `DGA.matAlg`, `DGA.matT`, `DGA.Fm`, `DGA.c_trivial` | agrees |
 | Theorem 26.9 | `chern_simons`, `DGA.chern_simons_mat` | agrees |
 
@@ -367,7 +367,7 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 | Item | Lean | Result |
 |---|---|---|
 | Theorem 27.1 | `c_one` | agrees |
-| Proposition 27.2 | `Phi_star`, `conj_antiherm`, `Phi_real` | proved for a curvature with anti-Hermitian values; the existence of a connection which preserves a Hermitian metric is a hypothesis and is not formalized |
+| Proposition 27.2 | `Phi_star`, `conj_antiherm`, `Phi_real`, `curv_antiherm`, `curv_adj`, `cwG_real`, `hermB_preserves`, `exists_hermSys`, `kaplansky`, `chernK_real_form` | agrees |
 | Proposition 27.3 | `su_n` | proved in part: the consequence of tr F^∇=0; that SU(n) gives such a connection is not formalized |
 | Theorem 27.4 | `newtE_two`, `newtE_three`, `newtE_four`, `power_by_newtE`, `Phi_two`, `c_two` | agrees |
 | Example 27.5 | `trace_FF_components`, `intF`, `intF_d`, `intH`, `intH_cls`, `ne_zero_of_intH` | proved: the formula for the density, and that the integral depends only on the class; that the charge is an integer is a case of the statement of integrality in Theorem 25.4, which is not proved here; the one-instanton solution is cited |
@@ -416,7 +416,7 @@ Every item of the blueprint was read beside the printed types of the Lean declar
 | Item | Lean | Result |
 |---|---|---|
 | Definition 31.1 | `symmetric_fundamental` | agrees |
-| Definition 31.2 | `tpI`, `expI` | definition; that the orbit sums form an additive basis is not formalized separately |
+| Definition 31.2 | `tpI`, `expI`, `orbSum`, `symHom`, `orbSum_basis`, `orbSum_linearIndependent` | agrees |
 | Definition 31.3 | — | remark; not formalized separately (it follows from 𝒮=ℤ[σ₁,…,σₙ]) |
 | Definition 31.4 | `SI` | agrees |
 | Example 31.5 | `partitions_four`, `mseq_four`, `lam4`, `SI_four` | agrees |
