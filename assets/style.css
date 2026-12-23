@@ -144,7 +144,7 @@ mjx-container{overflow-wrap:normal}
 
 /* ---------- blueprint items ---------- */
 .item{margin:1.15em 0;padding:.15em 0 .25em 1em;border-left:3px solid var(--def);scroll-margin-top:10px}
-.item-theorem,.item-proposition,.item-lemma,.item-exercise{border-left-color:var(--thm)}
+.item-theorem,.item-proposition,.item-lemma,.item-exercise,.item-corollary,.item-example{border-left-color:var(--thm)}
 .item-bpremark,.item-convention{border-left-color:var(--rem)}
 .item:target{background:var(--target)}
 .content h3.item-head{font-size:1rem;margin:0 0 .25em;font-weight:700;line-height:1.5}
@@ -156,6 +156,7 @@ mjx-container{overflow-wrap:normal}
 .badge-def{background:var(--def-bg);color:var(--def-fg)}
 .badge-tool{background:var(--tool-bg);color:var(--tool-fg)}
 .badge-partial{background:var(--part-bg);color:var(--part-fg)}
+.badge-stated{background:transparent;color:var(--part-fg);box-shadow:inset 0 0 0 1px var(--part-fg)}
 .badge + .badge{margin-left:.35em}
 .item-body > p:first-child{margin-top:.1em}
 .item-meta{font-size:.84rem;margin-top:.55em;padding-top:.4em;border-top:1px dashed var(--border);display:grid;gap:.2em}
@@ -481,3 +482,11 @@ ol.src-chain li{margin:.22em 0}
 .ts-bp-head a{font-weight:600}
 .ts-bp-src{font-size:.82rem;color:var(--muted);margin:.35em 0 0}
 .ts-bp:target{background:var(--target)}
+
+/* rule W35: a numbered drawing in the text of the lectures */
+.ts-eqimg{display:flex;align-items:center;gap:1em}
+.ts-eqimg .ts-img{flex:1 1 auto;min-width:0}
+.ts-eqno{flex:0 0 auto}
+#decl-table td:nth-child(2){white-space:nowrap}
+/* a formula which is not typeset yet (long pages are typeset in parts) may be broken anywhere, so that the page is not wider than a phone */
+span.math:not(:has(mjx-container)) { white-space: normal; overflow-wrap: anywhere; }

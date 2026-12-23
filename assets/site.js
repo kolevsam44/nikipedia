@@ -113,7 +113,7 @@
         else score += 20;
       }
       if (!ok) continue;
-      if (t === q.toLowerCase()) score -= 30;
+      if (t === q.toLowerCase()) score -= e.k === 'l' ? 4 : 30;   /* a declaration of this very name stands first among the declarations only */
       score += ORDER[e.k] * 6 + Math.min(t.length, 60) / 12;
       res.push({ e: e, score: score });
     }
@@ -188,6 +188,7 @@
     $all('.tab-panel').forEach(function (p) {
       if (p.id === 'panel-' + name) p.removeAttribute('hidden'); else p.setAttribute('hidden', '');
     });
+    fitMath();      /* the widths of the formulas are known only when the tab is open */
   }
   tabs.forEach(function (t) {
     t.addEventListener('click', function (e) {
@@ -232,10 +233,33 @@
   });
   /* after the formulas are drawn the target of the address may have moved */
   document.addEventListener('nikipedia:math', function () {
+    if (partsSet) return;      /* the place on the screen was kept while the parts were set */
     var id = decodeURIComponent(location.hash.slice(1));
     var el = id && id.indexOf('panel-') !== 0 && document.getElementById(id);
     if (el && !el.closest('.tab-panel[hidden]')) el.scrollIntoView();
   });
+
+  /* ---------- a very long page (rule W35): the formulas are set part by part, first those on the screen ---------- */
+  var partsSet = false;
+  window.nikipediaParts = function () {
+    var kids = [].slice.call(document.querySelector('.content').children), n = kids.length, left = n;
+    var todo = kids.map(function () { return true; });
+    (function next() {
+      if (!left) { partsSet = true; document.dispatchEvent(new Event('nikipedia:math')); return; }
+      var i = 0;
+      while (i < n - 1 && kids[i].getBoundingClientRect().bottom <= 0) i++;
+      var seen = kids[i], y = seen.getBoundingClientRect().top, j = i, part = [];
+      while (j < n && !todo[j]) j++;
+      if (j === n) { j = 0; while (!todo[j]) j++; }
+      while (j < n && todo[j] && part.length < 50) { todo[j] = false; left--; part.push(kids[j]); j++; }
+      window.MathJax.typesetPromise(part).then(function () {
+        document.dispatchEvent(new CustomEvent('nikipedia:part', { detail: part }));
+        var d = seen.getBoundingClientRect().top - y;
+        if (window.scrollY > 0 && Math.abs(d) > 1) window.scrollBy(0, d);
+        setTimeout(next, 0);
+      });
+    })();
+  };
 
   /* ---------- contents: highlight the section being read ---------- */
   var tocLinks = $all('.toc a[href^="#"]');
@@ -264,8 +288,11 @@
   }
 
   /* ---------- formulas wider than the column scroll instead of widening the page ---------- */
-  function fitMath() {
-    $all('.math').forEach(function (el) {
+  function fitMath(ev) {
+    var parts = ev && ev.type === 'nikipedia:part' ? ev.detail : [document];      /* a very long page is set part by part */
+    var els = [];
+    parts.forEach(function (x) { els = els.concat([].slice.call(x.querySelectorAll('.math'))); });
+    els.forEach(function (el) {
       el.classList.remove('wide');
       var box = el.closest('.meta-v,p,li,td,th,dd,dt,div,h1,h2,h3');
       if (box && el.getBoundingClientRect().width > box.clientWidth + 1) el.classList.add('wide');
@@ -273,6 +300,7 @@
   }
   var fitTimer = null;
   document.addEventListener('nikipedia:math', fitMath);
+  document.addEventListener('nikipedia:part', fitMath);
   window.addEventListener('resize', function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitMath, 200); });
 
   /* ---------- on narrow screens the contents start collapsed ---------- */
